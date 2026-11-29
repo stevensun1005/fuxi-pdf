@@ -95,6 +95,17 @@
   v(0.2em)
 }
 
+/// 板书：逐页讲课中的公式与推导，一步一行，右侧短注
+/// 用法：#board[$ P &= D_1 plus.circle D_2 & "定义" \ ... $]
+#let board(title: "板书", body) = {
+  v(0.3em)
+  block(width: 100%, inset: (x: 9pt, y: 7pt), fill: rgb("#f5f8f7"), stroke: 0.5pt + rgb("#d9e1e3"), radius: 2pt, breakable: true)[
+    #text(size: 0.85em, weight: "bold", fill: sec-color, title)
+    #body
+  ]
+  v(0.2em)
+}
+
 /// 提示框
 #let infobox(body) = {
   v(0.3em)

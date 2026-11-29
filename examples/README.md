@@ -19,7 +19,7 @@
 | 文件 | 内容 |
 | --- | --- |
 | [demo-slides.pdf](input/demo-slides.pdf) | 15 页全讲公开适配版；原第 9 页厂商图改为明确标注的文字示意 |
-| [slide-walkthrough.pdf](output/slide-walkthrough.pdf) | 15 页中文精讲；原页在上，编号、代码框、表格与提示框在下；保留全部原页关联 |
+| [slide-walkthrough.pdf](output/slide-walkthrough.pdf) | 15 页中文精讲；原页在上，下面像教授讲课一样逐个知识点讲解（共 116 个知识点，全部讲到），配编号、代码框、表格与提示框；保留全部原页关联 |
 | [exam-reference.pdf](output/exam-reference.pdf) | 10 页标准 Letter cheatsheet；中文解释与推导后接英文表述及 14 道自编短答，含目录、英文索引和原页定位 |
 | [demo-content.json](demo-content.json) | 每一页的中文讲解和结构化排版内容 |
 | [exam-content.json](exam-content.json) | 7 个考点的中英内容及代码/表格 |

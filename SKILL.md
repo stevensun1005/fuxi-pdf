@@ -1,6 +1,6 @@
 ---
 name: fuxi-pdf
-description: 复习pdf：将 PDF/PPTX 课件、教材或提取文本制作成带来源页码的复习 PDF。支持原页在上、中文精讲在下的逐页版，以及可选语言的紧凑公式纸与不限页详细考场册；也支持完整复习包、七步笔记与练习卷。适用于课件精读、零基础复习、考点和易错辨析；纯 PDF 合并拆分、一般问答不使用。
+description: 复习pdf：将 PDF/PPTX 课件、教材或提取文本制作成带来源页码的复习 PDF。支持原页在上、教授式逐点讲课在下的逐页版（每页先拆出全部知识点再逐一讲解，不漏点），以及可选语言的紧凑公式纸与不限页详细考场册；也支持完整复习包、七步笔记与练习卷。适用于课件精读、零基础复习、考点和易错辨析；纯 PDF 合并拆分、一般问答不使用。
 ---
 
 # 复习pdf
@@ -26,14 +26,26 @@ description: 复习pdf：将 PDF/PPTX 课件、教材或提取文本制作成带
 | 请求 | 模式 | 默认交付 |
 | --- | --- | --- |
 | 复习 PDF 和 cheatsheet、按之前方式准备学习与考场两册 | `study-pack` | 按所选语言的逐页精讲 PDF + 可打印考场重点 PDF；可编辑源文件与覆盖报告 |
-| 每页课件都解释、上面原课件下面讲解 | `slide-walkthrough` | 每张原课件对应一张竖版讲解页；按所选语言完整解释与来源映射 |
+| 每页课件都解释、上面原课件下面讲解、像老师讲课一样讲每页 | `slide-walkthrough` | 每张原课件对应一张竖版讲解页：原页在上，教授式逐点讲课在下，页上每个知识点都讲到；按所选语言，附来源映射与逐点核对 |
 | 打印带进考场、详细 cheatsheet、考场重点复习资料 | `exam-reference` | 先确认页数与语言；按选择制作英文、中文偏多或完整双语的打印资料 |
 | 完整复习、期末复习、多份讲义、未指定规模的复习资料、三册或课程图 | `full` | 完整复习、速查、易错点三套源文件与 PDF；课程图；覆盖报告 |
 | 总结这个课件、考点总结、简短速查、极简 cheatsheet | `summary` | `summary.tex` 和 `summary.pdf`；覆盖报告 |
 | 系统学习、七步笔记、章节笔记 | `notes` | `notes.tex` 和 `notes.pdf`；覆盖报告 |
 | 真题整理、冲刺练习 | `practice` | `practice.tex/pdf` 与独立 `practice-solutions.tex/pdf`；覆盖报告 |
 
-请求“准备复习 PDF 和 cheatsheet”或明确需要学习与考场两册时，默认采用 `study-pack` 两册流程；只请求某一册则只做该册。使用 `study-pack`、`slide-walkthrough` 或 `exam-reference` 前，读 [study-and-exam-pack.md](references/study-and-exam-pack.md)。Cheatsheet 页数须按上面的确认规则处理，不把课程实例的页数或考试规则写成通用要求。
+请求“准备复习 PDF 和 cheatsheet”或明确需要学习与考场两册时，默认采用 `study-pack` 两册流程；只请求某一册则只做该册。使用 `study-pack`、`slide-walkthrough` 或 `exam-reference` 前，读 [study-and-exam-pack.md](references/study-and-exam-pack.md)；凡是要做逐页册，必须同时读 [slide-lecture.md](references/slide-lecture.md)。
+
+### 逐页册 = 教授逐页讲课（硬性要求）
+
+逐页册不是摘要，而是课堂讲授：每页原课件下方的讲解，要让没来上课的学生听到教授站在这页前会讲的全部内容。
+
+1. **先拆点**：看每页的渲染图像（不只看提取文本），把标题、每个 bullet 与子 bullet、每个术语、公式、图中的框/箭头/标注、表格行、代码块、例子与数值、强调标记、讲者备注逐一列为知识点 `slide_points`。
+2. **再逐点讲**：开场说明本页的位置与要解决的问题；按原页顺序每个知识点一个小节，讲清是什么、为什么、怎么做/怎么来、例子、边界与易错、和前后内容的关系；最后串起全页并给“记住”。小节数量随页面内容变化，不套固定段数。
+3. **讲透但不啰嗦**：每个实质知识点正文通常 2–4 句、不超过 300 字；开场和收束各不超过 3 句；前面页讲过的只一句回指，不重讲。
+4. **公式写板书**：所有公式、推导和数值计算都写成独立公式块，一步一行、等号对齐、右侧短注，像老师的黑板板书；正文只讲思路和含义，不在句子里写等式。
+5. **逐点核对**：运行 `scripts/validate_slide_points.py`，确认每个知识点都有讲解认领、篇幅在上下限之间、正文里没有等式；再回到原页图像逐元素复核漏点与错误。任何一页有漏讲的知识点，逐页册都不算完成。
+
+只复述或翻译 bullet、一句话概括整页、跳过图表公式代码、每页套同样三四段、跨页重复讲同一内容、把公式写在正文句子里，都属于不合格的逐页册。Cheatsheet 页数须按上面的确认规则处理，不把课程实例的页数或考试规则写成通用要求。
 
 语言先遵从用户选择。仅在用户授权代选时，按产物与密度建议：**紧凑公式型 cheatsheet 英文优先**，标题、定义、条件、步骤与答题句都用英文，公式保留标准符号；仅对个别繁琐机制或易混区别补简短中文，不逐点附中文译文，也不强制每点两种语言。**明确不限页的详细考场册可建议完整中英组织**：先中文解释，再给英文核心表述和短答。页数与语言独立：一页也可明确选中文偏多或完整双语；不限页也可明确选英文。模式名称不强制某种语言。
 
@@ -81,6 +93,7 @@ description: 复习pdf：将 PDF/PPTX 课件、教材或提取文本制作成带
 完整模式使用 [output-schemas.md](references/output-schemas.md) 的结构。核心知识点包含：定义、直觉/用途、机制/推导、前提与边界、例题/应用、易错辨析、引用。Revision 点名的内容和重要概念必须解释充分，不能只出现标题。
 
 - `summary` 保留全范围的考点、公式条件、英语术语、代表题型与技巧，使用清晰短句；压缩深度不能变成省略后半本课件。
+- 逐页册按 [slide-lecture.md](references/slide-lecture.md) 逐点讲课；`coverage.csv` 的 `explanation_depth` 记录每页“已讲知识点数/知识点总数”。
 - `notes` 采用概念引入 → 核心公式 → 方法速通 → 典型示例 → 真题/实战 → 巩固练习 → 总结复盘。没有真题时写“自编练习”，不能编造学校、年份或题号。
 - `practice` 按有证据的题型/考点组织，题目留答题空间，答案另册；可按题型重排，但保留到原讲义的索引。
 - 公式必须定义符号与适用条件；图表解释坐标、表头、图例与结论。仅在有助理解时用 TikZ/pgfplots 或 Typst 原生图解，不加入装饰图。
@@ -105,7 +118,7 @@ description: 复习pdf：将 PDF/PPTX 课件、教材或提取文本制作成带
 
 ## 核验、编译与完成
 
-按 [quality-gates.md](references/quality-gates.md) 检查适用门槛。模式适配：`study-pack` 只要求约定的学习册和考场册；`slide-walkthrough`、`exam-reference`、summary/notes/practice 不要求额外生成完整模式的三册或课程图；Typst/Markdown 按所选格式核验。只把真正不适用的项目记为 N/A，并说明理由。
+按 [quality-gates.md](references/quality-gates.md) 检查适用门槛。模式适配：`study-pack` 只要求约定的学习册和考场册；`slide-walkthrough`、`exam-reference`、summary/notes/practice 不要求额外生成完整模式的三册或课程图；Typst/Markdown 按所选格式核验。逐页册另须通过 `scripts/validate_slide_points.py` 并完成逐页回源复核。只把真正不适用的项目记为 N/A，并说明理由。
 
 核验要回到原资料、逐页台账与分段图，不能只读合稿。记录 `APPROVED|APPROVED_WITH_NOTES|REJECTED`、覆盖发现、准确性/样式发现、缺失与待改项；修正待改项后重新核验。
 

@@ -30,7 +30,7 @@ Use it to learn a course from scratch, organize a semester of material, understa
 
 | What you need | Output | Structure and content |
 | --- | --- | --- |
-| Understand what every slide means | **Slide walkthrough** | Original slide above a structured explanation; mechanisms, diagrams, examples and pitfalls |
+| Understand what every slide means | **Slide walkthrough** | Original slide above a professor-style lecture that explains every point on it: each bullet, diagram element, formula and example |
 | Fit formulas and methods into a fixed budget | **Compact cheatsheet** | Multiple columns, narrow margins and three semantic colors; formulas, conditions, steps and short examples |
 | Review systematically and find answers quickly | **Detailed exam reference** | Concept chapters with reasoning, comparisons, examples and answer wording; longer booklets can include contents and indexes |
 
@@ -161,6 +161,10 @@ Keep English terminology; no English restatement is needed.
 
 **Every source page gets a disposition.** Pages are marked covered, duplicate, administrative, blank or unresolved. Constrained references log compression and omissions; “covered” does not mean every detail fits on one sheet.
 
+**No point on a slide goes unexplained.** The walkthrough first lists every knowledge point on each slide (title, bullets, diagram elements, formulas, examples, emphasis), then lectures on each one. `scripts/validate_slide_points.py` checks that every point is claimed by an explanation; a review against the original slide image checks that the explanation is right. Each point is explained fully but briefly (usually 2–4 sentences), and concepts already covered are referenced rather than repeated.
+
+**Maths is written like a blackboard.** Every formula, derivation and calculation goes in its own display block, one step per line with equals signs aligned and a short note on the right; the prose explains the reasoning, not the algebra.
+
 **Formulas keep their conditions.** Preserve symbols, units, assumptions and boundaries. Check diagrams and derivations against the source; label original examples and practice questions.
 
 **The PDF gets inspected.** Reopen and render the compiled result to check Chinese glyphs, fractions, subscripts, tables, overlap, clipping and print dimensions. File existence and passing tests do not replace visual and content review.
@@ -174,7 +178,7 @@ See the [validation record](docs/validation.md) for checks actually performed on
 | Mode | Purpose |
 | --- | --- |
 | `study-pack` | Study guide + exam reference, checked against shared sources, with separate language choices |
-| `slide-walkthrough` | Original slide above its explanation, in source order |
+| `slide-walkthrough` | Original slide above a point-by-point lecture, in source order; every point explained |
 | `exam-reference` | Concept-based printable reference with the selected length and language |
 | `summary` | Concise summary, quick reference or explicitly page-limited cheatsheet |
 | `full` | Full review, quick-reference and pitfalls PDFs, plus a course map and coverage report |

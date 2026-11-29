@@ -57,6 +57,17 @@ def technical_flows(item, width, exam=False):
         rich=''.join('<font name="Code">'+code_text(p[1:-1])+'</font>' if p.startswith('`') else escape(p) for p in pieces)
         return Paragraph(rich,selected)
 
+    formula=ParagraphStyle('walk-formula',parent=style,fontName='Math',fontSize=12,leading=19,spaceAfter=0)
+    note=ParagraphStyle('walk-board-note',parent=cell,fontSize=9.5,leading=14,textColor=HexColor('#5A6B70'))
+    board_title=ParagraphStyle('walk-board-title',parent=cell,fontName='CN-Bold',fontSize=9.5,leading=13,textColor=HexColor('#146B72'))
+
+    def math_text(value):
+        """Board formula: Unicode math in the math font, CJK units in the CJK font, _{..}/^{..} as sub/superscripts."""
+        parts=re.split(r'([　-鿿＀-￯]+)',value)
+        rich=''.join('<font name="CN">'+escape(p)+'</font>' if re.match(r'[　-鿿＀-￯]',p) else escape(p) for p in parts)
+        rich=re.sub(r'_\{([^{}]*)\}',r'<sub>\1</sub>',rich)
+        return re.sub(r'\^\{([^{}]*)\}',r'<super>\1</super>',rich)
+
     title_text=escape((item['id']+'  ' if exam else '')+item['title'])
     if exam:title_text+=''.join('<index item="'+escape(term,{'"':'&quot;'})+'"/>' for term in item['index_terms'])
     flows=[Paragraph(title_text,title)]
@@ -65,7 +76,7 @@ def technical_flows(item, width, exam=False):
         flows[0].source_pages=', '.join(map(str,item['source_pages']))
         source_line=text('来源：原课件 p.'+flows[0].source_pages+'；标题页的补充依据为官方 Lecture 14 Outline。',cell)
         source_line.keepWithNext=True;flows.append(source_line)
-    for index,(label,body) in enumerate(item['walkthrough']):
+    for index,(label,body,*_) in enumerate(item["walkthrough"]):
         if index or exam:flows.append(text(label,heading))
         flows.append(text(body))
         for block in item.get('walkthrough_insertions',[]):
@@ -80,6 +91,15 @@ def technical_flows(item, width, exam=False):
                 box.setStyle(TableStyle([('VALIGN',(0,0),(-1,-1),'TOP'),('BACKGROUND',(0,0),(-1,0),HexColor('#F5F7F7')),
                     ('LINEBELOW',(0,0),(-1,-1),.4,HexColor('#D9E1E3')),('LEFTPADDING',(0,0),(-1,-1),7),('RIGHTPADDING',(0,0),(-1,-1),7),
                     ('TOPPADDING',(0,0),(-1,-1),7),('BOTTOMPADDING',(0,0),(-1,-1),7)]))
+            elif block['type']=='board':
+                rows=[[Paragraph(escape(block.get('title','板书')),board_title),'']]
+                symbols=lambda value: re.sub(r'([←-⋿]+)',r'<font name="Math">\1</font>',escape(value))  # CJK font lacks some math symbols
+                rows+=[[Paragraph(math_text(expr),formula),Paragraph(symbols(remark),note)] for expr,remark in block['lines']]
+                box=Table(rows,colWidths=[width*.66,width*.34])
+                box.setStyle(TableStyle([('SPAN',(0,0),(-1,0)),('VALIGN',(0,0),(-1,-1),'MIDDLE'),
+                    ('BACKGROUND',(0,0),(-1,-1),HexColor('#F5F8F7')),('BOX',(0,0),(-1,-1),.5,HexColor('#D9E1E3')),
+                    ('LEFTPADDING',(0,0),(-1,-1),12),('RIGHTPADDING',(0,0),(-1,-1),10),('TOPPADDING',(0,0),(-1,-1),3),
+                    ('BOTTOMPADDING',(0,0),(-1,-1),3),('TOPPADDING',(0,0),(-1,0),8),('BOTTOMPADDING',(0,-1),(-1,-1),9)]))
             else:raise ValueError('Unknown walkthrough block: '+block['type'])
             box.spaceAfter=8 if exam else 10;flows.append(box)
     if exam:
@@ -247,6 +267,8 @@ def main():
     mono=next((p for p in [Path('C:/Windows/Fonts/consola.ttf'),Path('/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf')] if p.is_file()),None)
     if mono:pdfmetrics.registerFont(TTFont('Code',str(mono)))
     else:pdfmetrics.registerFont(pdfmetrics.Font('Code','Courier','WinAnsiEncoding'))
+    cambria=Path('C:/Windows/Fonts/cambria.ttc')  # subfont 1 is Cambria Math; otherwise board formulas use the CJK font
+    pdfmetrics.registerFont(TTFont('Math',str(cambria if cambria.is_file() else font),subfontIndex=1 if cambria.is_file() else 0))
     source=ROOT/'examples/input/demo-slides.pdf';walk=ROOT/'examples/output/slide-walkthrough.pdf';exam=ROOT/'examples/output/exam-reference.pdf'
     for directory in (source.parent,walk.parent,ROOT/'docs/assets'):
         directory.mkdir(parents=True,exist_ok=True)
@@ -254,18 +276,20 @@ def main():
     build_walkthrough(source,walk);exam_report=build_exam(exam)
     for path,name,number in [(walk,'walkthrough',12),(exam,'exam-reference',exam_report['chapter_pages']['C02'])]:
         doc=pdfium.PdfDocument(str(path))
-        doc[number-1].render(scale=1.5).to_pil().save(ROOT/f'docs/assets/{name}.png');doc.close()
+        image=doc[number-1].render(scale=1.5).to_pil();doc.close()
+        if name=='walkthrough':image=image.crop((0,0,image.width,min(image.height,1650)))  # long lecture page: preview the slide and opening points
+        image.save(ROOT/f'docs/assets/{name}.png')
     source_id=SOURCE['source_id']
-    (ROOT/'examples/inventory.json').write_text(json.dumps({source_id:len(CONTENT)},indent=2)+'\n',encoding='utf-8')
+    (ROOT/'examples/inventory.json').write_text(json.dumps({source_id:len(CONTENT)},indent=2)+'\n',encoding='utf-8',newline='\n')
     columns='source_id lecture_id page_or_slide topic concept_id importance disposition summary_location explanation_depth visual_check citation notes'.split()
     with (ROOT/'examples/coverage.csv').open('w',encoding='utf-8-sig',newline='') as handle:
-        writer=csv.DictWriter(handle,fieldnames=columns);writer.writeheader()
+        writer=csv.DictWriter(handle,fieldnames=columns,lineterminator='\n');writer.writeheader()
         for page,item in enumerate(CONTENT,1):
             ids=[section['id'] for section in EXAM if page in section['source_pages']] or ['APP']
             locations='; '.join(key+' / p.'+str(exam_report['chapter_pages'][key]) for key in ids)
-            writer.writerow(dict(source_id=source_id,lecture_id='MIT6.033-L14',page_or_slide=page,topic=item['title'],disposition='administrative' if page==15 else 'covered',concept_id=item['concept'],importance='Full lecture, not an exam prediction',summary_location=f'slide-walkthrough.pdf p.{page}; exam-reference.pdf '+locations,explanation_depth='Chinese teaching, code/tables, conditions and English exam answers',visual_check='manual inspection required after rebuilding',citation=f'MIT 6.033 L14 original p.{page}; official outline where identified',notes=('Original p.9 vendor image replaced with a labeled text-only adaptation.' if page==9 else 'Original p.15 is the source/license page, retained in the walkthrough and mapped to the appendix.' if page==15 else 'Full-lecture page sequence retained.')))
+            writer.writerow(dict(source_id=source_id,lecture_id='MIT6.033-L14',page_or_slide=page,topic=item['title'],disposition='administrative' if page==15 else 'covered',concept_id=item['concept'],importance='Full lecture, not an exam prediction',summary_location=f'slide-walkthrough.pdf p.{page}; exam-reference.pdf '+locations,explanation_depth=f"{len(item['slide_points'])}/{len(item['slide_points'])} slide points lectured (professor-style Chinese, checked by validate_slide_points.py; formulas as board blocks); exam booklet adds English answers",visual_check='manual inspection required after rebuilding',citation=f'MIT 6.033 L14 original p.{page}; official outline where identified',notes=('Original p.9 vendor image replaced with a labeled text-only adaptation.' if page==9 else 'Original p.15 is the source/license page, retained in the walkthrough and mapped to the appendix.' if page==15 else 'Full-lecture page sequence retained.')))
     report=dict(source_pages=len(CONTENT),walkthrough_pages=len(PdfReader(walk).pages),exam=exam_report,replaced_source_pages=SOURCE.get('replaced_pages',[]),preview_pages={'walkthrough':12,'exam_reference':exam_report['chapter_pages']['C02']})
-    (ROOT/'examples/build-report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+    (ROOT/'examples/build-report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n',encoding='utf-8',newline='\n')
     print(json.dumps(report,ensure_ascii=False))
 
 

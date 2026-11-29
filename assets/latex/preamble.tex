@@ -117,6 +117,15 @@
   \par\vspace{0.3em}%
 }
 
+%% -- 板书：逐页讲课中的公式与推导，一步一行，右侧短注 --
+%% 用法：\begin{board}[标题] \begin{align*} P &= D_1 \oplus D_2 && \text{定义} \\ ... \end{align*} \end{board}
+\definecolor{boardbg}{HTML}{F5F8F7}
+\definecolor{boardline}{HTML}{D9E1E3}
+\usepackage[breakable]{tcolorbox}
+\newtcolorbox{board}[1][板书]{breakable, colback=boardbg, colframe=boardline, boxrule=0.5pt, arc=1pt,
+  left=8pt, right=8pt, top=4pt, bottom=2pt,
+  before upper={\setlength{\jot}{7pt}{\small\bfseries\color{seccolor}#1}\par\vspace{-0.6em}}}
+
 %% -- exam review mode commands --
 \newcommand{\yearlabel}[2][]{\textcolor{supercolor}{\small [#2年#1]}}
 \newcommand{\seeans}[1]{\textcolor{gray}{\small（答案见末节）}}

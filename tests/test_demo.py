@@ -1,6 +1,7 @@
 """Check the actual published PDFs; visual review remains a separate gate."""
 from pathlib import Path
 import json
+import re
 import unittest
 
 from pypdf import PdfReader
@@ -33,9 +34,12 @@ class DemoTests(unittest.TestCase):
         for item,page in zip(items,reader.pages):
             actual=compact(page.extract_text())
             expected=[item['title'],item['takeaway']]
-            expected.extend(body for heading,body in item['walkthrough'])
+            expected.extend(section[1] for section in item['walkthrough'])
             for block in item['walkthrough_insertions']:
                 if block['type']=='code':expected.append(block['text'])
+                elif block['type']=='board':
+                    expected.append(block.get('title','板书'))
+                    expected.extend(re.sub(r'[_^]\{([^{}]*)\}',r'\1',value) for line in block['lines'] for value in line)
                 else:expected.extend(value for row in [block['headers'],*block['rows']] for value in row)
             for text in expected:
                 self.assertIn(compact(text),actual)
@@ -88,7 +92,7 @@ class DemoTests(unittest.TestCase):
         actual=compact(''.join(page.extract_text() for page in reader.pages))
         for item in items:
             expected=[item['english'],item['takeaway']]
-            expected.extend(body for label,body in item['walkthrough'])
+            expected.extend(section[1] for section in item['walkthrough'])
             expected.extend(value for pair in item['questions'] for value in pair)
             for block in item['walkthrough_insertions']:
                 expected.extend([block['text']] if block['type']=='code' else [value for row in [block['headers'],*block['rows']] for value in row])

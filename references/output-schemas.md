@@ -2,7 +2,7 @@
 
 ## 两册流程
 
-`study-pack`、`slide-walkthrough` 与 `exam-reference` 使用 [study-and-exam-pack.md](study-and-exam-pack.md)。按请求交付一册或两册，不额外扩张三册套装。
+`study-pack`、`slide-walkthrough` 与 `exam-reference` 使用 [study-and-exam-pack.md](study-and-exam-pack.md)。按请求交付一册或两册，不额外扩张三册套装。逐页册的结构化内容每页包含 `slide_points` 与认领知识点的讲解小节，格式见 [slide-lecture.md](slide-lecture.md)。
 
 ## 完整复习包
 

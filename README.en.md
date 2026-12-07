@@ -115,7 +115,7 @@ You do not need to remember mode names. Missing page and language choices are as
 
 If both choices are missing, ask them together. If only one is missing, ask only that one. Reuse clear answers. The study guide and cheatsheet can use different languages: **one page does not require English, and unlimited pages do not require bilingual text.**
 
-A one-page formula sheet normally uses landscape A4/Letter, multiple columns, narrow margins and black/blue/red to distinguish conditions, core formulas and important pitfalls. Explicit style references and exam rules take precedence.
+A one-page formula sheet normally uses landscape A4/Letter, multiple columns, narrow margins and black/blue/red to distinguish conditions, core formulas and important pitfalls. Double-sided sheets work the same way; when the exam allows formulas only, definitions become formulas and proofs become equality chains, and the same source can produce a plain and a highlighted version. Explicit style references and exam rules take precedence.
 
 ## Requests you can copy
 
@@ -183,7 +183,7 @@ See the [validation record](docs/validation.md) for checks actually performed on
 | `summary` | Concise summary, quick reference or explicitly page-limited cheatsheet |
 | `full` | Full review, quick-reference and pitfalls PDFs, plus a course map and coverage report |
 | `notes` | Seven-step notes: introduce concepts, formulas, methods, examples, exercises and reflection |
-| `practice` | Exercises and a separate answer booklet; mock exams on request with sufficient assessment evidence |
+| `practice` | Exercises and a separate answer booklet; mock exams on request with sufficient assessment evidence. With a formula sheet, each solution step quotes the sheet formula verbatim with its location (side, column, heading), then substitutes the numbers |
 
 Choose the mode that fits the request. Asking for one cheatsheet does not automatically expand into a complete study package.
 

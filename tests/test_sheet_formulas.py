@@ -39,6 +39,29 @@ class SheetFormulaTests(unittest.TestCase):
         errors, _ = inspect(sheet, solution('Side 2 / 第 2 栏 / Variance decomposition', r'$\sigma^2=\sum W_h\sigma_h^2$'))
         self.assertTrue(any('not on the sheet verbatim' in e for e in errors))
 
+    def test_table_lookup_in_formula_box_fails_with_a_hint(self):
+        where = 'Side 1 / 第 1 栏 / Tests / CI (general)'
+        for formula in [r'CI: $\h\theta\pm c\cdot \h{sd}(\tl\theta)$，$1-\alpha=0.95\Rightarrow c=1.960$',
+                        r'CI: $\h\theta\pm c\cdot \h{sd}(\tl\theta)$（查表：95\% 那一列 c=1.960）',
+                        r'CI: $\h\theta\pm c\cdot \h{sd}(\tl\theta)$ (c = 1.960)',
+                        r'CI: $\h\theta\pm c\cdot \h{sd}(\tl\theta)$，$c$ = $1.960$',
+                        r'CI: $\h\theta\pm c\cdot \h{sd}(\tl\theta)$，由 t 表得 c = 2',
+                        r'CI: $\h\theta\pm c\cdot \h{sd}(\tl\theta)$，qt(.975, 8)',
+                        r'CI: $\h\theta\pm c\cdot \h{sd}(\tl\theta)$，ｃ＝２']:
+            errors, _ = inspect(SHEET, solution(where, formula))
+            self.assertTrue(errors and all(r'\vals' in e for e in errors), (formula, errors))
+        # the sheet's own decimals and implications are still verbatim
+        errors, _ = inspect(SHEET, solution(where, r'CI: $\h\theta\pm c\cdot \h{sd}(\tl\theta)$;\ \ $p<0.05\Rightarrow$ reject $H_0$'))
+        self.assertEqual(errors, [])
+
+    def test_sheet_text_with_numbers_may_be_joined_and_spaced(self):
+        sheet = (r'\begin{document}\hd{Stratified sample size} Proportional: $n\ge c^2\sum W_h\sigma_h^2/\ell^2$\\'
+                 r'Strata (7.4): small $\sigma_h$, separated $\mu_h$')
+        where = 'Side 2 / 第 2 栏 / Stratified sample size'
+        first, second = r'Proportional: $n\ge c^2\sum W_h\sigma_h^2/\ell^2$', r'Strata (7.4): small $\sigma_h$'
+        for joiner in [r';\quad ', '；', r'\par ', r'\newline ', r'\par\vspace{0.5ex}', r'\hspace{1.5em}']:
+            self.assertEqual(inspect(sheet, solution(where, first + joiner + second))[0], [], joiner)
+
     def test_rewritten_formula_fails(self):
         errors, _ = inspect(SHEET, solution('Side 1 / 第 1 栏 / SRSWOR: mean, total',
                                             r'$s.e.(\h\mu)=\h\sigma\sqrt{\tfrac{1}{n}}$'))

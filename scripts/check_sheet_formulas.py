@@ -5,7 +5,11 @@ Every solution step is written as ``\\fstep{<location>}{<formula copied from the
 (see references/formula-sheet-solutions.md). This script checks, for every step:
 
 1. each math segment ``$...$`` of the quoted formula occurs on the sheet, after
-   normalising spacing, braces, ``\\dfrac``/``\\tfrac`` and highlight/colour wrappers;
+   normalising spacing, braces, ``\\dfrac``/``\\tfrac``, highlight/colour wrappers and
+   ``\\underbrace``/``\\overbrace`` labels; text outside ``$...$`` that carries a decimal, an
+   ``= 2``-style assignment, an implication or a lookup word must be on the sheet too, and a bare
+   number such as ``$1.960$`` is always rejected, so a table lookup like
+   ``1-\\alpha=0.95\\Rightarrow c=1.960`` cannot hide in the formula box (it belongs in ``\\vals``);
 2. the location names a real sheet heading (``\\hd{...}`` by default);
 3. with ``--sheet-pdf``, the "Side N / 第 k 栏" (or "Side N / column k") label matches the
    page and column where that heading is actually printed.
@@ -19,7 +23,8 @@ from pathlib import Path
 
 WRAPPERS = r"\\(?:HL|B|R|hl|blue|red)(?![A-Za-z])"
 SIZERS = r"\\(?:displaystyle|textstyle|scriptstyle|left|right|[bB]igg?[lr]?|middle|limits|nolimits)(?![A-Za-z])"
-SPACES = r"\\(?:par|quad|qquad|enspace|thinspace|medspace|thickspace|nobreak|allowbreak)(?![A-Za-z])|\\[,;:! ]|~"
+SPACES = (r"\\[hv]space\*?\{[^}]*\}|\\(?:par|newline|linebreak|quad|qquad|enspace|thinspace|medspace|thickspace"
+          r"|nobreak|allowbreak)(?![A-Za-z])|\\[,;:! ]|~")
 
 
 def group(text, pos):
@@ -160,6 +165,16 @@ def find_headings(tail, headings):
     return [h for h in headings if head_key(h).startswith(words)]
 
 
+# Signs of a value written into the formula box: a decimal, "= 2"-style assignment, a full-width digit,
+# an implication or a lookup word.
+VALUE = re.compile(r"\d?\.\d|(?:[=≈＝:：]|\\approx)\s*[0-9０-９]|[０-９]|\\Rightarrow|\\implies|⇒|查表|look\s*up",
+                   re.I)
+# Where text outside $...$ may be split: each piece between joiners must be on the sheet by itself.
+JOINERS = (r"\$[^$]*\$|[;；,，]|\\\\|\\[hv]space\*?\{[^}]*\}"
+           r"|\\(?:par|newline|linebreak|quad|qquad)(?![A-Za-z])")
+LOOKUP_HINT = (" (if this is a looked-up or plugged-in value, put it in \\vals{...}: the formula box holds only"
+               " what the sheet prints)")
+
 REF = re.compile(r"Side\s*(\d+)\s*/\s*(?:第\s*([\d\s–\-—,、]+?)\s*栏|col(?:umn)?\.?\s*([\d\s–\-—,]+))")
 
 
@@ -185,8 +200,15 @@ def inspect(sheet_tex, solutions, macro="fstep", heading_macro="hd,textbf", shee
             steps += 1
             where = f"{name}:{line}"
             for seg in segments(formula):
-                if len(norm(seg)) >= 2 and norm(seg) not in sheet_norm:
-                    errors.append(f"{where}: formula not on the sheet verbatim: ${seg.strip()}$")
+                if re.fullmatch(r"[\d.,]+", norm(seg)):  # a bare table entry, even one printed on the sheet
+                    errors.append(f"{where}: formula box holds a bare number: ${seg.strip()}${LOOKUP_HINT}")
+                elif len(norm(seg)) >= 2 and norm(seg) not in sheet_norm:
+                    hint = LOOKUP_HINT if VALUE.search(seg) else ""
+                    errors.append(f"{where}: formula not on the sheet verbatim: ${seg.strip()}${hint}")
+            stray = [p.strip() for p in re.split(JOINERS, formula)
+                     if p and VALUE.search(p) and norm(p) not in sheet_norm]
+            if stray:
+                errors.append(f"{where}: text in the formula box is not on the sheet: {' … '.join(stray)}{LOOKUP_HINT}")
             refs = list(REF.finditer(location))
             if not refs:
                 errors.append(f"{where}: location {location!r} lacks 'Side N / 第 k 栏' (or 'Side N / column k').")
@@ -215,6 +237,9 @@ def main(argv=None):
     parser.add_argument("--macro", default="fstep", help="step macro taking {location}{formula} (default fstep)")
     parser.add_argument("--heading-macro", default="hd,textbf",
                         help="comma-separated sheet heading macros (default hd,textbf)")
+    for stream in (sys.stdout, sys.stderr):  # Chinese labels and help text must not crash a narrow console
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="backslashreplace")
     args = parser.parse_args(argv)
     try:
         read = lambda p: p.read_text(encoding="utf-8-sig")

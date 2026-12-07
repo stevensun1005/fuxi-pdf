@@ -1,0 +1,67 @@
+% !TEX program = pdflatex
+%% ══════════════════════════════════════════════════════════════════
+%%  考场公式纸（formulas only）模板：横向 Letter、四栏、正反两面
+%%  - 只写公式；定义写成公式；证明写成不带文字的连等式（续行可省略等号）
+%%  - 普通版：pdflatex formula-sheet.tex
+%%  - 高亮版：pdflatex -jobname=formula-sheet_HL "\def\HLON{}\input{formula-sheet}"
+%%    两版同一源文件、同一版面，详解里的“Side / 第 k 栏 / 标题”对两版都成立
+%%  - Side 1 = PDF 第 1 页，Side 2 = 第 2 页；栏从左往右数
+%%  - 版面定稿后再写详解位置；公式纸改动后重跑 scripts/check_sheet_formulas.py
+%% ══════════════════════════════════════════════════════════════════
+\documentclass[8pt]{extarticle}
+\usepackage[letterpaper,landscape,margin=0.17in]{geometry}
+\usepackage{amsmath,amssymb,mathtools,multicol,xcolor}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\definecolor{fb}{HTML}{0B3D91}   % 蓝：核心公式
+\definecolor{fr}{HTML}{B0001E}   % 红：关键因子 / 易错条件
+\definecolor{hly}{HTML}{FFF176}  % 荧光黄：高亮版重点
+\newcommand{\B}[1]{{\color{fb}#1}}
+\newcommand{\R}[1]{{\color{fr}#1}}
+\setlength{\fboxsep}{0.5pt}
+\ifdefined\HLON
+  \newcommand{\HL}[1]{\colorbox{hly}{#1}}
+\else
+  \newcommand{\HL}[1]{#1}
+\fi
+%% 小标题：标题 + 细线；只用 penalty/nobreak 防止孤立标题，不用 needspace（multicols* 中会挤出空页）
+\newcommand{\hd}[1]{\par\penalty-300\vspace{1.2pt}{\bfseries\small #1}\par\nobreak\vspace{-2.5pt}\rule{\linewidth}{0.3pt}\par\nobreak\vspace{-1pt}}
+\setlength{\columnsep}{7pt}\setlength{\columnseprule}{0.3pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{0.6pt}
+\setlength{\abovedisplayskip}{1pt}\setlength{\belowdisplayskip}{1pt}
+\setlength{\abovedisplayshortskip}{0pt}\setlength{\belowdisplayshortskip}{0pt}
+\setlength{\jot}{1.2pt}
+\pagestyle{empty}
+\newcommand{\tl}{\widetilde}\newcommand{\h}{\widehat}
+\begin{document}
+\fontsize{8.7pt}{9.95pt}\selectfont\raggedright
+{\bfseries COURSE --- Test N Formula Sheet}\hfill Name: \rule{2in}{0.3pt}\quad ID\#: \rule{1.2in}{0.3pt}\par\vspace{1pt}
+\begin{multicols*}{4}
+
+%==================== SIDE 1 ====================
+\hd{Tests / CI (general)}
+$d=\dfrac{|\h\theta-\theta_0|}{\h{sd}(\tl\theta)},\ p=P(|t_{df}|\ge d)$\\
+CI: \HL{\B{$\h\theta\pm c\cdot \h{sd}(\tl\theta)$}};\ \ $p<0.05\Rightarrow$ reject $H_0$
+
+\hd{SRSWOR: mean, total}
+$f=\tfrac nN$,\ \B{$Var(\tl\mu)=\R{(1-f)}\dfrac{\sigma^2}{n}$}\\
+\HL{\B{$s.e.(\h\mu)=\h\sigma\sqrt{\tfrac{1-f}{n}}$}},\ \ $\h\tau=N\h\mu$,\ \ $s.e.(\h\tau)=N\,s.e.(\h\mu)$
+
+%% 证明写成连等式：第一行写左边和第一步，续行缩进、可不写等号
+\hd{Derivation: $Var(\tl\mu)$}
+$Var(\tl\mu)$:\ \ $\tfrac1{n^2}Var\big(\textstyle\sum_i I_iy_i\big)$\\
+\quad $\tfrac1{n^2}\big[\textstyle\sum_i y_i^2Var(I_i)+\sum_{i\ne j}y_iy_jCov(I_i,I_j)\big]$\\
+\quad \HL{$(1-f)\tfrac{\sigma^2}{n}$}
+
+%==================== 通用证明工具（一般式，代入已知量即得） ====================
+\textbf{Bias / MSE / SE}\\
+$bias(\tl\theta)=E(\tl\theta)-\theta$;\ \ \HL{$MSE=Var+bias^2$};\ \ $s.e.(\h\theta)=\sqrt{\h{Var}(\tl\theta)}$
+
+\textbf{Linearity}\\
+$Cov(\textstyle\sum a_iX_i,\sum b_jY_j)=\sum_{i,j}a_ib_jCov(X_i,Y_j)$;\ \ $E(X^2)=Var(X)+E(X)^2$
+
+\textbf{Taylor / delta method}\\
+$g(\tl X)\approx g(\mu)+g'(\mu)(\tl X-\mu)$;\ \ \HL{$Var(g(\tl X))\approx g'(\mu)^2Var(\tl X)$}
+
+\end{multicols*}
+\end{document}

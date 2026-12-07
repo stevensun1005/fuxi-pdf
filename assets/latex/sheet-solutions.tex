@@ -1,0 +1,94 @@
+% !TEX program = xelatex
+%% ══════════════════════════════════════════════════════════════════
+%%  公式纸对照详解模板（配 formula-sheet.tex）
+%%  每一步：原公式（与公式纸一字不差，右下角标位置）→ 代入值（每个字母等于多少）→ 代入计算
+%%  位置写法：Side N / 第 k 栏 / 公式纸上的粗体标题（可加“第 2 行”“表下一行”等）
+%%  核对：python scripts/check_sheet_formulas.py formula-sheet.tex sheet-solutions.tex --sheet-pdf formula-sheet.pdf
+%% ══════════════════════════════════════════════════════════════════
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.8in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,mathtools,booktabs,array}
+\usepackage{xeCJK}
+\IfFontExistsTF{Microsoft YaHei}{\setCJKmainfont{Microsoft YaHei}}{%
+  \IfFontExistsTF{Noto Sans CJK SC}{\setCJKmainfont{Noto Sans CJK SC}}{\setCJKmainfont{SimSun}}}
+\usepackage{xcolor,fancyhdr,enumitem}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+\usepackage{needspace}
+\definecolor{teal}{HTML}{146B72}
+\definecolor{ink}{HTML}{20262D}
+\definecolor{notegray}{HTML}{5A6B70}
+\definecolor{warn}{HTML}{B0001E}
+\color{ink}
+\linespread{1.15}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+%% ---- 与公式纸相同的记号宏：公式纸用了什么宏，这里就照抄什么宏 ----
+\newcommand{\tl}{\widetilde}\newcommand{\h}{\widehat}
+%% ---- 版式 ----
+\newcommand{\qhead}[2]{\par\needspace{12\baselineskip}\vspace{8pt}{\large\bfseries\color{teal!80!black}#1}\hfill{\small\color{notegray}#2}\par\vspace{-4pt}{\color{teal!40}\rule{\linewidth}{0.6pt}}\par}
+\newcommand{\qpart}[2]{\par\needspace{8\baselineskip}\vspace{6pt}{\bfseries\color{teal!85!black}(#1)\ #2}\par}
+\newcommand{\kd}[1]{{\small\color{notegray}\textbf{考点：}#1}\par}
+\newcommand{\how}[1]{{\small\textbf{\color{teal!80!black}解题模板：}#1}\par}
+\newtcolorbox{qbox}{enhanced,colback=gray!7,colframe=gray!55,boxrule=0.5pt,arc=2pt,left=6pt,right=6pt,top=3pt,bottom=3pt}
+\newtcolorbox{board}[1][板书]{enhanced,breakable,colback=green!3!gray!6,colframe=gray!45,boxrule=0.5pt,arc=2pt,
+  left=6pt,right=6pt,top=1pt,bottom=3pt,fonttitle=\small\bfseries,coltitle=teal!80!black,colbacktitle=green!3!gray!6,
+  title={#1},attach title to upper,after title={\par},
+  before upper app={\setlength{\abovedisplayskip}{2pt}\setlength{\belowdisplayskip}{2pt}\setlength{\abovedisplayshortskip}{1pt}\setlength{\belowdisplayshortskip}{1pt}}}
+\newtcolorbox{eng}{enhanced,colback=teal!7,colframe=teal!55,boxrule=0.5pt,arc=2pt,left=6pt,right=6pt,top=3pt,bottom=3pt,
+  fontupper=\itshape,before upper={\textbf{\upshape English answer:\ }}}
+\newcommand{\rub}[1]{{\small\color{notegray}\textbf{评分建议（非官方）：}#1}\par}
+\newcommand{\trap}[1]{{\small\color{warn}\textbf{易错：}}{\small #1}\par}
+%% \fstep{公式纸位置}{原公式}：黄底框写原公式，右下角标位置
+\newcommand{\fstep}[2]{\par\smallskip\noindent\colorbox{yellow!28}{\parbox{\dimexpr\linewidth-2\fboxsep}{%
+  {\small\textbf{原公式}}\quad #2\par\vspace{1pt}\hfill{\footnotesize\color{teal!75!black}\textbf{公式纸 → }#1}}}\par}
+\newcommand{\vals}[1]{\par\noindent{\small\textbf{\color{teal!80!black}代入值：}}#1\par}
+\newcommand{\calc}{\par\noindent{\small\textbf{\color{teal!80!black}代入计算：}}}
+\setlist{itemsep=1pt,topsep=2pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{notegray}COURSE / Mock Test / 详解（公式全部取自公式纸）}
+\fancyhead[R]{\small\color{notegray}先闭卷做题卷，再对答案}
+\fancyfoot[C]{\small\color{notegray}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries\color{teal!80!black} COURSE Mock Test --- 详解}\\[4pt]
+{\small 自编练习卷，不是官方试题；分值、时长和评分建议都是练习设计。}
+\end{center}
+
+\textbf{怎么读：}每一步都是 \colorbox{yellow!28}{\textbf{原公式}}（和公式纸一字不差，右下角标出位置）→ \textbf{代入值}（每个字母等于多少）→ \textbf{代入计算}。位置写成“Side 1 / Side 2（正 / 反面）/ 第 $k$ 栏（从左数）/ 粗体标题”。
+
+\begin{tcolorbox}[colback=gray!4,colframe=gray!40,boxrule=0.4pt,arc=2pt,title={本卷用到的公式纸位置总览},coltitle=ink,colbacktitle=gray!12,fonttitle=\bfseries]
+\small
+\begin{tabular}{@{}p{0.08\linewidth}p{0.42\linewidth}p{0.42\linewidth}@{}}
+\toprule
+题 & 主要公式 & 公式纸位置 \\\midrule
+1 & $s.e.(\h\mu)$、CI & Side 1 / 第 1 栏 / SRSWOR: mean, total；Tests / CI \\\bottomrule
+\end{tabular}
+\end{tcolorbox}
+
+\qhead{Question 1　SRSWOR：均值的置信区间}{3 marks}
+\begin{qbox}
+\textbf{1.} An SRSWOR of $n=100$ from $N=2000$ gives $\bar y=52.0$ and $\h\sigma=8.0$. Give a 95\% CI for $\mu$.
+\end{qbox}
+\kd{SRSWOR 的标准误与 fpc；正态近似 CI。}
+\how{先算 $f$，再算 $s.e.$，最后“估计 $\pm\ c\cdot s.e.$”，结论回到题目情景。}
+\begin{board}[板书]
+\fstep{Side 1 / 第 1 栏 / SRSWOR: mean, total（第 2 行）}{$s.e.(\h\mu)=\h\sigma\sqrt{\tfrac{1-f}{n}}$}
+\vals{$\h\sigma=8.0$（样本标准差），$n=100$，$f=n/N=100/2000=0.05$}
+\calc
+\begin{align*}
+s.e.(\h\mu)&=8.0\sqrt{\tfrac{1-0.05}{100}}=8.0\times0.09747=0.7797
+\end{align*}
+\fstep{Side 1 / 第 1 栏 / Tests / CI (general)}{CI: $\h\theta\pm c\cdot \h{sd}(\tl\theta)$}
+\vals{$\h\theta=\bar y=52.0$，$\h{sd}(\tl\theta)=s.e.(\h\mu)=0.7797$，$c=1.960$（95\%）}
+\calc
+\begin{align*}
+52.0\pm1.960(0.7797)&=52.0\pm1.528=(50.47,\ 53.53)
+\end{align*}
+\end{board}
+\begin{eng}$s.e.(\h\mu)=\h\sigma\sqrt{(1-f)/n}=8.0\sqrt{0.95/100}=0.780$, so the 95\% CI is $52.0\pm1.960(0.780)=(50.47,\,53.53)$. We are 95\% confident that the population mean lies between 50.47 and 53.53.\end{eng}
+\trap{忘记 fpc $(1-f)$；或把 $\h\sigma$ 当成 $s.e.$ 直接乘 $c$。}
+\rub{$s.e.$ 含 fpc 1 分；CI 数值 1 分；情景结论 1 分。}
+
+\end{document}

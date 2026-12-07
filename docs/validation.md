@@ -1,5 +1,14 @@
 # 发布版验证记录
 
+## 2026-12-07：考场公式纸与公式纸对照详解
+
+按用户在实际课程复习中定下的格式更新：
+
+- 公式纸：可正反两面、每面排满；考试只允许写公式时，定义写成公式、证明写成不带文字的连等式、补上可代入的通用工具公式；同一源文件出普通版与高亮版。新增模板 `assets/latex/formula-sheet.tex`。
+- 详解：每一步“原公式（与公式纸一字不差，标 Side / 第 k 栏 / 标题）→ 代入值 → 代入计算”，开头附位置总览表。新增 [formula-sheet-solutions.md](../references/formula-sheet-solutions.md)、模板 `assets/latex/sheet-solutions.tex` 与 `scripts/check_sheet_formulas.py`。
+
+两个模板本机实际编译（pdflatex 普通版与高亮版各 1 页、XeLaTeX 详解 1 页）并查看渲染图。核对脚本在三份真实详解（共 143 步，学生自用，未入库）上运行：一份全部通过；另两份共报出 3 处公式并非逐字抄自公式纸（查表值写进了原公式框、一条近似式不在纸上），人工确认属实，没有误报；故意把位置改错一栏时能报错。新增 6 项单元测试（含用 ReportLab 生成 PDF 检查页与栏），全部测试通过。未做实体打印。
+
 ## 2026-11-29：逐页册改为教授式逐点讲课，公式写板书
 
 逐页精讲改为“先拆点、再逐点讲课、最后逐点核对”：新增 [slide-lecture.md](../references/slide-lecture.md) 与 `scripts/validate_slide_points.py`。旧演示每页固定 4 段、约 230–350 字，按新规则 15 页全部不通过（缺少知识点清单）。

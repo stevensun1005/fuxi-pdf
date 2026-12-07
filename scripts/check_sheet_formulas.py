@@ -19,11 +19,45 @@ from pathlib import Path
 
 WRAPPERS = r"\\(?:HL|B|R|hl|blue|red)(?![A-Za-z])"
 SIZERS = r"\\(?:displaystyle|textstyle|scriptstyle|left|right|[bB]igg?[lr]?|middle|limits|nolimits)(?![A-Za-z])"
-SPACES = r"\\(?:quad|qquad|enspace|thinspace|medspace|thickspace|nobreak|allowbreak)(?![A-Za-z])|\\[,;:! ]|~"
+SPACES = r"\\(?:par|quad|qquad|enspace|thinspace|medspace|thickspace|nobreak|allowbreak)(?![A-Za-z])|\\[,;:! ]|~"
+
+
+def group(text, pos):
+    """Return (content, end) of the brace group or single token starting at pos."""
+    if pos >= len(text):
+        return "", pos
+    if text[pos] != "{":
+        return text[pos], pos + 1
+    depth, start = 0, pos
+    while pos < len(text):
+        if text[pos] == "\\":
+            pos += 2
+            continue
+        depth += {"{": 1, "}": -1}.get(text[pos], 0)
+        pos += 1
+        if depth == 0:
+            break
+    return text[start + 1:pos - 1], pos
+
+
+def drop_brace_labels(text):
+    r"""\underbrace{X}_{label} and \overbrace{X}^{label} -> X: the label is an annotation, not the formula."""
+    out, pos = [], 0
+    for match in re.finditer(r"\\(?:under|over)brace(?![A-Za-z])\s*", text):
+        if match.start() < pos:
+            continue
+        out.append(text[pos:match.start()])
+        body, pos = group(text, match.end())
+        rest = re.match(r"\s*[_^]\s*", text[pos:])
+        if rest:
+            _, pos = group(text, pos + rest.end())
+        out.append(drop_brace_labels(body))
+    return "".join(out) + text[pos:]
 
 
 def norm(text):
     text = re.sub(r"(?<!\\)%.*", "", text)
+    text = drop_brace_labels(text)
     text = re.sub(r"\\\\(\[[^\]]*\])?", "", text)
     text = re.sub(r"\\[dt]frac(?![A-Za-z])", r"\\frac", text)
     for pattern in (WRAPPERS, SIZERS, SPACES):

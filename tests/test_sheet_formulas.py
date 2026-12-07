@@ -29,6 +29,16 @@ class SheetFormulaTests(unittest.TestCase):
                                             r'$s.e.(\h\mu) = \h\sigma\sqrt{\dfrac{1-f}{n}}$'))
         self.assertEqual(errors, [])
 
+    def test_underbrace_labels_are_annotations(self):
+        sheet = r'\begin{document}\hd{Variance decomposition} \B{$\sigma^2\approx\underbrace{\sum W_h\sigma_h^2}_{\text{within}}+\underbrace{\sum W_h(\mu_h-\mu)^2}_{\text{between}}$}'
+        for formula in [r'$\sigma^2\approx\sum W_h\sigma_h^2+\sum W_h(\mu_h-\mu)^2$',
+                        r'$\sigma^2\approx\underbrace{\sum W_h\sigma_h^2}_{\text{within}}+\underbrace{\sum W_h(\mu_h-\mu)^2}_{\text{between}}$']:
+            self.assertEqual(inspect(sheet, solution('Side 2 / 第 2 栏 / Variance decomposition', formula))[0], [])
+        errors, _ = inspect(sheet, solution('Side 2 / 第 2 栏 / Variance decomposition', r'$\sigma^2\approx\sum W_h\sigma_h^2$'))
+        self.assertEqual(errors, [])  # a leading fragment of a sheet line is still verbatim
+        errors, _ = inspect(sheet, solution('Side 2 / 第 2 栏 / Variance decomposition', r'$\sigma^2=\sum W_h\sigma_h^2$'))
+        self.assertTrue(any('not on the sheet verbatim' in e for e in errors))
+
     def test_rewritten_formula_fails(self):
         errors, _ = inspect(SHEET, solution('Side 1 / 第 1 栏 / SRSWOR: mean, total',
                                             r'$s.e.(\h\mu)=\h\sigma\sqrt{\tfrac{1}{n}}$'))

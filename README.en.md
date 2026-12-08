@@ -31,7 +31,7 @@
 | **Formula sheet** | a one- or two-page exam aid | one page or both sides, dense multi-column, three colours; can be formulas-only, organised by topic or by question type, in plain and highlighted versions | [one page](examples/compact-math/cheatsheet.pdf) · [exam sheet](examples/formula-sheet/formula-sheet.pdf) |
 | **Detailed reference** | systematic review or an open-book exam | organised by concept, keeping reasoning, comparisons, examples and answer phrasing; optional contents and index | [18-page PDF](examples/output/exam-reference.pdf) |
 
-Ask for one and you get only that one; you can also ask for several. It can also make a full review pack (three booklets plus a course map), chapter notes (concepts, formulas, methods, worked examples, practice, review), and practice sets with separate answers. When there is a formula sheet, each answer step first copies the formula exactly as printed on the sheet, says where it is, then substitutes the numbers.
+Ask for one and you get only that one; you can also ask for several. It can also make a full review pack (three booklets plus a course map), chapter notes (concepts, formulas, methods, worked examples, practice, review), practice sets, and mock tests: a question paper with no answers plus separate solutions, with the number of questions, time and total marks you choose. If you already have a sample test or past paper from your instructor, it can just write worked solutions for it. When there is a formula sheet, each solution step first copies the formula exactly as printed on the sheet, says where it is, then substitutes the numbers.
 
 ## Examples
 
@@ -54,8 +54,8 @@ All examples come from public MIT OpenCourseWare courses. They are independently
 
 ![English-first one-page linear algebra cheatsheet](examples/compact-math/preview-english.png)
 
-**Formulas-only exam sheet**: the same material laid out by topic (15 topics) and by question type (13 blocks, each holding the formulas for one kind of question in solving order), each in a plain and a highlighted version. A 6-question mock-test solution goes with them: every step quotes the sheet word for word and says where the formula is on both sheets.
-[By topic](examples/formula-sheet/formula-sheet.pdf) · [By question type](examples/formula-sheet/formula-sheet-bytype.pdf) · [Solutions](examples/formula-sheet/solutions.pdf) · [Highlighted versions and sources](examples/formula-sheet/README.md)
+**Formulas-only exam sheet**: the same material laid out by topic (15 topics) and by question type (13 blocks, each holding the formulas for one kind of question in solving order), each in a plain and a highlighted version. A 6-question, 32-mark mock test goes with them: a question paper with no answers, and solutions where every step quotes the sheet word for word and says where the formula is on both sheets.
+[By topic](examples/formula-sheet/formula-sheet.pdf) · [By question type](examples/formula-sheet/formula-sheet-bytype.pdf) · [Question paper](examples/formula-sheet/mock-exam.pdf) · [Solutions](examples/formula-sheet/solutions.pdf) · [Highlighted versions and sources](examples/formula-sheet/README.md)
 
 ![Highlighted by-topic (left) and by-question-type (right) formula sheets](examples/formula-sheet/preview-sheets.png)
 
@@ -107,6 +107,7 @@ Before it starts, it asks about anything you left open, all in one go, and does 
 | Formula-sheet length | one page / two pages (both sides) / unlimited (that is, the detailed reference) |
 | Language | English-first / more Chinese explanation / full Chinese–English; each output can differ |
 | Formula-sheet layout (one or two pages) | by topic / by question type / both |
+| Mock test | number of questions / time / total marks / question types and scope / formula sheet allowed or not / paper + solutions, or solutions only |
 
 By default everything goes to `outputs/复习pdf-<course>/` in the current folder (intermediate files in `work/`; you can name another place): the PDFs, the matching `.tex` or `.typ` sources, `coverage.csv` (where every source page went) and `coverage-report.md` (what was compressed, left out and checked).
 
@@ -121,6 +122,16 @@ English-first, with Chinese only where things are easy to mix up; multi-column, 
 ```text
 Use $fuxi-pdf. The exam allows one double-sided sheet with formulas only.
 Organise it by question type, in plain and highlighted versions; then write mock-test solutions that say where each formula is on the sheet.
+```
+
+```text
+Use $fuxi-pdf to make a mock test on lectures 1–8: 6 calculation questions, 90 minutes, 50 marks, one formula sheet allowed.
+Give me the question paper without answers and the solutions as a separate PDF; each step should say which formula on the sheet it uses.
+```
+
+```text
+Use $fuxi-pdf. Here is my professor's sample test; write worked solutions for every question.
+Keep the original numbering and marks; key every step to my formula sheet and say where each formula is on it; answers in English.
 ```
 
 ```text
@@ -179,7 +190,7 @@ python tools/check_package.py               # metadata, Markdown links and licen
 python -m unittest discover -s tests        # unit tests
 ```
 
-On Python 3.11 and 3.13, CI also checks the coverage ledgers of the 6.033 example and the one-page cheatsheet, that every walkthrough point is explained, and that the formula-sheet solutions quote the sheet correctly and give real locations; the full commands are in [validate.yml](.github/workflows/validate.yml). Keep the Chinese and English READMEs in step; when you change an example, update its sources, PDFs, previews and license notes together. The skill's own rules are in [SKILL.md](SKILL.md) and [references/](references/).
+On Python 3.11 and 3.13, CI also checks the coverage ledgers of the 6.033 example and the one-page cheatsheet, that every walkthrough point is explained, that the formula-sheet solutions quote the sheet correctly and give real locations, and that the mock-test question paper and its solutions agree on numbering, marks and numbers; the full commands are in [validate.yml](.github/workflows/validate.yml). Keep the Chinese and English READMEs in step; when you change an example, update its sources, PDFs, previews and license notes together. The skill's own rules are in [SKILL.md](SKILL.md) and [references/](references/).
 
 ## License and attribution
 
@@ -187,6 +198,6 @@ On Python 3.11 and 3.13, CI also checks the coverage ledgers of the 6.033 exampl
 | --- | --- |
 | Skill instructions, templates and code | [MIT](LICENSE) |
 | MIT 6.033 Lecture 14 example: adapted public slides, explanations, PDFs and previews | [CC BY-NC-SA 4.0](licenses/MIT-OCW-demo-LICENSE.md) |
-| MIT 18.06SC examples: sources, PDFs and previews of the one-page cheatsheet, exam formula sheets and solutions | [CC BY-NC-SA 4.0](licenses/MIT-OCW-math-LICENSE.md) |
+| MIT 18.06SC examples: sources, PDFs and previews of the one-page cheatsheet, exam formula sheets, mock-test paper and solutions | [CC BY-NC-SA 4.0](licenses/MIT-OCW-math-LICENSE.md) |
 
 Course material is not relicensed because the code is MIT. This project is not affiliated with or endorsed by MIT or the course instructors; font files are not distributed. All sources are listed in [references/sources.md](references/sources.md).

@@ -1,0 +1,160 @@
+% !TEX program = xelatex
+%% ══════════════════════════════════════════════════════════════════
+%%  演示：模拟卷题目卷（配 solutions.tex 详解，同一套 6 题）
+%%  由 assets/latex/mock-exam.tex 套出；题目文字与数字照抄 solutions.tex 的题目框
+%%  小问分值按 solutions.tex 的评分建议（\rub）分配：Q1 (a)2 (b)3 (c)1，Q2 (a)2 (b)4，Q3 (a)2 (b)5，
+%%    Q5 (a)3（含 det）(b)1 (c)1；Q4、Q6 不分小问。时长 50 分钟、总分 32 分都是练习设计
+%%  核对：python scripts/check_mock_exam.py examples/formula-sheet/mock-exam.tex examples/formula-sheet/solutions.tex
+%%  题目为本项目自编练习，不是 MIT 官方试题；许可 CC BY-NC-SA 4.0，见 README.md
+%% ══════════════════════════════════════════════════════════════════
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.8in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,mathtools,booktabs,array}
+\usepackage{xeCJK}
+\IfFontExistsTF{Microsoft YaHei}{\setCJKmainfont{Microsoft YaHei}}{%
+  \IfFontExistsTF{Noto Sans CJK SC}{\setCJKmainfont{Noto Sans CJK SC}}{\setCJKmainfont{SimSun}}}
+\usepackage{xcolor,fancyhdr,enumitem,multicol,lastpage}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+\usepackage{needspace}
+\definecolor{teal}{HTML}{146B72}
+\definecolor{ink}{HTML}{20262D}
+\definecolor{notegray}{HTML}{5A6B70}
+\color{ink}
+\linespread{1.15}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+%% ---- 与详解相同的记号宏 ----
+\newcommand{\bm}[1]{\begin{bmatrix}#1\end{bmatrix}}
+%% ---- 封面信息 ----
+\newif\ifofficial \officialfalse
+\newif\ifnameline \namelinetrue
+\newcommand{\coursename}[1]{\def\CourseName{#1}}\coursename{COURSE}
+\newcommand{\setname}[1]{\def\SetName{#1}}\setname{Mock Test}
+\newcommand{\examtime}[1]{\def\ExamTime{#1}}\examtime{}
+\newcommand{\totalmarks}[1]{\def\TotalMarks{#1}}\totalmarks{}
+\newcommand{\allowedaids}[1]{\def\AllowedAids{#1}}\allowedaids{None.}
+\newcommand{\providedvalues}[1]{\def\ProvidedValues{#1}}\let\ProvidedValues\relax
+\newcommand{\designnote}{\ifofficial\else\ {\small\color{notegray}(练习设计 / practice design, not official)}\fi}
+\newcommand{\makecover}{%
+  \begin{center}
+  {\LARGE\bfseries\color{teal!80!black}\CourseName}\\[3pt]
+  {\Large\SetName}\\[2pt]
+  {\small\color{notegray}Question paper --- the worked solutions are a separate booklet.}
+  \end{center}
+  \begin{tcolorbox}[enhanced,colback=gray!4,colframe=gray!45,boxrule=0.5pt,arc=2pt,left=8pt,right=8pt,top=5pt,bottom=5pt]
+  \renewcommand{\arraystretch}{1.25}%
+  \begin{tabular}{@{}>{\bfseries}p{0.2\linewidth}>{\raggedright\arraybackslash}p{0.72\linewidth}@{}}
+  \ifx\ExamTime\empty\else Time allowed & \ExamTime\designnote\\\fi
+  \ifx\TotalMarks\empty\else Total marks & \TotalMarks\designnote\\\fi
+  Allowed aids & \AllowedAids\\
+  \end{tabular}\par\smallskip
+  {\bfseries Instructions}
+  \begin{itemize}[leftmargin=1.4em,itemsep=0pt,topsep=1pt]
+  \item Answer every question in the space provided; use the back of a page if you need more room.
+  \item Show your working: marks are given for method as well as for the final answer.
+  \ifx\TotalMarks\empty\else
+  \item Marks for each question are shown in brackets, e.g.\ [6 marks]; part marks at the right, e.g.\ [2].\fi
+  \end{itemize}
+  \end{tcolorbox}
+  \ifx\ProvidedValues\relax\else
+  \begin{tcolorbox}[enhanced,colback=teal!5,colframe=teal!50,boxrule=0.5pt,arc=2pt,left=8pt,right=8pt,top=3pt,bottom=4pt,
+    fonttitle=\small\bfseries,coltitle=teal!80!black,colbacktitle=teal!5,attach title to upper,after title={\par},
+    title={Provided values (use these; no other tables are needed)}]
+  \ProvidedValues
+  \end{tcolorbox}\fi
+  \ifnameline\par\smallskip Name: \rule{0.42\linewidth}{0.4pt}\hfill Student ID: \rule{0.28\linewidth}{0.4pt}\par\fi
+  \vspace{4pt}}
+%% ---- 题目 ----
+\newcommand{\marksword}[1]{\def\tmpm{#1}\def\tmpone{1}#1~\ifx\tmpm\tmpone mark\else marks\fi}
+%% 题头、题干和第一个小问连同它的作答空间不分页；之后每个小问前才可以换页
+\newif\iffirstpart
+\newcommand{\questionword}{Question}
+\newcommand{\question}[3]{\par\leftskip=0pt\rightskip=0pt\Needspace{8\baselineskip}\vspace{10pt}%
+  \noindent{\large\bfseries\color{teal!80!black}\questionword\ #1\quad #3}%
+  \if\relax\detokenize{#2}\relax\else\hfill{\bfseries[\marksword{#2}]}\fi\par\nobreak
+  \vspace{-5pt}\noindent{\color{teal!40}\rule{\linewidth}{0.6pt}}\par\nobreak\rightskip=2.2em\relax\global\firstparttrue}
+\newcommand{\subq}[2]{\par\iffirstpart\nobreak\global\firstpartfalse\else\Needspace{4\baselineskip}\fi\vspace{3pt}\leftskip=1.8em\relax
+  \noindent\llap{\bfseries(#1)\hspace{0.45em}}%
+  \if\relax\detokenize{#2}\relax\else
+  \rlap{\hspace{\dimexpr\linewidth-\leftskip\relax}\llap{\small\color{notegray}[#2]}}\fi\ignorespaces}
+\newcommand{\papersection}[1]{\par\leftskip=0pt\rightskip=0pt\Needspace{10\baselineskip}\vspace{14pt}%
+  \noindent{\Large\bfseries\color{teal!80!black}#1}\par\nobreak\vspace{2pt}}
+%% ---- 作答空间 ----
+\newcommand{\answerspace}[1]{\par\nobreak\vspace{2pt}\noindent{\color{gray!40}\setlength{\fboxrule}{0.4pt}\setlength{\fboxsep}{0pt}%
+  \fbox{\parbox[b][#1]{\dimexpr\linewidth-\leftskip-\rightskip-0.8pt\relax}{\mbox{}}}}\par}
+\makeatletter
+\newcommand{\answerlines}[1]{\par\nobreak\vspace{2pt}\@tempcnta=#1\relax
+  \loop\ifnum\@tempcnta>0 \noindent\rule{0pt}{0.85cm}{\color{gray!55}\leaders\hrule height 0.4pt\hfill\kern0pt}\par
+  \advance\@tempcnta by -1 \repeat}
+\makeatother
+\newenvironment{choices}[1][1]{\par\ifnum#1>1 \begin{multicols}{#1}\fi\def\choicecols{#1}%
+  \begin{enumerate}[label={$\bigcirc$}\,(\Alph*),leftmargin=3.4em,itemsep=2pt,topsep=2pt]
+  \let\choice\item}
+  {\end{enumerate}\ifnum\choicecols>1 \end{multicols}\fi}
+%% ---- 页眉页脚 ----
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{notegray}\CourseName\ --- \SetName}
+\fancyhead[R]{\small\color{notegray}Question paper (no answers)}
+\fancyfoot[C]{\small\color{notegray}Page \thepage\ of \pageref*{LastPage}}
+\renewcommand{\headrulewidth}{0.3pt}
+\AtEndDocument{\par\leftskip=0pt\rightskip=0pt\vspace{14pt}\begin{center}\small\color{notegray}--- End of paper ---\end{center}}
+\setlist{itemsep=1pt,topsep=2pt}
+
+%% ---- 本卷设置 ----
+\coursename{Linear Algebra}
+\setname{Mock Test}
+\examtime{50 minutes}
+\totalmarks{32}
+\allowedaids{One formula sheet (formulas only): \texttt{formula-sheet.pdf} or its by-question-type version. No calculator is needed.}
+
+\begin{document}
+\makecover
+{\small\color{notegray}Self-written practice questions, not an official MIT exam. The formula sheet is adapted from MIT OpenCourseWare 18.06SC (G.~Strang, Fall 2011), CC BY-NC-SA 4.0.}
+
+%% ───────────────────────────── Q1 ─────────────────────────────
+\question{1}{6}{Elimination, $A=LU$ and the determinant}
+Let $A=\bm{2&1&1\\4&3&3\\8&7&9}$ and $b=\bm{4\\10\\24}$.
+\subq{a}{2} Factor $A=LU$ (no row exchanges).
+\answerspace{4cm}
+\subq{b}{3} Solve $Ax=b$ with two triangular solves.
+\answerspace{4.2cm}
+\subq{c}{1} Find $\det A$.
+\answerspace{2.2cm}
+
+%% ───────────────────────────── Q2 ─────────────────────────────
+\question{2}{6}{The complete solution of $Ax=b$}
+Let $A=\bm{1&2&2&2\\2&4&6&8\\3&6&8&10}$ and $b=\bm{1\\5\\6}$.
+\subq{a}{2} Show $Ax=b$ is solvable and find $r$.
+\answerspace{5.5cm}
+\subq{b}{4} Find the complete solution.
+\answerspace{9cm}
+
+%% ───────────────────────────── Q3 ─────────────────────────────
+\question{3}{7}{Projection and the least-squares line}
+Data $(t,b)=(0,6),(1,0),(2,0)$.
+\subq{a}{2} Project $b=(6,0,0)^T$ onto $a=(1,1,1)^T$ and verify $\|b\|^2=\|p\|^2+\|e\|^2$.
+\answerspace{6cm}
+\subq{b}{5} Fit the least-squares line $b\approx C+Dt$; give the residual vector and $\|e\|^2$, and check $A^Te=0$.
+\answerspace{10cm}
+
+%% ───────────────────────────── Q4 ─────────────────────────────
+\question{4}{5}{Gram--Schmidt and $A=QR$}
+Apply Gram--Schmidt to $a_1=(1,1,1)^T$, $a_2=(1,0,2)^T$ and write $A=[\,a_1\ a_2\,]=QR$.
+\answerspace{8cm}
+
+%% ───────────────────────────── Q5 ─────────────────────────────
+\question{5}{5}{Cramer's rule, the inverse and area}
+Let $A=\bm{2&1\\1&3}$ and $b=\bm{5\\10}$.
+\subq{a}{3} Solve $Ax=b$ by Cramer's rule.
+\answerspace{4.5cm}
+\subq{b}{1} Find $A^{-1}$ and check $x=A^{-1}b$.
+\answerspace{4cm}
+\subq{c}{1} Find the area of the parallelogram and of the triangle with edges $u=(2,1)^T$, $v=(1,3)^T$.
+\answerspace{3cm}
+
+%% ───────────────────────────── Q6 ─────────────────────────────
+\question{6}{3}{The incidence matrix of a graph}
+A connected graph has $v=4$ nodes and $e=5$ edges $1\to2,\ 2\to3,\ 3\to4,\ 1\to3,\ 2\to4$. For its incidence matrix $B$, find $r(B)$, $N(B)$ and the number of independent loops.
+\answerspace{10cm}
+
+\end{document}

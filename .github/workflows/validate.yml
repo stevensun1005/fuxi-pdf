@@ -26,3 +26,5 @@ jobs:
           python scripts/check_sheet_formulas.py examples/formula-sheet/formula-sheet.tex examples/formula-sheet/solutions.tex
           --sheet-pdf examples/formula-sheet/formula-sheet.pdf
           --also-sheet examples/formula-sheet/formula-sheet-bytype.tex examples/formula-sheet/formula-sheet-bytype.pdf
+      - run: python scripts/check_mock_exam.py examples/formula-sheet/mock-exam.tex examples/formula-sheet/solutions.tex
+      - run: python scripts/check_mock_exam.py assets/latex/mock-exam.tex assets/latex/sheet-solutions.tex

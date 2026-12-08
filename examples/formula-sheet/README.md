@@ -1,14 +1,15 @@
-# 考场公式纸两种排法 + 对照详解：线性代数
+# 考场公式纸两种排法 + 模拟卷与对照详解：线性代数
 
-[按主题版](formula-sheet.pdf) · [按主题版·高亮](formula-sheet_HL.pdf) · [题型版](formula-sheet-bytype.pdf) · [题型版·高亮](formula-sheet-bytype_HL.pdf) · [对照详解（7 页）](solutions.pdf)
+[按主题版](formula-sheet.pdf) · [按主题版·高亮](formula-sheet_HL.pdf) · [题型版](formula-sheet-bytype.pdf) · [题型版·高亮](formula-sheet-bytype_HL.pdf) · [模拟卷题目卷](mock-exam.pdf) · [对照详解（7 页）](solutions.pdf)
 
-这份示例展示考试只准带“公式”（formulas only）时的一整套做法：同一批内容排成两张公式纸，每张出普通版和高亮版，再配一份模拟卷详解，详解每一步都写明这条公式在两张纸上的位置。
+这份示例展示考试只准带“公式”（formulas only）时的一整套做法：同一批内容排成两张公式纸，每张出普通版和高亮版，再配一套模拟卷：不带答案的题目卷和独立详解，详解每一步都写明这条公式在两张纸上的位置。
 
 | 文件 | 内容 |
 | --- | --- |
 | [formula-sheet.tex](formula-sheet.tex) | **按主题版**：Letter 横向、四栏、1 面。15 个主题小标题（`\hd`），每个公式只出现一次 |
 | [formula-sheet-bytype.tex](formula-sheet-bytype.tex) | **题型版**：同样 1 面。4 个大段（`\sd`）、13 个题型块（`\blk`，编号 L1–L3、V1–V2、P1–P4、D1–D3、X1）。每块按解题顺序放齐这类题要用的公式，同一公式在几个块里重复；X1 下方一条横线后是没有标题的补充行 |
 | `*_HL.pdf` | 高亮版：同一源文件加 `\def\HLON{}` 编译，版面与普通版完全相同，只多荧光底色 |
+| [mock-exam.tex](mock-exam.tex) | 模拟卷**题目卷**（模板 `assets/latex/mock-exam.tex`）：与详解同样的 6 题、同样的数字和分值，共 32 分；时长是练习设计，可带一张公式纸；只留作答空间，不含答案 |
 | [solutions.tex](solutions.tex) | 自编 6 题模拟卷详解（消元与 LU、完全解、投影与最小二乘、Gram–Schmidt、Cramer 与面积、图的关联矩阵），共 19 步“原公式 → 代入值 → 代入计算”，英文答案框 |
 
 ![按主题版（左）与题型版（右）的高亮版](preview-sheets.png)
@@ -29,17 +30,18 @@
 
 内容范围与 [compact-math](../compact-math/README.md) 相同：**MIT OpenCourseWare 18.06SC Linear Algebra, Fall 2011，Gilbert Strang** 的 21 份公开 lecture summaries（Unit I 全部与 Unit II 至 Cramer's Rule），下载地址与 SHA-256 见 [sources.json](../compact-math/sources.json)。公式按讲义重新整理排版，两处原稿笔误的处理与 compact-math 相同（维数加法式用 $S+T$；一般投影矩阵为 $A(A^TA)^{-1}A^T$）。模拟题与数字是本项目自编的练习，不是 MIT 官方试题，也不声称该课程允许带公式纸进考场。
 
-公式纸、详解的 `.tex` 源稿、PDF 与 PNG 按 [CC BY-NC-SA 4.0](../../licenses/MIT-OCW-math-LICENSE.md) 分发；不含任何用户的私人课程材料。
+公式纸、模拟卷题目卷、详解的 `.tex` 源稿、PDF 与 PNG 按 [CC BY-NC-SA 4.0](../../licenses/MIT-OCW-math-LICENSE.md) 分发；不含任何用户的私人课程材料。
 
 ## 重新生成与核对
 
-在本目录运行（需 TeX 发行版；详解用 XeLaTeX，中文字体依次尝试 Microsoft YaHei、Noto Sans CJK SC、SimSun）：
+在本目录运行（需 TeX 发行版；题目卷和详解用 XeLaTeX，中文字体依次尝试 Microsoft YaHei、Noto Sans CJK SC、SimSun）：
 
 ```sh
 pdflatex formula-sheet.tex
 pdflatex -jobname=formula-sheet_HL "\def\HLON{}\input{formula-sheet}"
 pdflatex formula-sheet-bytype.tex
 pdflatex -jobname=formula-sheet-bytype_HL "\def\HLON{}\input{formula-sheet-bytype}"
+xelatex mock-exam.tex && xelatex mock-exam.tex
 xelatex solutions.tex && xelatex solutions.tex
 ```
 
@@ -51,4 +53,10 @@ python scripts/check_sheet_formulas.py examples/formula-sheet/formula-sheet.tex 
   --also-sheet examples/formula-sheet/formula-sheet-bytype.tex examples/formula-sheet/formula-sheet-bytype.pdf
 ```
 
-脚本只保证“原公式与纸上逐字相同、位置的面和栏对得上”；公式选得对不对、计算对不对另行人工复核，见 [validation.md](validation.md)。打印选 Letter、横向、100% 实际大小。
+再核对题目卷和详解：两边题号、每题分值、小问字母和题中数字一致，总分为 32，题目卷里没有答案（CI 也运行这一步）：
+
+```sh
+python scripts/check_mock_exam.py examples/formula-sheet/mock-exam.tex examples/formula-sheet/solutions.tex
+```
+
+两个脚本只保证“原公式与纸上逐字相同、位置的面和栏对得上”“题目卷与详解对得上”；公式选得对不对、计算对不对另行人工复核，见 [validation.md](validation.md)。公式纸打印选 Letter、横向、100% 实际大小。

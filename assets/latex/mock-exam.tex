@@ -1,0 +1,144 @@
+% !TEX program = xelatex
+%% ══════════════════════════════════════════════════════════════════
+%%  模拟卷 / 题目卷模板（mock test / practice test question paper）
+%%  题目卷只放题目和作答空间：不放答案、提示答案的话或泄题出处。详解另出一份，用 sheet-solutions.tex。
+%%  宏：
+%%    \coursename{..} \setname{..} \examtime{..} \totalmarks{N} \allowedaids{..} \providedvalues{..}
+%%    \examtime、\totalmarks 不写时封面不印这一行；样卷原卷没给时长、分值就都不写
+%%    \officialtrue   时长、分值是官方公布的（如老师样卷上印的）才写；否则封面自动标“练习设计 / practice design”
+%%    \makecover      打印封面信息块（\namelinefalse 去掉姓名栏）
+%%    \question{N}{M}{Title}    第 N 题，M 分（N 从 1 连续编号）；没有分值时写 \question{N}{}{Title}，不印方括号
+%%    \renewcommand{\questionword}{Problem}   原卷叫 Problem 时改题头用词（默认 Question）
+%%    \papersection{Part B}     卷内分部标题（如 Section B / Part II），不算进任何一题
+%%    \subq{a}{M}               小问 (a)，M 分；整题不按小问给分时写 \subq{a}{}
+%%    \answerspace{4cm}         空白作答框；\answerlines{5} 五条横线
+%%    \begin{choices}[2] \choice .. \choice .. \end{choices}   单选，(A)(B)… 带空心圆，[2] 为两列
+%%  分值要相加：各小问分值之和 = 该题分值；各题分值之和 = \totalmarks。
+%%  核对：python scripts/check_mock_exam.py mock-exam.tex sheet-solutions.tex
+%%    （题号、分值、小问字母、题干里的数字两份一致，题目卷里没有答案）
+%% ══════════════════════════════════════════════════════════════════
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.8in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,mathtools,booktabs,array}
+\usepackage{xeCJK}
+\IfFontExistsTF{Microsoft YaHei}{\setCJKmainfont{Microsoft YaHei}}{%
+  \IfFontExistsTF{Noto Sans CJK SC}{\setCJKmainfont{Noto Sans CJK SC}}{\setCJKmainfont{SimSun}}}
+\usepackage{xcolor,fancyhdr,enumitem,multicol,lastpage}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+\usepackage{needspace}
+\definecolor{teal}{HTML}{146B72}
+\definecolor{ink}{HTML}{20262D}
+\definecolor{notegray}{HTML}{5A6B70}
+\color{ink}
+\linespread{1.15}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+%% ---- 题目里用到的记号宏（与详解相同）----
+\newcommand{\h}{\widehat}
+%% ---- 封面信息 ----
+\newif\ifofficial \officialfalse
+\newif\ifnameline \namelinetrue
+\newcommand{\coursename}[1]{\def\CourseName{#1}}\coursename{COURSE}
+\newcommand{\setname}[1]{\def\SetName{#1}}\setname{Mock Test}
+\newcommand{\examtime}[1]{\def\ExamTime{#1}}\examtime{}
+\newcommand{\totalmarks}[1]{\def\TotalMarks{#1}}\totalmarks{}
+\newcommand{\allowedaids}[1]{\def\AllowedAids{#1}}\allowedaids{None.}
+\newcommand{\providedvalues}[1]{\def\ProvidedValues{#1}}\let\ProvidedValues\relax
+\newcommand{\designnote}{\ifofficial\else\ {\small\color{notegray}(练习设计 / practice design, not official)}\fi}
+\newcommand{\makecover}{%
+  \begin{center}
+  {\LARGE\bfseries\color{teal!80!black}\CourseName}\\[3pt]
+  {\Large\SetName}\\[2pt]
+  {\small\color{notegray}Question paper --- the worked solutions are a separate booklet.}
+  \end{center}
+  \begin{tcolorbox}[enhanced,colback=gray!4,colframe=gray!45,boxrule=0.5pt,arc=2pt,left=8pt,right=8pt,top=5pt,bottom=5pt]
+  \renewcommand{\arraystretch}{1.25}%
+  \begin{tabular}{@{}>{\bfseries}p{0.2\linewidth}>{\raggedright\arraybackslash}p{0.72\linewidth}@{}}
+  \ifx\ExamTime\empty\else Time allowed & \ExamTime\designnote\\\fi
+  \ifx\TotalMarks\empty\else Total marks & \TotalMarks\designnote\\\fi
+  Allowed aids & \AllowedAids\\
+  \end{tabular}\par\smallskip
+  {\bfseries Instructions}
+  \begin{itemize}[leftmargin=1.4em,itemsep=0pt,topsep=1pt]
+  \item Answer every question in the space provided; use the back of a page if you need more room.
+  \item Show your working: marks are given for method as well as for the final answer.
+  \ifx\TotalMarks\empty\else
+  \item Marks for each question are shown in brackets, e.g.\ [6 marks]; part marks at the right, e.g.\ [2].\fi
+  \end{itemize}
+  \end{tcolorbox}
+  \ifx\ProvidedValues\relax\else
+  \begin{tcolorbox}[enhanced,colback=teal!5,colframe=teal!50,boxrule=0.5pt,arc=2pt,left=8pt,right=8pt,top=3pt,bottom=4pt,
+    fonttitle=\small\bfseries,coltitle=teal!80!black,colbacktitle=teal!5,attach title to upper,after title={\par},
+    title={Provided values (use these; no other tables are needed)}]
+  \ProvidedValues
+  \end{tcolorbox}\fi
+  \ifnameline\par\smallskip Name: \rule{0.42\linewidth}{0.4pt}\hfill Student ID: \rule{0.28\linewidth}{0.4pt}\par\fi
+  \vspace{4pt}}
+%% ---- 题目 ----
+\newcommand{\marksword}[1]{\def\tmpm{#1}\def\tmpone{1}#1~\ifx\tmpm\tmpone mark\else marks\fi}
+%% 题头、题干和第一个小问连同它的作答空间不分页；之后每个小问前才可以换页
+\newif\iffirstpart
+\newcommand{\questionword}{Question}
+\newcommand{\question}[3]{\par\leftskip=0pt\rightskip=0pt\Needspace{8\baselineskip}\vspace{10pt}%
+  \noindent{\large\bfseries\color{teal!80!black}\questionword\ #1\quad #3}%
+  \if\relax\detokenize{#2}\relax\else\hfill{\bfseries[\marksword{#2}]}\fi\par\nobreak
+  \vspace{-5pt}\noindent{\color{teal!40}\rule{\linewidth}{0.6pt}}\par\nobreak\rightskip=2.2em\relax\global\firstparttrue}
+\newcommand{\subq}[2]{\par\iffirstpart\nobreak\global\firstpartfalse\else\Needspace{4\baselineskip}\fi\vspace{3pt}\leftskip=1.8em\relax
+  \noindent\llap{\bfseries(#1)\hspace{0.45em}}%
+  \if\relax\detokenize{#2}\relax\else
+  \rlap{\hspace{\dimexpr\linewidth-\leftskip\relax}\llap{\small\color{notegray}[#2]}}\fi\ignorespaces}
+\newcommand{\papersection}[1]{\par\leftskip=0pt\rightskip=0pt\Needspace{10\baselineskip}\vspace{14pt}%
+  \noindent{\Large\bfseries\color{teal!80!black}#1}\par\nobreak\vspace{2pt}}
+%% ---- 作答空间 ----
+\newcommand{\answerspace}[1]{\par\nobreak\vspace{2pt}\noindent{\color{gray!40}\setlength{\fboxrule}{0.4pt}\setlength{\fboxsep}{0pt}%
+  \fbox{\parbox[b][#1]{\dimexpr\linewidth-\leftskip-\rightskip-0.8pt\relax}{\mbox{}}}}\par}
+\makeatletter
+\newcommand{\answerlines}[1]{\par\nobreak\vspace{2pt}\@tempcnta=#1\relax
+  \loop\ifnum\@tempcnta>0 \noindent\rule{0pt}{0.85cm}{\color{gray!55}\leaders\hrule height 0.4pt\hfill\kern0pt}\par
+  \advance\@tempcnta by -1 \repeat}
+\makeatother
+\newenvironment{choices}[1][1]{\par\ifnum#1>1 \begin{multicols}{#1}\fi\def\choicecols{#1}%
+  \begin{enumerate}[label={$\bigcirc$}\,(\Alph*),leftmargin=3.4em,itemsep=2pt,topsep=2pt]
+  \let\choice\item}
+  {\end{enumerate}\ifnum\choicecols>1 \end{multicols}\fi}
+%% ---- 页眉页脚 ----
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{notegray}\CourseName\ --- \SetName}
+\fancyhead[R]{\small\color{notegray}Question paper (no answers)}
+\fancyfoot[C]{\small\color{notegray}Page \thepage\ of \pageref*{LastPage}}
+\renewcommand{\headrulewidth}{0.3pt}
+\AtEndDocument{\par\leftskip=0pt\rightskip=0pt\vspace{14pt}\begin{center}\small\color{notegray}--- End of paper ---\end{center}}
+\setlist{itemsep=1pt,topsep=2pt}
+
+%% ---- 本卷设置（示例占位）----
+\coursename{COURSE}
+\setname{Mock Test --- Set A}
+\examtime{30 minutes}
+\totalmarks{10}
+\allowedaids{One formula sheet (formulas only). A basic calculator.}
+\providedvalues{Standard normal quantiles:\quad $z_{0.95}=1.645$,\quad $z_{0.975}=1.960$,\quad $z_{0.995}=2.576$.}
+
+\begin{document}
+\makecover
+
+\question{1}{3}{SRSWOR: confidence interval for a mean}
+An SRSWOR of $n=100$ from $N=2000$ gives $\bar y=52.0$ and $\h\sigma=8.0$. Give a 95\% CI for $\mu$.
+\answerspace{4.5cm}
+
+\question{2}{2}{Multiple choice}
+Doubling the sample size of an SRSWOR (with $f$ small) multiplies the standard error of $\bar y$ by about (fill in one circle)
+\begin{choices}[2]
+\choice $1/4$
+\choice $1/2$
+\choice $1/\sqrt2$
+\choice $2$
+\end{choices}
+
+\question{3}{5}{SRSWOR: estimating a population total}
+An SRSWOR of $n=50$ households from $N=1000$ gives $\bar y=3.2$ and $\h\sigma=1.5$ (children per household).
+\subq{a}{2} Estimate the total number of children $\tau$ and give its standard error.
+\answerspace{3cm}
+\subq{b}{3} Give a 95\% CI for $\tau$ and state what it means in one sentence.
+\answerlines{4}
+
+\end{document}

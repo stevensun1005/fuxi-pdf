@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | MIT 6.033 第 14 讲 | 15 页逐页精讲 + 18 页中英双语详细参考册 | 本页下文 |
 | MIT 18.06SC 线性代数 | 单页 cheatsheet（英文为主） | [compact-math/](compact-math/README.md) |
-| MIT 18.06SC 线性代数 | 只准带公式的考场公式纸（按主题版、题型版，各有高亮版）+ 6 题对照详解 | [formula-sheet/](formula-sheet/README.md) |
+| MIT 18.06SC 线性代数 | 只准带公式的考场公式纸（按主题版、题型版，各有高亮版）+ 6 题模拟卷（题目卷 + 对照详解） | [formula-sheet/](formula-sheet/README.md) |
 
 ## MIT 6.033 第 14 讲：逐页精讲 + 详细参考册
 

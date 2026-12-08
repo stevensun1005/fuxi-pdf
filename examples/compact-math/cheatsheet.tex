@@ -1,0 +1,296 @@
+% !TEX program = xelatex
+%% ══════════════════════════════════════════════════════════════════
+%%  Linear Algebra | English-first one-page reference (fuxi-pdf demo)
+%%  Source: MIT OpenCourseWare 18.06SC Linear Algebra, Fall 2011, Gilbert Strang
+%%          21 lecture summaries, 85 PDF pages (sources.json, coverage.csv)
+%%  License: CC BY-NC-SA 4.0. Provenance and omissions: README.md, validation.md
+%%  Build: xelatex cheatsheet.tex   (run it twice)
+%%  Fonts: TeX Gyre Termes + TeX Gyre Termes Math (ship with TeX Live / MiKTeX),
+%%         Microsoft YaHei (Windows) for the four Chinese notes.
+%%  [Sxx pN–M] = summary Sxx in sources.json, PDF pages N–M (1-based).
+%%  tests/test_compact_math.py reads the \src{...} tags of the \topic headings and
+%%  compares them with coverage.csv: edit both together.
+%% ══════════════════════════════════════════════════════════════════
+\documentclass[8pt]{extarticle}
+\usepackage[letterpaper,landscape,margin=3.75mm]{geometry}
+\usepackage{amsmath,mathtools}
+\usepackage{unicode-math}
+\setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,
+  ItalicFont=*-italic,BoldItalicFont=*-bolditalic,Ligatures={TeX,NoCommon}]
+%% NoCommon: no fi/fl/ff glyphs, so copied or extracted words ("workflow") stay searchable.
+\setmathfont{texgyretermes-math.otf}
+\usepackage{xeCJK}
+\setCJKmainfont{Microsoft YaHei}[BoldFont={Microsoft YaHei Bold}]
+%% Typeset these with the Latin font, not as CJK punctuation.
+\xeCJKDeclareCharClass{Default}{"00B7,"2013,"2014,"2018,"2019,"201C,"201D}
+\usepackage{multicol,xcolor,booktabs,array}
+\usepackage[hidelinks,pdftitle={Linear Algebra | English-first one-page reference},
+  pdfauthor={fuxi-pdf},pdfsubject={Adapted from MIT OCW 18.06SC (Gilbert Strang, 2011), CC BY-NC-SA 4.0}]{hyperref}
+
+%% Colour semantics (as in examples/formula-sheet): black prose, blue key formulas,
+%% red conditions and traps. The blue is lighter and the red darker than in the
+%% formula sheet so the three inks stay apart in a grayscale print
+%% (luminance: black 0, red about 49, blue about 87 on a 0-255 scale).
+\definecolor{fb}{HTML}{1F5FBF}
+\definecolor{fr}{HTML}{9A0018}
+\definecolor{fg}{HTML}{5A5A5A}
+\newcommand{\B}[1]{{\color{fb}#1}}
+\newcommand{\R}[1]{{\color{fr}#1}}
+%% Source tag: one unbreakable grey box.
+\newcommand{\src}[1]{\mbox{\fontsize{6.2}{7}\selectfont\color{fg}[#1]}}
+%% Topic heading: number + title with the source tag flush right on the same line
+%% when both fit; otherwise the tag ends the hairline under the title. The heading
+%% can never be separated from the first line of its topic.
+\newcommand{\topic}[3]{\par\penalty-300\vspace{2.2pt plus 1.5pt}%
+  \setbox0=\hbox{\fontsize{9.1}{10}\selectfont\bfseries #1\ #2}%
+  \setbox2=\hbox{\src{#3}}%
+  \ifdim\dimexpr\wd0+\wd2+0.6em\relax<\linewidth
+    \hbox to\linewidth{\box0\hfil\box2}%
+    \nobreak\nointerlineskip\vskip1.3pt{\color{fg}\hrule height 0.3pt}%
+  \else
+    \hbox to\linewidth{\box0\hfil}%
+    \nobreak\nointerlineskip\vskip1.1pt
+    \hbox to\linewidth{{\color{fg}\leaders\hrule height 2.1pt depth -1.8pt\hfil}\kern2pt\box2}%
+  \fi
+  \nobreak\nointerlineskip\vskip1.5pt}
+%% Formula line: its own line, small indent, hanging indent if it wraps.
+\newcommand{\fl}[1]{\par{\leftskip=0.5em\hangindent=1em\hangafter=1 #1\par}}
+\newcommand{\watch}[1]{\par{\color{fr}\textbf{Watch:} #1}\par}
+\newcommand{\cn}[1]{\par{\fontsize{7.6}{9.2}\selectfont\textbf{中文提示：}#1}\par}
+\newcommand{\ex}[1]{\textit{#1}}
+\newcommand{\bm}[1]{\begin{bmatrix}#1\end{bmatrix}}
+\newcommand{\sm}[1]{\begin{bsmallmatrix}#1\end{bsmallmatrix}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\T}{^{T}}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\spn}{span}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\rref}{rref}
+\newcommand{\licence}{{\addfontfeature{Kerning=Off}\mbox{CC BY-NC-SA 4.0}}}
+
+\setlength{\columnsep}{7pt}\setlength{\columnseprule}{0.3pt}
+\renewcommand{\columnseprulecolor}{\color{fg}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{0.3pt}
+\setlength{\lineskiplimit}{0.8pt}\setlength{\lineskip}{1.2pt}
+\setlength{\arraycolsep}{2pt}
+\hyphenpenalty=10000 \exhyphenpenalty=10000
+\relpenalty=10000 \binoppenalty=10000
+\emergencystretch=2em
+\pagestyle{empty}
+
+\begin{document}
+\fontsize{8.3}{9.3}\selectfont\raggedright
+{\fontsize{12.5}{13}\selectfont\bfseries LINEAR ALGEBRA · ONE-PAGE REFERENCE}\enspace
+{\fontsize{7.4}{9}\selectfont MIT 18.06SC, Fall 2011, first half}%
+\hfill{\fontsize{7.2}{9}\selectfont\color{fg}MIT OCW · Gilbert Strang · 2011 · Adapted by fuxi-pdf · \licence}\par
+{\fontsize{6.8}{8}\selectfont
+Scope: Unit I + Unit II through Cramer’s rule and volume (not an official exam scope).
+Real $A\in\RR^{m\times n}$, $r=\rank A$, $R=\rref(A)$, $C(A)$ column space, $N(A)$ nullspace; [Sxx pN–M] = summary Sxx, PDF pages N–M.
+Black: explanations · \B{blue: key formulas} · \R{red: conditions \& traps}.\par}
+\vspace{0.3pt}
+\raggedcolumns % natural column heights, no stretched gaps
+\begin{multicols*}{4}
+
+\topic{01}{Systems: three pictures}{S01 p1–3; S02 p1–4}
+\textbf{Rows:} the equations’ hyperplanes meet in the solution set. \textbf{Columns:} combine the columns $a_j$ to reach $b$. \textbf{Matrix:} both at once:
+\fl{\B{$Ax=\sum_{j=1}^n x_ja_j=b$},\ \ $a_j,b\in\RR^m$,\ $x\in\RR^n$}
+\ex{Authored ex.:} $x+y=3$, $x-y=1$: $2\sm{1\\1}+1\sm{1\\-1}=\sm{3\\1}$, so $x=(2,1)$.
+
+\topic{02}{Products and transposes}{S04 p1–3; S05 p1}
+$A_{m\times n}B_{n\times k}$ is $m\times k$ (inner sizes agree).
+\fl{\B{$(AB)_{ij}=\sum_{\ell=1}^n a_{i\ell}b_{\ell j}$}}
+Columns of $AB$ combine columns of $A$; rows combine rows of $B$; column\,×\,row:
+\fl{$AB=\sum_{\ell=1}^n A_{:,\ell}\,B_{\ell,:}$\ \ (rank-one pieces)}
+\fl{\B{$(AB)\T=B\T A\T$}}
+\fl{\R{$A,B$ invertible}: \B{$(AB)^{-1}=B^{-1}A^{-1}$}}
+\fl{\R{$A$ invertible}: $(A^{-1})\T=(A\T)^{-1}$}
+\watch{order reverses; $AB\ne BA$ in general; $A\T A$ ($n\times n$) and $AA\T$ ($m\times m$) are symmetric.}
+
+\topic{03}{Elimination, permutations, LU}{S03 p1–3; S05 p1–3; S06 p1}
+$R_i\leftarrow R_i-\ell_{ij}R_j$ on $A$ \emph{and} $b$;\ \ $\ell_{ij}=\dfrac{\text{entry to clear}}{\text{pivot }j}$
+\fl{$E_{21}=\sm{1&0&0\\-\ell_{21}&1&0\\0&0&1}$,\ \ $E_{21}^{-1}=\sm{1&0&0\\\ell_{21}&1&0\\0&0&1}$}
+\fl{\R{no row swaps}: $E_{32}E_{31}E_{21}A=U$,\ \ \B{$A=LU$}}
+\fl{$L=E_{21}^{-1}E_{31}^{-1}E_{32}^{-1}=\sm{1&0&0\\\ell_{21}&1&0\\\ell_{31}&\ell_{32}&1}$}
+$L$ stores the multipliers; $U$ has the pivots on its diagonal. Zero pivot $\Rightarrow$ row swap:
+\fl{\B{$PA=LU$},\ \ $Lc=Pb$,\ \ $Ux=c$,\ \ $P^{-1}=P\T$}
+\fl{\R{no swaps, all $u_{ii}\ne0$}: $A=LDU'$,\ $D=\diag(u_{ii})$,\ $U'=D^{-1}U$}
+Cost, dense $n\times n$: factor $\approx\tfrac13n^3$; each new $b$ $\approx n^2$.\\
+\ex{Source ex.:} $\sm{2&1\\8&7}=\sm{1&0\\4&1}\sm{2&1\\0&3}$,\ $\ell_{21}=\tfrac82=4$.
+\watch{permute $b$ too; check $LU=PA$.}
+
+\topic{04}{Invertibility and 2×2 inverse}{S04 p2–3; S09 p2–3; S19 p2; S21 p1}
+\fl{\R{$A$ square}: \B{$A^{-1}$ exists $\Leftrightarrow r=n\Leftrightarrow N(A)=\{0\}$}}
+\fl{\B{$\Leftrightarrow\det A\ne0\Leftrightarrow R=I$} $\Leftrightarrow$ columns: a basis of $\RR^n$}
+\fl{$\Leftrightarrow$ $Ax=b$ has exactly one solution for \emph{every} $b$}
+\fl{Gauss–Jordan: $[\,A\mid I\,]\to[\,I\mid A^{-1}\,]$}
+\fl{\R{$ad-bc\ne0$}: \B{$\bm{a&b\\c&d}^{-1}=\dfrac{1}{ad-bc}\bm{d&-b\\-c&a}$}}
+Swap the diagonal, negate the off-diagonal, divide by $ad-bc$.
+\ex{Authored ex.:} $\sm{2&1\\5&3}^{-1}=\sm{3&-1\\-5&2}$ ($\det=1$).
+\watch{$AB=I\Rightarrow BA=I$ only for square matrices.}
+
+\topic{05}{Subspaces: the closure test}{S06 p1–2; S07 p1–2; S12 p1}
+A subspace $V$ contains $0$ and is closed under $+$ and multiplication by \emph{every} real scalar:
+\fl{\B{$u,v\in V\Rightarrow\alpha u+\beta v\in V$}\ \ (all $\alpha,\beta\in\RR$)}
+$N(A)\subseteq\RR^n$ and $C(A)\subseteq\RR^m$ are subspaces. For $b\ne0$ the solutions of $Ax=b$ do not form a subspace ($0$ is not a solution): they are $x_p+N(A)$ or empty.
+Intersections are subspaces; a union of two different lines through $0$ is not.
+\watch{containing zero is necessary, not sufficient.}
+
+\columnbreak
+\topic{06}{RREF, rank and nullspace}{S08 p1–2; S09 p1–3}
+$r$ = number of pivots; $n-r$ free variables. Special solution: one free variable $=1$, the others $0$, solve for the pivots. They form a basis of $N(A)$:
+\fl{\B{$\dim N(A)=n-r$},\ \ $r=\dim C(A)=\dim C(A\T)$}
+\fl{\R{pivot columns first}: \B{$R=\bm{I&F\\0&0}$},\ \ $N=\bm{-F\\I}$,\ \ $RN=0$}
+\ex{Authored ex.:} $R=\sm{1&2&0\\0&0&1}$, free $x_2=t$: $x=t(-2,1,0)\T$.
+\watch{restore the original variable order after a column permutation.}
+
+\topic{07}{Consistency and solution count}{S07 p1; S09 p1–3}
+\fl{\B{$Ax=b$ solvable $\Leftrightarrow b\in C(A)$} $\Leftrightarrow\rank A=\rank[\,A\mid b\,]$}
+A row $[\,0\ \cdots\ 0\mid d\,]$, $d\ne0$: no solution. Else free variables $=0$ give $x_p$:
+\fl{\B{$x=x_p+x_n$},\ \ $Ax_p=b$,\ \ $x_n\in N(A)$}
+\par\vspace{0.6pt}{\fontsize{7.8}{9}\selectfont
+\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}cl@{}}
+\toprule
+Rank case & $R$ & Solutions of $Ax=b$\\
+\midrule
+$r=m=n$ & $I$ & exactly 1\\
+$r=n<m$ & $\sm{I\\0}$ & 0 or 1\\
+$r=m<n$ & $\sm{I&F}$ & infinitely many\\
+$r<m$, $r<n$ & $\sm{I&F\\0&0}$ & 0 or infinitely many\\
+\bottomrule
+\end{tabular*}\par}
+\cn{先查是否有解（$b$ 是否在 $C(A)$ 中），再看自由变量；相容性取决于 $b$，唯一性只取决于 $N(A)$。}
+
+\topic{08}{Independence, basis, dimension}{S10 p1–3}
+\fl{\textbf{Independent:} \B{$\sum_j c_jv_j=0\Rightarrow$ every $c_j=0$}}
+Columns of $A$ independent $\Leftrightarrow N(A)=\{0\}\Leftrightarrow r=n$; more than $n$ vectors in $\RR^n$ are dependent. \textbf{Span:} combinations fill the space. \textbf{Basis:} independent + spanning. \textbf{Dimension:} the size of \emph{any} basis.
+Basis of $C(A)$: pivot columns of the \emph{original} $A$; of $C(A\T)$: nonzero rows of $R$.
+\ex{Authored ex.:} $(1,2,3),(2,4,6)$ are dependent: $2v_1-v_2=0$.
+\cn{消元后的主元位置用于选原矩阵的列；行变换保留行空间和零空间，但通常改变列空间。}
+
+\topic{09}{Four fundamental subspaces}{S11 p1–3; S15 p1–2; S09 p1}
+\par\vspace{0.3pt}{\fontsize{7.8}{9}\selectfont
+\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}ccl@{}}
+\toprule
+Space & in & dim & basis from\\
+\midrule
+$C(A)$ & $\RR^m$ & $r$ & pivot columns of $A$\\
+$C(A\T)$ & $\RR^n$ & $r$ & nonzero rows of $R$\\
+$N(A)$ & $\RR^n$ & $n-r$ & special solutions\\
+$N(A\T)$ & $\RR^m$ & $m-r$ & last $m-r$ rows of $E$, $EA=R$\\
+\bottomrule
+\end{tabular*}\par}
+\fl{\B{$C(A)^{\perp}=N(A\T)$},\ \ \B{$C(A\T)^{\perp}=N(A)$}}
+Orthogonal complements: dimensions add to $m$ and to $n$. $Ax=b$ is solvable $\Leftrightarrow$ $y\T b=0$ for every $y\in N(A\T)$.\par
+\ex{Authored ex.:} $A=\sm{1&2\\2&4}$: $N(A\T)\ni(2,-1)\perp C(A)$.
+
+\topic{10}{Matrix spaces and rank one}{S11 p3; S12 p1–3}
+\fl{$\dim\RR^{m\times n}=mn$;\ \ diagonal $n\times n$: $n$}
+\fl{symmetric or upper triangular $n\times n$: $\dfrac{n(n+1)}{2}$}
+\fl{\R{$u,v\ne0$}: \B{$A=uv\T$} has rank 1}
+Its columns are multiples of $u$. Rank-1 matrices are not a subspace: a sum of two can have rank 2. A rank-$r$ matrix is a sum of $r$ rank-1 matrices.
+\fl{\B{$\dim(S+T)=\dim S+\dim T-\dim(S\cap T)$}}
+(S12 p1 prints the union $S\cup T$; the correct space is the sum $S+T$.)
+
+\columnbreak
+\topic{11}{Graphs and network matrices}{S12 p3; S13 p1–4}
+Incidence $B$ ($e\times v$): a row per edge, a column per node. Edge $i\to j$: $-1$ in column $i$, $+1$ in column $j$.
+\fl{\R{connected}: \B{$\rank B=v-1$},\ \ $N(B)=\spn\{\mathbf 1\}$}
+\fl{\R{connected}: \B{$\dim N(B\T)=e-v+1$} = $\ell$ (loops)}
+\fl{\R{connected}: Euler's formula \B{$v-e+\ell=1$}}
+A tree: $v-1$ edges, no loops. $x$: node potentials; $d=Bx$: differences $x_j-x_i$; $y$: edge currents; $f$: current sources; $G=\diag(c_k)$: conductances.
+\fl{$y=Gd$,\ \ current law $B\T y=f$,\ \ \B{$B\T GBx=f$}}
+$B\T GB$ is symmetric and singular, with the same nullspace $\spn\{\mathbf 1\}$ as $B$: ground one node ($x_v=0$).
+\watch{rows = edges, columns = nodes; the sign of each current depends on the edge directions chosen.}
+
+\topic{12}{Orthogonality and normal equations}{S15 p1–2; S17 p3}
+\fl{\B{$u\perp v\Leftrightarrow u\T v=0$}\ $\Leftrightarrow\|u+v\|^2=\|u\|^2+\|v\|^2$}
+Orthogonal subspaces: \emph{every} vector of one $\perp$ every vector of the other. Length: $\|u\|^2=u\T u$.
+\fl{\B{$N(A\T A)=N(A)$}\ \ since\ \ $z\T A\T Az=\|Az\|^2$}
+\fl{\R{independent columns ($r=n$)} $\Leftrightarrow$ \B{$A\T A$ invertible}}
+Exactly then the least-squares $\hat x$ is unique.\par
+\ex{Authored ex.:} $u=(1,2,2)$, $v=(2,1,-2)$: $u\T v=2+2-4=0$.
+
+\topic{13}{Orthogonal projections}{S16 p1–2; S17 p1}
+\fl{\R{line through $a\ne0$}: \B{$p=a\,\dfrac{a\T b}{a\T a}$},\ \ $P=\dfrac{aa\T}{a\T a}$}
+\fl{\R{onto $C(A)$, $r=n$}: \B{$P=A(A\T A)^{-1}A\T$},\ \ $p=Pb$}
+\fl{$P\T=P$,\ \ $P^2=P$,\ \ \B{$e=b-p=(I-P)b$},\ \ $A\T e=0$}
+$p\in C(A)$, $e\perp C(A)$; $b\in C(A)\Rightarrow Pb=b$; $b\perp C(A)\Rightarrow Pb=0$; $I-P$ projects onto $N(A\T)$.
+\ex{Authored ex.:} $a=(1,2)\T$, $b=(3,0)\T$: $p=(\tfrac35,\tfrac65)\T$; check $a\T(b-p)=\tfrac{12}5-\tfrac{12}5=0$.
+\watch{no inverse formula if $r<n$ ($A\T A$ singular).}
+
+\topic{14}{Least squares and line fitting}{S16 p3; S17 p1–3}
+\fl{$\min\|b-Ax\|^2$: \B{$A\T A\hat x=A\T b$}}
+\fl{\R{$r=n$}: $\hat x=(A\T A)^{-1}A\T b$}
+Fit $b_i\approx C+Dt_i$, $i=1,\dots,m$; row $i$ of $A$ is $[\,1\ \ t_i\,]$:
+\fl{\B{$\bm{m&\sum t_i\\\sum t_i&\sum t_i^2}\bm{\hat C\\\hat D}=\bm{\sum b_i\\\sum t_ib_i}$}}
+\fl{\R{$\ge2$ distinct $t_i$}: \B{$\hat D=\dfrac{\sum(t_i-\bar t)(b_i-\bar b)}{\sum(t_i-\bar t)^2}$},\ $\hat C=\bar b-\hat D\bar t$}
+\ex{Source ex.:} $(t,b)=(1,1),(2,2),(3,2)$:
+\fl{$\hat C=\tfrac23$,\ $\hat D=\tfrac12$,\ $e=(-\tfrac16,\tfrac13,-\tfrac16)$,\ $\|e\|^2=\tfrac16$}
+\cn{数据图上最小化竖直残差；投影的垂直关系在整个观测向量所在的 $\RR^m$ 中，不是点到拟合线的距离。}
+
+\topic{15}{Orthonormal columns}{S18 p1–3; S15 p1}
+\fl{\B{$q_i\T q_j=\delta_{ij}$} ($1$ if $i=j$, $0$ if $i\ne j$), i.e.\ \B{$Q\T Q=I$}}
+Lengths are kept: $\|Qx\|=\|x\|$. Onto $C(Q)$:
+\fl{$P=Q(Q\T Q)^{-1}Q\T=$ \B{$QQ\T$},\ \ $\hat x=Q\T b$}
+(S18 p2 prints the first factor as $Q\T$; it is $Q$.)
+\fl{\R{$Q$ square}: $Q^{-1}=Q\T$,\ \ $QQ\T=I$}
+Rotations $\sm{\cos\theta&-\sin\theta\\\sin\theta&\cos\theta}$ and permutations are orthogonal.
+\fl{split $b=p+e$: $p\T e=0$,\ \ $\|b\|^2=\|p\|^2+\|e\|^2$}
+\watch{orthonormal columns do not make a rectangular $Q$ invertible; then $QQ\T\ne I$.}
+
+\columnbreak
+\topic{16}{Gram–Schmidt and QR}{S18 p2–3}
+Subtract projections onto earlier $q_i$, then normalize:
+\fl{\B{$u_j=a_j-\sum_{i<j}(q_i\T a_j)\,q_i$},\ \ \B{$q_j=\dfrac{u_j}{\|u_j\|}$}}
+\fl{\B{$A=QR$},\ \ $R=Q\T A$ upper triangular}
+\fl{$r_{ij}=q_i\T a_j$ ($i<j$),\ \ $r_{jj}=\|u_j\|$}
+\fl{\R{least squares, $r=n$}: $R\hat x=Q\T b$\ \ (back substitution)}
+\ex{Source ex.:} $a_1=(1,1,1)\T$, $a_2=(1,0,2)\T$:
+\fl{$q_1=\tfrac{1}{\sqrt3}(1,1,1)\T$,\ \ $q_2=\tfrac{1}{\sqrt2}(0,-1,1)\T$}
+\ex{Authored check:} $R=Q\T A=\sm{\sqrt3&\sqrt3\\0&\sqrt2}$.
+\cn{先减去已得方向上的投影，再归一化；不是把原向量各自除以长度。}
+\watch{$u_j=0\Rightarrow$ dependent columns; never divide by $0$.}
+
+\topic{17}{Determinants and elimination}{S19 p1–3}
+Square $A$. Row swap: sign flips. Row $\times c$: $\det\times c$. Row minus multiple of another row: no change.
+\fl{$\det I=1$,\ \ \B{$\det(AB)=\det A\,\det B$},\ \ $\det A\T=\det A$}
+\fl{\R{$A$ is $n\times n$}: $\det(cA)=c^n\det A$}
+\fl{\R{$A$ invertible}: $\det A^{-1}=1/\det A$}
+\fl{triangular: \B{$\det A=\prod_i a_{ii}$};\ \ dependent rows: $\det A=0$}
+\fl{\R{$Q$ square, $Q\T Q=I$}: $\det Q=\pm1$}
+\fl{\R{$PA=LU$, $s$ swaps}: \B{$\det A=(-1)^s\prod_{i=1}^n u_{ii}$}}
+\ex{Authored ex.:} $\det\sm{2&1\\8&7}=6=2\cdot3$, the pivots of §03.
+\watch{generally $\det(A+B)\ne\det A+\det B$.}
+
+\topic{18}{Cofactors and determinant formulas}{S20 p1–3}
+Minor $M_{ij}$: delete row $i$, column $j$. Signs: checkerboard, $+$ at $(1,1)$; $\sgn(\pi)=\pm1$ for an even/odd permutation.
+\fl{\B{$C_{ij}=(-1)^{i+j}\det M_{ij}$},\ \ \B{$\det A=\sum_{j=1}^n a_{ij}C_{ij}$}\ (row $i$)}
+\fl{$3\times3$: $\det A=a_{11}(a_{22}a_{33}-a_{23}a_{32})$}
+\fl{\quad$-\,a_{12}(a_{21}a_{33}-a_{23}a_{31})+a_{13}(a_{21}a_{32}-a_{22}a_{31})$}
+\fl{$n!$ terms: $\det A=\sum_{\pi\in S_n}\sgn(\pi)\prod_{i=1}^n a_{i,\pi(i)}$}
+\ex{Source ex.:} tridiag.\ 1s: $d_n=d_{n-1}-d_{n-2}$, $d_1=1$, $d_2=0$.
+\watch{the $3\times3$ diagonal shortcut fails for $4\times4$.}
+
+\topic{19}{Inverse, Cramer and volume}{S21 p1–4}
+\fl{$C$ = cofactors: \B{$AC\T=(\det A)I$}}
+\fl{\R{$\det A\ne0$}: \B{$A^{-1}=\dfrac{C\T}{\det A}$},\ \ \B{$x_j=\dfrac{\det A_j}{\det A}$}}
+$A_j$: \emph{column} $j$ replaced by $b$ (elimination is cheaper).
+\fl{box with edges = rows of $A$: volume $=|\det A|$}
+\fl{triangle with edges $u,v$: area $=\tfrac12|\det[\,u\ \ v\,]|$}
+\fl{vertices $(x_k,y_k)$: area $=\tfrac12\Bigl|\det\sm{x_1&y_1&1\\x_2&y_2&1\\x_3&y_3&1}\Bigr|$}
+\ex{Authored ex.:} edges $(2,0),(1,3)$: box $6$, triangle $3$.\par
+\ex{Authored ex.:} $2x+y=3$, $x+3y=5$: $x=\tfrac45$, $y=\tfrac75$.
+\watch{transpose $C$; volume is $|\det A|$, never negative.}
+
+\topic{20}{Exam workflow and checks}{S14 p1–5 + synthesis}
+\textbf{Solve:} $[\,A\mid b\,]\to R\to$ consistent? $\to x_p+N(A)$.\par
+\textbf{Basis:} name the space $\to$ pivot columns of $A$ or special solutions $\to$ check the dimension.\par
+\textbf{Fit:} normal equations or QR $\to$ check $A\T e=0$.\par
+\textbf{Det:} eliminate, count swaps, multiply the pivots.\par
+\textbf{Checks:} $Ax=b$; $Az=0$; $Q\T Q=I$; $P^2=P=P\T$.\par
+\textbf{Cue:} state the rank condition before any inverse.
+\watch{consistent $\ne$ unique; $r=n$ need not fill $\RR^m$.}
+
+\end{multicols*}
+\end{document}

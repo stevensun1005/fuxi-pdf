@@ -1,5 +1,16 @@
 # 发布版验证记录
 
+## 2026-12-08：三个示例改用 XeLaTeX 重做
+
+先审计三个公开示例，再分别重做，每个都经内容与版面两轮独立审查、修正和最终复核。
+
+- **逐页精讲**（15 页）：由 `examples/latex_walkthrough.py` 从 `demo-content.json` 生成 `slide-walkthrough.tex`，取代 ReportLab。23 块板书改为按等号对齐的真公式（原来是 Unicode 拼的伪公式）；中文禁则、代码框里的中文对齐、断字问题随之消失；压缩各页之间的重复讲解；原第 9 页的文字替身页重画。每页讲解对照 OCW 官方提纲核对，提纲没说的推断标“推断”或“课件外补充”。
+- **详细参考册**（10 → 18 页）：由 `examples/latex_exam.py` 生成 `exam-reference.tex`。计算从代码框改为板书；C01 补强；补上小写入的校验更新；Q/A 不再跨页拆开；新增附录 A1–A5；英文索引逐条核对所指页确有该术语（去掉文中没有的 “bathtub curve”，修正一处错指）。
+- **单页公式纸**：`cheatsheet.typ` 改写为 `cheatsheet.tex`（仍是 1 个 Letter 横向页、20 个主题、4 处中文提示），修正行距碰撞、`a^T(b-p)` 上标、分段函数、四栏不平衡和引用折行；`coverage.csv`、`sources.json` 按实际印刷的引用重新生成。详见 [示例核验记录](../examples/compact-math/validation.md)。
+- `build_demo.py` 改为调用两个生成器的编排脚本；`tests/test_demo.py` 改从 `build-report.json` 读页数，按 NFKC 比对板书文字，检查 LaTeX 源码不漏进 PDF，并沿 `DescendantFonts` 检查字体嵌入。`references/slide-lecture.md` 的板书格式说明同步改为 LaTeX 对齐行。
+
+已知小瑕疵：逐页精讲中“）”后紧跟“，”时，两端对齐会让间距在约 6–9 pt 之间变化（改为不可伸缩会挤压其他标点，生成器的版面检查会拒绝）；参考册第 6、7、12 页底部约两成留白。`tools/check_package.py`、全部单元测试、两份覆盖台账、知识点认领与两份公式纸核对均通过。未做实体打印。
+
 ## 2026-12-08：重写 README，删除无用文件
 
 中英文 README 重写为“三种成品 → 示例 → 安装 → 使用 → 质量 → 常见问题 → 开发 → 许可”，删去重复的语言说明、内部流程细节和模式标识表（模式见 SKILL.md）；补上 Claude Code 安装方式；开发一节按 CI 实际检查改写；许可表写明 18.06SC 考场公式纸示例。`examples/README.md` 把 10 页详细参考册误称 cheatsheet 处改正。删除被 `assets/latex/template.tex` 取代的 25 行示例稿 `assets/review-template.tex`（下文 2026-10-21 记录中提到的这个文件已不在仓库）。`examples/compact-math/preview.png` 虽与 `preview-english.png` 逐字节相同，但为兼容外部旧链接保留；git 只存一份，不占额外空间。`tools/check_package.py` 与全部单元测试通过。

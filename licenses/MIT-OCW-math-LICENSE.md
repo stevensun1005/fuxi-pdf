@@ -14,6 +14,6 @@ The Chinese explanations, English formulations, selection, mathematical typesett
 
 `examples/formula-sheet/` reuses the same 21 summaries for a formulas-only exam sheet in two layouts (by topic and by question type, each with a highlighted build) and a worked mock test. The formula selection, typesetting, block organisation, self-authored questions, numbers and Chinese/English solutions are educational adaptations by fuxi-pdf; the mock test is not an official MIT exam.
 
-The adaptation content, `.typ` and `.tex` sources, PDFs and PNG previews in both directories are distributed under **CC BY-NC-SA 4.0**. Give appropriate credit, indicate changes, use noncommercially, and distribute adaptations under the same license. No affiliation with or endorsement by MIT or the instructor is implied. This is not an official exam answer or a claim that a course permits reference sheets during an exam.
+The adaptation content, `.tex` sources, PDFs and PNG previews in both directories are distributed under **CC BY-NC-SA 4.0**. Give appropriate credit, indicate changes, use noncommercially, and distribute adaptations under the same license. No affiliation with or endorsement by MIT or the instructor is implied. This is not an official exam answer or a claim that a course permits reference sheets during an exam.
 
 The repository's MIT license still applies to skill instructions and build/test code, not to these separately licensed educational materials. Font files are not distributed.

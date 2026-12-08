@@ -1,6 +1,6 @@
 ---
 name: fuxi-pdf
-description: 复习pdf：将 PDF/PPTX 课件、教材或提取文本制作成带来源页码的复习 PDF。支持原页在上、教授式逐点讲课在下的逐页版（每页先拆出全部知识点再逐一讲解，不漏点），以及可选语言的紧凑公式纸（一页或正反两面，按主题或按题型排，可出普通版与高亮版）与不限页详细考场册；也支持完整复习包、七步笔记与练习卷，详解可逐步对照公式纸（原公式→代入值→计算，标公式纸位置）。适用于课件精读、零基础复习、考点和易错辨析；纯 PDF 合并拆分、一般问答不使用。
+description: 复习pdf：将 PDF/PPTX 课件、教材或提取文本制作成带来源页码的复习 PDF。支持原页在上、教授式逐点讲课在下的逐页版（每页先拆出全部知识点再逐一讲解，不漏点），以及可选语言的紧凑公式纸（一页或正反两面，按主题或按题型排，可出普通版与高亮版）与不限页详细考场册；也支持完整复习包、七步笔记、练习卷与模拟卷（题目卷和独立详解，sample test / mock test / practice test），并可为用户交来的样卷或往年卷（past paper）写详解；详解可逐步对照公式纸（原公式→代入值→计算，标公式纸位置）。适用于课件精读、零基础复习、考点和易错辨析；纯 PDF 合并拆分、一般问答不使用。
 ---
 
 # 复习pdf
@@ -31,7 +31,8 @@ description: 复习pdf：将 PDF/PPTX 课件、教材或提取文本制作成带
 | 完整复习、期末复习、多份讲义、未指定规模的复习资料、三册或课程图 | `full` | 完整复习、速查、易错点三套源文件与 PDF；课程图；覆盖报告 |
 | 总结这个课件、考点总结、简短速查、极简 cheatsheet | `summary` | `summary.tex` 和 `summary.pdf`；覆盖报告 |
 | 系统学习、七步笔记、章节笔记 | `notes` | `notes.tex` 和 `notes.pdf`；覆盖报告 |
-| 真题整理、冲刺练习 | `practice` | `practice.tex/pdf` 与独立 `practice-solutions.tex/pdf`；覆盖报告 |
+| 真题整理、冲刺练习、练习卷（按主题、不限时） | `practice` | `practice.tex/pdf` 与独立 `practice-solutions.tex/pdf`；覆盖报告 |
+| 模拟卷（限时、有分值的整卷）、再出一套、sample / mock / practice test；给一份老师的样卷或往年卷写详解 | `mock-exam` | 按 [mock-exam.md](references/mock-exam.md)：题目卷 `mock-exam.tex/pdf` 与独立 `mock-exam-solutions.tex/pdf`；样卷出 `sample-test-solutions.tex/pdf`，建议另出重打的 `sample-test.tex/pdf` |
 
 请求“准备复习 PDF 和 cheatsheet”或明确需要学习与考场两册时，默认采用 `study-pack` 两册流程；只请求某一册则只做该册。使用 `study-pack`、`slide-walkthrough` 或 `exam-reference` 前，读 [study-and-exam-pack.md](references/study-and-exam-pack.md)；凡是要做逐页册，必须同时读 [slide-lecture.md](references/slide-lecture.md)。
 
@@ -113,13 +114,17 @@ description: 复习pdf：将 PDF/PPTX 课件、教材或提取文本制作成带
 
 本地 Mermaid 不可用时，从相同 JSON 生成 LaTeX/Typst 原生层级图，保留 Mermaid 源码；远程渲染会上传课程结构，仅在用户明确同意时使用。
 
-完整模式有足够考核资料或用户明确要求模拟题时，读 [mock-exam.md](references/mock-exam.md)，先建 `mock-exam-blueprint.md` 再编写 `mock-exam.tex/pdf` 和独立 `mock-exam-solutions.tex/pdf`。其他模式仅在用户要求时附加模拟卷。
+`practice` 与 `mock-exam` 的分界：按主题整理多份真题、不限时的专项练习走 `practice`；限时、有分值的整卷，或给一份现成的卷子逐题写详解，走 `mock-exam`；说不清时问用户要不要时长和分值。
 
-题型与权重依次依据 Revision/syllabus、往年题、Quiz/作业、课堂例题。优先原创变式，模拟时长/分数必须标明为设计假设。题目册无答案和泄题引用；答案册含推导、评分点、常错、难度、概念与来源。验证答案可解、单选唯一、计算正确、分数相加一致、题目与课程吻合。有公式纸时详解按上面的“详解对照公式纸”写，公式纸改动后重新核对位置。
+完整模式有足够考核资料或用户要求模拟卷（模拟卷、再出一套、sample / mock / practice test）时，读 [mock-exam.md](references/mock-exam.md)：题量、时长、总分、题型、范围、能否带公式纸、要不要题目卷没说的，与语言一轮问齐；先建 `mock-exam-blueprint.md`，再用 [mock-exam.tex](assets/latex/mock-exam.tex) 出无答案的题目卷 `mock-exam.tex/pdf`，用 [sheet-solutions.tex](assets/latex/sheet-solutions.tex) 写独立详解 `mock-exam-solutions.tex/pdf`。其他模式仅在用户要求时附加模拟卷。
+
+用户交来老师的样卷或往年卷（样卷，sample test / past paper）要详解时，按 mock-exam.md 的流程 B：保留原题号、分值与措辞，逐字抄题，原题号和出处页写在 `\qhead` 标题里，不编分值；重打题目卷时官方时长、分值加 `\officialtrue`；有官方答案时按其方法并标出差异，不把我们的详解称为官方；样卷只留在用户的输出目录。
+
+题型与权重依次依据 Revision/syllabus、往年题、Quiz/作业、课堂例题。优先原创变式，模拟时长/分数必须标明为设计假设。题目册无答案和泄题引用；答案册含推导、评分点、常错和考点，有课件时考点行附来源讲次与页码；难度和预计用时记在蓝图里。验证答案可解、单选唯一、计算正确、分数相加一致、题目与课程吻合，并运行 `scripts/check_mock_exam.py` 核对题目卷与详解的题号、分值、小问和数字一致（样卷没给分值时它跳过分值核对；只出详解时逐题人工对照原卷）。有公式纸时详解按上面的“详解对照公式纸”写，公式纸改动后重新核对位置。
 
 ## 核验、编译与完成
 
-按 [quality-gates.md](references/quality-gates.md) 检查适用门槛。模式适配：`study-pack` 只要求约定的学习册和考场册；`slide-walkthrough`、`exam-reference`、summary/notes/practice 不要求额外生成完整模式的三册或课程图；Typst/Markdown 按所选格式核验。逐页册另须通过 `scripts/validate_slide_points.py` 并完成逐页回源复核。只把真正不适用的项目记为 N/A，并说明理由。
+按 [quality-gates.md](references/quality-gates.md) 检查适用门槛。模式适配：`study-pack` 只要求约定的学习册和考场册；`slide-walkthrough`、`exam-reference`、summary/notes/practice/mock-exam 不要求额外生成完整模式的三册或课程图；Typst/Markdown 按所选格式核验。逐页册另须通过 `scripts/validate_slide_points.py` 并完成逐页回源复核。只把真正不适用的项目记为 N/A，并说明理由。
 
 核验要回到原资料、逐页台账与分段图，不能只读合稿。记录 `APPROVED|APPROVED_WITH_NOTES|REJECTED`、覆盖发现、准确性/样式发现、缺失与待改项；修正待改项后重新核验。
 

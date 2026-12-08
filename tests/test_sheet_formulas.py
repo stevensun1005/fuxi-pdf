@@ -20,7 +20,7 @@ class SheetFormulaTests(unittest.TestCase):
     def test_bundled_templates_agree(self):
         errors, totals = inspect(SHEET, [('sheet-solutions.tex', SOLUTIONS)])
         self.assertEqual(errors, [])
-        self.assertEqual(totals['steps'], 2)
+        self.assertEqual(totals['steps'], 6)  # Q1 two steps, Q2 one, Q3 three
 
     def test_spacing_fraction_style_and_highlight_wrappers_are_ignored(self):
         self.assertEqual(norm(r'\HL{\B{$s.e.(\h\mu)=\h\sigma\sqrt{\tfrac{1-f}{n}}$}}'),

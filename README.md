@@ -31,7 +31,7 @@
 | **公式纸** | 考场只准带一两页 | 一页或正反两面，多栏三色密排；可只写公式，按主题或按题型排，出普通版和高亮版 | [单页](examples/compact-math/cheatsheet.pdf) · [考场公式纸](examples/formula-sheet/formula-sheet.pdf) |
 | **详细参考册** | 系统复习、开卷查阅 | 按考点组织，保留推理、对比、例子和答题句；可带目录和索引 | [18 页 PDF](examples/output/exam-reference.pdf) |
 
-只要一种就只做一种，也可以一起做。还能做完整复习包（三册 + 课程图）、章节笔记（概念、公式、方法、例题、练习、复盘）、练习卷和独立答案；有公式纸时，答案每一步先抄公式纸上的原公式并标出位置，再代数字。
+只要一种就只做一种，也可以一起做。还能做完整复习包（三册 + 课程图）、章节笔记（概念、公式、方法、例题、练习、复盘）、练习卷，以及模拟卷：无答案的题目卷加独立详解，题量、时长、总分可以指定；手上有老师发的样卷或往年卷，也可以只让它写逐题详解。有公式纸时，详解每一步先抄公式纸上的原公式并标出位置，再代数字。
 
 ## 示例
 
@@ -54,8 +54,8 @@
 
 ![英文为主的单页线性代数 cheatsheet](examples/compact-math/preview-english.png)
 
-**只准带公式的考场公式纸**：同一批内容排成按主题版（15 个主题）和题型版（13 个题型块，块里按解题顺序放齐公式），各有普通版和高亮版；配一份 6 题模拟卷详解，每步原公式与公式纸逐字相同，并标出在两张纸上的位置。
-[按主题版](examples/formula-sheet/formula-sheet.pdf) · [题型版](examples/formula-sheet/formula-sheet-bytype.pdf) · [详解](examples/formula-sheet/solutions.pdf) · [高亮版与源稿](examples/formula-sheet/README.md)
+**只准带公式的考场公式纸**：同一批内容排成按主题版（15 个主题）和题型版（13 个题型块，块里按解题顺序放齐公式），各有普通版和高亮版；配一套 6 题、32 分的模拟卷：题目卷不带答案，详解每步原公式与公式纸逐字相同，并标出在两张纸上的位置。
+[按主题版](examples/formula-sheet/formula-sheet.pdf) · [题型版](examples/formula-sheet/formula-sheet-bytype.pdf) · [题目卷](examples/formula-sheet/mock-exam.pdf) · [详解](examples/formula-sheet/solutions.pdf) · [高亮版与源稿](examples/formula-sheet/README.md)
 
 ![按主题版（左）与题型版（右）公式纸的高亮版](examples/formula-sheet/preview-sheets.png)
 
@@ -107,6 +107,7 @@ git clone https://github.com/stevensun1005/fuxi-pdf.git (Join-Path $env:USERPROF
 | 公式纸页数 | 一页 / 两页（正反面）/ 不限页（即详细参考册） |
 | 语言 | 英文为主 / 中文解释较多 / 完整中英双语；每份成品可以不同 |
 | 公式纸排法（一页 / 两页时） | 按主题 / 按题型 / 两种都做 |
+| 模拟卷 | 题量 / 时长 / 总分 / 题型与范围 / 能否带公式纸 / 题目卷 + 详解，或只要详解 |
 
 默认交付到当前目录的 `outputs/复习pdf-<课程名>/`（中间文件在 `work/`，也可以指定位置）：PDF、对应的 `.tex` 或 `.typ` 源稿、`coverage.csv`（每张源页去了哪里）和 `coverage-report.md`（压缩、省略和核对情况）。
 
@@ -121,6 +122,16 @@ git clone https://github.com/stevensun1005/fuxi-pdf.git (Join-Path $env:USERPROF
 ```text
 使用 $fuxi-pdf，考试只准带一张正反面、只能写公式的公式纸。
 按题型排，做普通版和高亮版；再出一份模拟卷详解，每步标出公式在纸上的位置。
+```
+
+```text
+使用 $fuxi-pdf，按第 1–8 讲出一套模拟卷：6 道计算题、90 分钟、总分 50，考场可带一张公式纸。
+题目卷不带答案，详解另出一份，每步标出用的是公式纸上哪条公式。
+```
+
+```text
+使用 $fuxi-pdf，这是老师发的样卷（sample test），帮我写逐题详解。
+题号和分值按原卷；每步对照我的公式纸，标出公式在纸上的位置；英文答题句。
 ```
 
 ```text
@@ -179,7 +190,7 @@ python tools/check_package.py               # 元数据、Markdown 链接与许�
 python -m unittest discover -s tests        # 单元测试
 ```
 
-CI 在 Python 3.11 和 3.13 上还会核对 6.033 示例与单页 cheatsheet 的覆盖台账、逐页精讲的知识点认领，以及公式纸详解的原公式与位置，完整命令见 [validate.yml](.github/workflows/validate.yml)。修改时保持中英文 README 一致；改示例时同步更新源稿、PDF、预览和许可说明。Skill 本身的规则在 [SKILL.md](SKILL.md) 和 [references/](references/)。
+CI 在 Python 3.11 和 3.13 上还会核对 6.033 示例与单页 cheatsheet 的覆盖台账、逐页精讲的知识点认领、公式纸详解的原公式与位置，以及模拟卷题目卷与详解的题号、分值和数字是否一致，完整命令见 [validate.yml](.github/workflows/validate.yml)。修改时保持中英文 README 一致；改示例时同步更新源稿、PDF、预览和许可说明。Skill 本身的规则在 [SKILL.md](SKILL.md) 和 [references/](references/)。
 
 ## 许可与署名
 
@@ -187,6 +198,6 @@ CI 在 Python 3.11 和 3.13 上还会核对 6.033 示例与单页 cheatsheet 的
 | --- | --- |
 | Skill 指令、模板与代码 | [MIT](LICENSE) |
 | MIT 6.033 第 14 讲示例：课件公开适配版、讲解、PDF 与预览 | [CC BY-NC-SA 4.0](licenses/MIT-OCW-demo-LICENSE.md) |
-| MIT 18.06SC 示例：单页 cheatsheet、考场公式纸与详解的源稿、PDF 与预览 | [CC BY-NC-SA 4.0](licenses/MIT-OCW-math-LICENSE.md) |
+| MIT 18.06SC 示例：单页 cheatsheet、考场公式纸、模拟卷题目卷与详解的源稿、PDF 与预览 | [CC BY-NC-SA 4.0](licenses/MIT-OCW-math-LICENSE.md) |
 
 课程素材不因仓库代码采用 MIT 而改变许可。本项目与 MIT 及课程教师无隶属或背书关系；字体文件不随仓库分发。全部来源见 [references/sources.md](references/sources.md)。

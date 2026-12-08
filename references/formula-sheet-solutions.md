@@ -1,6 +1,6 @@
 # 公式纸对照详解：原公式 → 代入值 → 代入计算
 
-练习卷或模拟卷的详解，凡是本任务里有考场公式纸（用户给的，或本技能做的），默认按本文件写：考生在考场上只能看公式纸，所以详解要教会“在纸上哪里找公式、怎么把数字填进去”。没有公式纸时，照常写推理和板书。模板见 [sheet-solutions.tex](../assets/latex/sheet-solutions.tex)，配套公式纸模板见 [formula-sheet.tex](../assets/latex/formula-sheet.tex)。
+练习卷或模拟卷的详解，凡是本任务里有考场公式纸（用户给的，或本技能做的），默认按本文件写：考生在考场上只能看公式纸，所以详解要教会“在纸上哪里找公式、怎么把数字填进去”。没有公式纸时，照常写推理和板书。模板见 [sheet-solutions.tex](../assets/latex/sheet-solutions.tex)，配套公式纸模板见 [formula-sheet.tex](../assets/latex/formula-sheet.tex)。题目卷怎么出、用户交来的样卷怎么写详解，见 [mock-exam.md](mock-exam.md)。
 
 ## 每一步三行
 
@@ -77,4 +77,4 @@ s.e.(\h\mu)&=8.0\sqrt{\tfrac{1-0.05}{100}}=8.0\times0.09747=0.7797
 
 ## 一套以上的模拟卷
 
-用户要“再出一套”时，可以换知识点，也可以重复，但要在详解开头说明和前一套的重叠与不同。每套的详解都用同一份公式纸、同样的三行格式。命名带套别（如 `Mock_Test_SetB.pdf`、`Mock_SetB_Solutions.pdf`），不要覆盖前一套。
+用户要“再出一套”时，可以换知识点，也可以重复，但要在详解开头说明和前一套的重叠与不同。每套的详解都用同一份公式纸、同样的三行格式。命名带套别（如 `mock-exam-setB.pdf`、`mock-exam-setB-solutions.pdf`，见 [mock-exam.md](mock-exam.md#命名与多套)），不要覆盖前一套。

@@ -1,5 +1,21 @@
 # 发布版验证记录
 
+## 2026-12-08：模拟卷题目卷模板、样卷详解与题目/详解一致性检查
+
+用户要求把“怎么出模拟卷（sample test）”写进技能，并问样卷和详解的格式里有没有。原来只有 15 行的 `references/mock-exam.md` 和详解模板，缺题目卷模板、示例题目卷、题目卷与详解的一致性检查，也没写用户交来样卷时怎么写详解。
+
+- `references/mock-exam.md` 重写为完整做法：开始前一次问齐题量、时长、总分、题型、范围、语言、能否带公式纸、要不要题目卷、几套；流程 A 出模拟卷（蓝图 → 题目卷 → 独立详解，详解每题“题目原文框 → 考点 → 解题模板 → 板书 → 答案框 → 易错 → 评分建议（非官方）”，有公式纸时每步对照公式纸，没有时板书写普通对齐步骤）；流程 B 给用户的样卷/往年卷写详解（保留原题号、分值、措辞，逐字抄题，原题号和出处页写在 `\qhead` 标题里而不是题目原文框里，不编分值，重打题目卷时官方时长、分值加 `\officialtrue`，详解开头改为“<样卷名> 详解，不是官方答案”，有官方答案时按其方法并标出差异，超纲或题意不清的题标出，样卷只留在用户输出目录）；核验与命名（Set A/Set B 不覆盖，样卷详解 `sample-test-solutions.pdf`）。开头写明与 `practice` 的分界：限时、有分值的整卷或一份现成卷子的详解走 `mock-exam`，按主题、不限时的练习走 `practice`。
+- 新增题目卷模板 `assets/latex/mock-exam.tex`（XeLaTeX、Letter）：`\coursename`、`\setname`、`\examtime`、`\totalmarks`、`\question{N}{M}{标题}`、`\subq{a}{M}`、`\answerspace`、`\answerlines`、`choices`/`\choice`，以及 `\allowedaids`、`\providedvalues`、`\makecover`、`\officialtrue`、`\namelinefalse`、`\papersection`、`\questionword`；封面注明非官方时长与总分是练习设计；不写 `\examtime`/`\totalmarks` 时封面不印该行，`\question{N}{}{..}` 不印分值括号，供没有分值的样卷使用。模板 3 题（含选择题和分小问的题）与 `assets/latex/sheet-solutions.tex` 的 3 题详解成对。
+- 新增 `scripts/check_mock_exam.py`：核对题目卷与详解的题号连续且题数相同、每题分值相同、小问分值之和、总分、详解小问字母在题目卷中存在、题目卷不含答案材料，以及每题题目里的数字与详解题目原文框一致；用了 `\qpart` 时字母须与 `\subq` 一一对应；整卷没有分值时跳过分值三项并在 PASS 行写 “no marks given”；`\qhead` 也认 “Problem N”；不判断答案对错和方法好坏。CI 对示例和模板两对各运行一次。
+- 示例 `examples/formula-sheet/mock-exam.tex/pdf`：与已有详解同样的 6 题、32 分，时长为练习设计，可带一张公式纸。
+- `assets/latex/sheet-solutions.tex`：开头注释补上没有公式纸时的写法、`check_mock_exam.py` 命令和样卷详解的题头/出处写法；新增 Q2（选择题）和 Q3（`\qpart` 分两问）两题详解，位置总览表同步加两行，`check_sheet_formulas.py` 对模板的步数由 2 变为 6（`tests/test_sheet_formulas.py` 同步）。
+- 新增 `tests/test_mock_exam.py`（19 项，不需要 TeX）：最小一对通过；分值、总分、题号、小问分值、多出或漏掉的 `\qpart`、答案泄露（含小写、`\textbf{Answer}:`、`Ans:`、`解：`、`答：`）、改动的数字、缺题目原文框都会报错；正文里的 “1 in 6”“30 cm” 算数字，版面长度、`\papersection`、`\\%` 后的注释和填空横线不算；没有分值的样卷（`Problem 1`、题头带出处）通过；示例与模板两对都通过；示例 PDF 为 5 页 Letter 且无答案。
+- `SKILL.md`（描述、模式表 `mock-exam`、模拟卷段落）、`output-schemas.md`、`quality-gates.md`（新增“模拟卷/样卷”行）、`formula-sheet-solutions.md`、中英文 README（成品说明、示例链接、选项表、两条可复制请求、CI 说明）与两个示例 README 同步更新。
+
+交付前由三名审查者（使用者、检查脚本、文档一致性）分别审查，确认的问题已全部修正：没有分值的样卷原来编译报错、检查脚本无法通过；出处标签放进题目原文框会被当成题目数字（“p.2” 还被读成 0.2）；官方时长被标成练习设计且文档没提 `\officialtrue`；“1 in 6”“30 cm” 这类正文数字被当成长度忽略；漏写的小问不报；`\\%` 后的注释没去掉；分部标题和 `multicols{2}` 的数字算进题目；常见的答案标记漏报而填空题误报，题目原文里的 “Find all real solutions:” 被当成答案标记，填空横线里写了答案却不报；示例题目卷的导言区落后于模板（已同步，5 页逐像素不变）；模板两份不成对；`practice` 与 `mock-exam` 分界不清；答案册内容要求三处说法不一。
+
+检查结果：`python tools/check_package.py` PASS；`python -m unittest discover -s tests` 78 项全部通过；`validate_coverage.py` 两份 PASS（15 行、85 行）；`validate_slide_points.py` PASS（15 页 116/116 点）；`check_sheet_formulas.py` 模板一对 PASS（6 步），示例一对 PASS（19 步，32/32 个标题在 PDF 中定位）；`check_mock_exam.py` 示例一对 PASS（6 题、32 分），模板一对 PASS（3 题、10 分）。示例题目卷用 XeLaTeX 编译两遍为 5 页 Letter，0 错误，无 overfull/underfull，逐页看过没有答案；题目卷模板（2 页）、详解模板（3 页）和去掉分值与时长、加 `\papersection` 的样卷变体（2 页）也都编译为 0 错误、无 overfull/underfull，并查看了渲染图。
+
 ## 2026-12-08：三个示例改用 XeLaTeX 重做
 
 先审计三个公开示例，再分别重做，每个都经内容与版面两轮独立审查、修正和最终复核。

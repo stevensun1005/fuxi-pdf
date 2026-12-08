@@ -6,6 +6,16 @@
 %%  核对：python scripts/check_sheet_formulas.py formula-sheet.tex sheet-solutions.tex --sheet-pdf formula-sheet.pdf
 %%  两张公式纸（按主题版 + 题型版）时 \fstep 写第三个参数，核对命令末尾加
 %%    --also-sheet formula-sheet-bytype.tex formula-sheet-bytype.pdf；位置总览表也分“原版 / 题型版”两列
+%%  没有公式纸时也用本模板：\qhead + qbox（题目原文）+ \qpart 照旧，板书里直接写 align* 步骤，
+%%    不用 \fstep / \vals / \calc，删掉位置总览表，也不跑 check_sheet_formulas.py
+%%  配题目卷（mock-exam.tex，或用户给的样卷照抄成的题目卷）时再核对两份是否同一套题：
+%%    python scripts/check_mock_exam.py mock-exam.tex sheet-solutions.tex
+%%    （题号 1..n、每题分值、用了 \qpart 时字母与题目卷的 \subq 相同、qbox 里的数字与题目卷一致）
+%%    本模板的 3 题就是 mock-exam.tex 的 3 题：Q2 是选择题（qbox 抄全部选项，答案字母写进 eng），Q3 用 \qpart
+%%  给用户的样卷写详解时：\qhead 写 Question N（或 Problem N），原卷题号和出处页放在标题里，
+%%    如 \qhead{Question 3　标题 {\small[Sample Test p.2, Q3]}}{8 marks}，不放进 qbox（qbox 里只放原题，
+%%    否则出处里的数字会被当成题目数字）；原卷没给分值时第二个参数写“分值未给出”；
+%%    标题下的说明改成“<样卷名> 详解；题目、分值、时长按原卷，详解不是官方答案”
 %% ══════════════════════════════════════════════════════════════════
 \documentclass[11pt]{article}
 \usepackage[letterpaper,margin=0.8in,headheight=14pt]{geometry}
@@ -63,7 +73,7 @@
 
 \begin{center}
 {\LARGE\bfseries\color{teal!80!black} COURSE Mock Test --- 详解}\\[4pt]
-{\small 自编练习卷，不是官方试题；分值、时长和评分建议都是练习设计。}
+{\small 自编练习卷，不是官方试题；分值、时长和评分建议都是练习设计。}% 样卷详解：换成“<样卷名> 详解；题目、分值、时长按原卷，详解与评分建议不是官方答案。”
 \end{center}
 
 \textbf{怎么读：}每一步都是 \colorbox{yellow!28}{\textbf{原公式}}（和公式纸一字不差，右下角标出位置）→ \textbf{代入值}（每个字母等于多少）→ \textbf{代入计算}。位置写成“Side 1 / Side 2（正 / 反面）/ 第 $k$ 栏（从左数）/ 粗体标题”。
@@ -73,7 +83,9 @@
 \begin{tabular}{@{}p{0.08\linewidth}p{0.42\linewidth}p{0.42\linewidth}@{}}
 \toprule
 题 & 主要公式 & 公式纸位置 \\\midrule
-1 & $s.e.(\h\mu)$、CI & Side 1 / 第 1 栏 / SRSWOR: mean, total；Tests / CI \\\bottomrule
+1 & $s.e.(\h\mu)$、CI & Side 1 / 第 1 栏 / SRSWOR: mean, total；Tests / CI \\
+2 & $s.e.(\h\mu)$ 随 $n$ 的变化 & Side 1 / 第 1 栏 / SRSWOR: mean, total \\
+3 & $\h\tau$、$s.e.(\h\tau)$、CI & Side 1 / 第 1 栏 / SRSWOR: mean, total；Tests / CI \\\bottomrule
 \end{tabular}
 \end{tcolorbox}
 
@@ -100,5 +112,60 @@ s.e.(\h\mu)&=8.0\sqrt{\tfrac{1-0.05}{100}}=8.0\times0.09747=0.7797
 \begin{eng}$s.e.(\h\mu)=\h\sigma\sqrt{(1-f)/n}=8.0\sqrt{0.95/100}=0.780$, so the 95\% CI is $52.0\pm1.960(0.780)=(50.47,\,53.53)$. We are 95\% confident that the population mean lies between 50.47 and 53.53.\end{eng}
 \trap{忘记 fpc $(1-f)$；或把 $\h\sigma$ 当成 $s.e.$ 直接乘 $c$。}
 \rub{$s.e.$ 含 fpc 1 分；CI 数值 1 分；情景结论 1 分。}
+
+\qhead{Question 2　选择题：样本量翻倍}{2 marks}
+\begin{qbox}
+\textbf{2.} Doubling the sample size of an SRSWOR (with $f$ small) multiplies the standard error of $\bar y$ by about (fill in one circle)\quad (A) $1/4$\quad (B) $1/2$\quad (C) $1/\sqrt2$\quad (D) $2$
+\end{qbox}
+\kd{$s.e.$ 与 $\sqrt n$ 成反比；$f$ 很小时 fpc 约等于 1。}
+\how{写出 $s.e.$ 公式，只让 $n$ 变，求新旧之比；逐个排除选项。}
+\begin{board}[板书]
+\fstep{Side 1 / 第 1 栏 / SRSWOR: mean, total（第 2 行）}{$s.e.(\h\mu)=\h\sigma\sqrt{\tfrac{1-f}{n}}$}
+\vals{$n\to2n$；$f$ 很小，$1-f\approx1$；$\h\sigma$ 不变}
+\calc
+\begin{align*}
+\frac{s.e.(2n)}{s.e.(n)}&\approx\frac{\h\sigma/\sqrt{2n}}{\h\sigma/\sqrt{n}}=\frac{1}{\sqrt2}\approx0.707
+\end{align*}
+\end{board}
+\begin{eng}(C) $1/\sqrt2$: the standard error is proportional to $1/\sqrt n$, so doubling $n$ multiplies it by $1/\sqrt2\approx0.71$.\end{eng}
+\trap{选 (B)：把 $s.e.$ 当成与 $n$ 成反比；选 (A)：把方差的变化当成标准误的变化。}
+\rub{选对 2 分；不要求写理由。}
+
+\qhead{Question 3　SRSWOR：估计总体总数}{5 marks}
+\begin{qbox}
+\textbf{3.} An SRSWOR of $n=50$ households from $N=1000$ gives $\bar y=3.2$ and $\h\sigma=1.5$ (children per household).
+(a) Estimate the total number of children $\tau$ and give its standard error.
+(b) Give a 95\% CI for $\tau$ and state what it means in one sentence.
+\end{qbox}
+\kd{总数估计 $\h\tau=N\h\mu$；$s.e.(\h\tau)=N\,s.e.(\h\mu)$；正态近似 CI。}
+\how{先按均值算 $s.e.(\h\mu)$，再整体乘 $N$；CI 仍是“估计 $\pm\ c\cdot s.e.$”。}
+\qpart{a}{总数与标准误}
+\begin{board}[板书]
+\fstep{Side 1 / 第 1 栏 / SRSWOR: mean, total（第 2 行）}{$\h\tau=N\h\mu$}
+\vals{$N=1000$，$\h\mu=\bar y=3.2$}
+\calc
+\begin{align*}
+\h\tau&=1000\times3.2=3200
+\end{align*}
+\fstep{Side 1 / 第 1 栏 / SRSWOR: mean, total（第 2 行）}{$s.e.(\h\tau)=N\,s.e.(\h\mu)$}
+\vals{$\h\sigma=1.5$，$n=50$，$f=n/N=50/1000=0.05$}
+\calc
+\begin{align*}
+s.e.(\h\mu)&=1.5\sqrt{\tfrac{1-0.05}{50}}=1.5\times0.13784=0.20676\\
+s.e.(\h\tau)&=1000\times0.20676=206.76
+\end{align*}
+\end{board}
+\qpart{b}{置信区间}
+\begin{board}[板书]
+\fstep{Side 1 / 第 1 栏 / Tests / CI (general)}{CI: $\h\theta\pm c\cdot \h{sd}(\tl\theta)$}
+\vals{$\h\theta=\h\tau=3200$，$\h{sd}(\tl\theta)=s.e.(\h\tau)=206.76$；$c=1.960$}
+\calc
+\begin{align*}
+3200\pm1.960(206.76)&=3200\pm405.25=(2794.75,\ 3605.25)
+\end{align*}
+\end{board}
+\begin{eng}(a) $\h\tau=N\bar y=1000(3.2)=3200$ children, with $s.e.(\h\tau)=1000\times1.5\sqrt{0.95/50}=206.8$. (b) $3200\pm1.960(206.8)=(2795,\,3605)$: we are 95\% confident that the population has between about 2795 and 3605 children in total.\end{eng}
+\trap{只算 $s.e.(\h\mu)$ 忘了乘 $N$；或把 $N$ 乘进 $\h\sigma$ 之后又乘一次。}
+\rub{(a) $\h\tau$ 1 分、$s.e.(\h\tau)$ 1 分；(b) CI 数值 2 分，情景结论 1 分。}
 
 \end{document}

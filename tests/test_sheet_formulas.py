@@ -62,6 +62,113 @@ class SheetFormulaTests(unittest.TestCase):
         for joiner in [r';\quad ', '；', r'\par ', r'\newline ', r'\par\vspace{0.5ex}', r'\hspace{1.5em}']:
             self.assertEqual(inspect(sheet, solution(where, first + joiner + second))[0], [], joiner)
 
+    def test_by_question_type_blocks_are_named_by_code(self):
+        bytype = (ROOT / 'assets/latex/formula-sheet-bytype.tex').read_text(encoding='utf-8')
+        formula = r'$s.e.(\h\mu)=\h\sigma\sqrt{\tfrac{1-f}{n}}$'
+        for label in ['第 1 面 / S1. SRSWOR: CI', '第 1 面 / S1', 'Side 1 / 第 1 栏 / S1. SRSWOR: CI for',
+                      'Side 1 / column 1 / S1']:
+            self.assertEqual(inspect(bytype, solution(label, formula))[0], [], label)
+        errors, _ = inspect(bytype, solution('第 1 面 / INFERENCE', formula))  # a section bar has no code
+        self.assertTrue(any('gives no column' in e for e in errors), errors)
+        errors, _ = inspect(bytype, solution('第 1 面 / 最后一栏横线下方', r'$\sum_{i\ne j}a_ia_j=(\sum a_i)^2-\sum a_i^2$'))
+        self.assertTrue(any('X2 下方横线后' in e for e in errors), errors)
+        self.assertEqual(inspect(bytype, solution('第 1 面 / X1 下方横线后', r'$\sum_{i\ne j}a_ia_j=(\sum a_i)^2-\sum a_i^2$'))[0], [])
+
+    def test_two_sheets_cited_in_one_step(self):
+        bytype = (ROOT / 'assets/latex/formula-sheet-bytype.tex').read_text(encoding='utf-8')
+        more = [('bytype.tex', bytype, None)]
+        def step(formula, second):
+            return [('s.tex', r'\begin{document}' + '\n' +
+                     rf'\fstep{{Side 1 / 第 1 栏 / SRSWOR: mean, total}}{{{formula}}}{{{second}}}' + '\n' + r'\vals{x}')]
+        ok = r'$s.e.(\h\mu)=\h\sigma\sqrt{\tfrac{1-f}{n}}$'
+        self.assertEqual(inspect(SHEET, step(ok, '第 1 面 / S1. SRSWOR: CI'), more_sheets=more)[0], [])
+        # printed on the by-topic sheet only, so also citing the by-question-type sheet is wrong
+        topic_only = r'$p<0.05\Rightarrow$ reject $H_0$'
+        errors, _ = inspect(SHEET, [('s.tex', r'\begin{document}\fstep{Side 1 / 第 1 栏 / Tests / CI (general)}'
+                                             rf'{{{topic_only}}}{{第 1 面 / I1}}')], more_sheets=more)
+        self.assertTrue(errors and all('(bytype.tex)' in e for e in errors), errors)
+        # ... so say so in the third argument; leaving it out is an error once a second sheet is given
+        two_args = (r'\begin{document}\fstep{Side 1 / 第 1 栏 / Tests / CI (general)}' + rf'{{{topic_only}}}')
+        self.assertTrue(any('no location on bytype.tex' in e for e in inspect(SHEET, [('s.tex', two_args)],
+                                                                             more_sheets=more)[0]))
+        self.assertEqual(inspect(SHEET, [('s.tex', two_args)])[0], [])
+        self.assertEqual(inspect(SHEET, [('s.tex', two_args + '{题型版没有}')], more_sheets=more)[0], [])
+        # wrapper and fraction-style differences between the two sheets are ignored
+        on_both = r'$Var(\tl\mu)=\R{(1-f)}\dfrac{\sigma^2}{n}$'
+        self.assertEqual(inspect(SHEET, step(on_both, '第 1 面 / S1'), more_sheets=more)[0], [])
+        # a heading the second sheet lacks
+        errors, _ = inspect(SHEET, step(ok, '第 1 面 / Q9. Nothing'), more_sheets=more)
+        self.assertTrue(any('names no sheet heading' in e for e in errors), errors)
+        # like LaTeX's optional argument, the third group may follow after one line break, not a blank line
+        text = r'\begin{document}' + '\n' + r'\fstep{Side 1 / 第 1 栏 / SRSWOR: mean, total}{' + ok + '}'
+        self.assertTrue(inspect(SHEET, [('s.tex', text + '\n{第 9 面 / Q9}')], more_sheets=more)[0])
+        self.assertTrue(inspect(SHEET, [('s.tex', text + '%\n{第 9 面 / Q9}')], more_sheets=more)[0])
+        self.assertEqual(inspect(SHEET, [('s.tex', text + '\n\n{第 9 面 / Q9}')])[0], [])
+        # each location is checked only against its own sheet: a by-topic label cannot be satisfied by
+        # the by-question-type sheet, nor the other way round
+        errors, _ = inspect(SHEET, [('s.tex', r'\begin{document}\fstep{Side 1 / 第 1 栏 / S1}{' + ok + '}{第 1 面 / S1}')],
+                            more_sheets=more)
+        self.assertTrue(any('names no sheet heading' in e for e in errors), errors)
+        errors, _ = inspect(SHEET, step(ok, 'Side 1 / 第 1 栏 / SRSWOR: mean, total'), more_sheets=more)
+        self.assertTrue(any('names no sheet heading of bytype.tex' in e for e in errors), errors)
+
+    def test_codes_only_name_blocks(self):
+        bytype = (ROOT / 'assets/latex/formula-sheet-bytype.tex').read_text(encoding='utf-8')
+        tail = r'$\sum_{i\ne j}a_ia_j=(\sum a_i)^2-\sum a_i^2$'
+        for label in ['第 1 面 / S1，SRSWOR', '第 1 面 / S1、S2', '第 1 面 / X1下方横线后', '第 1 面 / x1 下方横线后']:
+            formula = tail if 'X1' in label.upper() else r'$f=\tfrac nN$'
+            self.assertEqual(inspect(bytype, solution(label, formula))[0], [], label)
+        # a by-topic heading that merely starts with a code-like token is matched by its words, and needs a column
+        from reportlab.pdfgen import canvas
+        sheet = r'\begin{document}\hd{T2 test for two means} $a=b$ \hd{T2 statistic, Hotelling} $c=d$'
+        with tempfile.TemporaryDirectory() as tmp:
+            pdf = Path(tmp) / 'sheet.pdf'
+            page = canvas.Canvas(str(pdf), pagesize=(792, 612))
+            page.setFont('Helvetica-Bold', 8)
+            page.drawString(12, 580, 'T2 test for two means')
+            page.showPage()
+            page.setFont('Helvetica-Bold', 8)
+            page.drawString(403, 580, 'T2 statistic, Hotelling')
+            page.drawString(770, 20, '.')
+            page.save()
+            errors, _ = inspect(sheet, solution('Side 1 / 第 1 栏 / T2 statistic, Hotelling', '$c=d$'), sheet_pdf=pdf)
+            self.assertTrue(any("'T2 statistic, Hotelling' is printed on Side 2" in e for e in errors), errors)
+        errors, _ = inspect(sheet, solution('第 1 面 / T2 test for two means', '$a=b$'))
+        self.assertTrue(any('gives no column' in e for e in errors), errors)
+
+    def test_notation_that_prints_the_same_is_the_same(self):
+        sheet = r'\begin{document}\hd{ANOVA} $F=MS_{\text{Trt}}/MS_{\text{Res}}$\\ $P(R_i=1\mid y_i)$ \hd{Two lines} $a=b$\\ $c=d$'
+        for formula in [r'$F=MS_{Trt}/MS_{Res}$', r'$P(R_i=1|y_i)$']:
+            self.assertEqual(inspect(sheet, solution('Side 1 / 第 1 栏 / ANOVA', formula))[0], [], formula)
+        self.assertEqual(inspect(sheet, solution('Side 1 / 第 1 栏 / Two lines', r'$a=b,\ c=d$'))[0], [])
+        self.assertEqual(inspect(sheet, solution('Side 1 / 第 1 栏 / Two lines', r'$a=b\;c=d$'))[0][:1],
+                         inspect(sheet, solution('Side 1 / 第 1 栏 / Two lines', r'$a=bc=d$'))[0][:1])
+
+    def test_block_side_is_checked_against_the_printed_sheet(self):
+        from reportlab.pdfgen import canvas
+        sheet = r'\begin{document}\sd{DESIGN}\blk{D1. Test / CI} $a=b$ \blk{T2. Stratified proportion} $c=d$'
+        with tempfile.TemporaryDirectory() as tmp:
+            pdf = Path(tmp) / 'sheet.pdf'
+            page = canvas.Canvas(str(pdf), pagesize=(792, 612))
+            page.setFont('Helvetica-Bold', 8)
+            page.drawString(12, 580, 'D1. Test / CI')
+            page.showPage()
+            page.setFont('Helvetica-Bold', 8)
+            page.drawString(12, 580, 'DESIGN')
+            page.drawString(206, 580, 'T2. Stratified proportion')
+            page.drawString(770, 20, '.')
+            page.save()
+            for label in ['第 2 面 / T2. Stratified proportion', '第 2 面 / T2', 'Side 2 / 第 2 栏 / T2']:
+                self.assertEqual(inspect(sheet, solution(label, '$c=d$'), sheet_pdf=pdf)[0], [], label)
+            for label in ['第 1 面 / T2', 'Side 2 / 第 3 栏 / T2']:
+                errors, _ = inspect(sheet, solution(label, '$c=d$'), sheet_pdf=pdf)
+                self.assertTrue(any('printed on Side 2, column 2' in e for e in errors), (label, errors))
+
+    def test_pdf_ligatures_do_not_hide_headings(self):
+        from check_sheet_formulas import key
+        self.assertEqual(key('Stratiﬁed: CI'), key('Stratified: CI'))
+        self.assertEqual(key('Diﬀerence / audit'), key('Difference / audit'))
+
     def test_rewritten_formula_fails(self):
         errors, _ = inspect(SHEET, solution('Side 1 / 第 1 栏 / SRSWOR: mean, total',
                                             r'$s.e.(\h\mu)=\h\sigma\sqrt{\tfrac{1}{n}}$'))

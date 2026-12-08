@@ -1,5 +1,9 @@
 # 发布版验证记录
 
+## 2026-12-08：重写 README，删除无用文件
+
+中英文 README 重写为“三种成品 → 示例 → 安装 → 使用 → 质量 → 常见问题 → 开发 → 许可”，删去重复的语言说明、内部流程细节和模式标识表（模式见 SKILL.md）；补上 Claude Code 安装方式；开发一节按 CI 实际检查改写；许可表写明 18.06SC 考场公式纸示例。`examples/README.md` 把 10 页详细参考册误称 cheatsheet 处改正。删除被 `assets/latex/template.tex` 取代的 25 行示例稿 `assets/review-template.tex`（下文 2026-10-21 记录中提到的这个文件已不在仓库）。`examples/compact-math/preview.png` 虽与 `preview-english.png` 逐字节相同，但为兼容外部旧链接保留；git 只存一份，不占额外空间。`tools/check_package.py` 与全部单元测试通过。
+
 ## 2026-12-07：新增考场公式纸示例（按主题版 + 题型版 + 对照详解）
 
 用公开的 MIT OCW 18.06SC 线性代数材料（与 compact-math 同一批来源）按新格式做了一套完整示例 `examples/formula-sheet/`：按主题版、题型版两张一面公式纸，各有普通版与高亮版，配 6 题自编模拟卷详解（19 步，每步同时标两张纸上的位置）。CI 增加对这份详解的 `--also-sheet` 核对；新增测试检查页数与纸张、核对通过，以及高亮版与普通版每个字符位置相同。

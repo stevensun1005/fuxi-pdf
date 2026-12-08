@@ -1,22 +1,14 @@
-# 成品演示：先选择页数与语言
+# 示例
 
-## 最新预览：英文为主的单页数学 Cheatsheet
+全部取自 MIT OpenCourseWare 公开课程，是独立编写的学习资料，不是官方答案。三个示例：
 
-[打开 PDF](compact-math/cheatsheet.pdf) · [来源、源稿与复现](compact-math/README.md)
+| 示例 | 成品 | 详细说明 |
+| --- | --- | --- |
+| MIT 6.033 第 14 讲 | 15 页逐页精讲 + 10 页中英双语详细参考册 | 本页下文 |
+| MIT 18.06SC 线性代数 | 单页 cheatsheet（英文为主） | [compact-math/](compact-math/README.md) |
+| MIT 18.06SC 线性代数 | 只准带公式的考场公式纸（按主题版、题型版，各有高亮版）+ 6 题对照详解 | [formula-sheet/](formula-sheet/README.md) |
 
-![英文为主的单页数学 Cheatsheet，四栏三色、仅难点补中文](compact-math/preview-english.png)
-
-这是已明确选择一页、英文为主的线性代数示例；制作其他资料时，先确认未明确的页数和语言偏好，不默认所有人都选英文或双语。
-
-## 只准带公式的考场公式纸：按主题版与题型版
-
-[按主题版](formula-sheet/formula-sheet.pdf) · [题型版](formula-sheet/formula-sheet-bytype.pdf) · [对照详解](formula-sheet/solutions.pdf) · [源稿、高亮版与核对](formula-sheet/README.md)
-
-同一线性代数来源排成两种公式纸（各有高亮版），配一份 6 题模拟卷详解，每步原公式同时标出在两张纸上的位置。排法和页数、语言一样，没说时先问。
-
-## 另一份示例：MIT 6.033 第14讲 · 完整双册
-
-下面保留的是逐页中文精讲与不限页中英双语详细册，和上面的单页公式纸是不同成品。
+## MIT 6.033 第 14 讲：逐页精讲 + 详细参考册
 
 来源：**Katrina LaCurts，MIT OpenCourseWare，6.033 Computer System Engineering，Spring 2018，Lecture 14: Fault Tolerance: Reliability via Replication**。
 
@@ -26,15 +18,15 @@
 | --- | --- |
 | [demo-slides.pdf](input/demo-slides.pdf) | 15 页全讲公开适配版；原第 9 页厂商图改为明确标注的文字示意 |
 | [slide-walkthrough.pdf](output/slide-walkthrough.pdf) | 15 页中文精讲；原页在上，下面像教授讲课一样逐个知识点讲解（共 116 个知识点，全部讲到），配编号、代码框、表格与提示框；保留全部原页关联 |
-| [exam-reference.pdf](output/exam-reference.pdf) | 10 页标准 Letter cheatsheet；中文解释与推导后接英文表述及 14 道自编短答，含目录、英文索引和原页定位 |
+| [exam-reference.pdf](output/exam-reference.pdf) | 10 页中英双语详细参考册（标准 Letter）；中文解释与推导后接英文表述及 14 道自编短答，含目录、英文索引和原页定位 |
 | [demo-content.json](demo-content.json) | 每一页的中文讲解和结构化排版内容 |
 | [exam-content.json](exam-content.json) | 7 个考点的中英内容及代码/表格 |
 | [source.json](source.json) | 作者、网址、原文件哈希、全部页码与第 9 页替换说明 |
 | [build-report.json](build-report.json) | 实际成品页数、目录定位与预览页 |
 
-学习册用 A4 页宽与可变页高，正文约 11.5 pt，保证原页和完整讲解同页，适合屏幕阅读。它不是标准 A4 打印稿。Cheatsheet 用固定 Letter 纸张与约 10.5 pt 正文，支持自然续页，中文和英文都使用正常正文字体；代码与计算步骤使用等宽框。
+学习册用 A4 页宽与可变页高，正文约 11.5 pt，保证原页和完整讲解同页，适合屏幕阅读。它不是标准 A4 打印稿。参考册用固定 Letter 纸张与约 10.5 pt 正文，支持自然续页，中文和英文都使用正常正文字体；代码与计算步骤使用等宽框。
 
-README 预览为精讲原第 12 页（RAID 4）与 cheatsheet 第 3 页（可用性）。
+首页预览为精讲原第 12 页（RAID 4）与参考册第 3 页（可用性）。
 
 ## 七个考点
 
@@ -74,10 +66,10 @@ python examples/build_demo.py --source-pdf /path/to/MIT6_033S18lec14.pdf --font 
 python scripts/validate_coverage.py examples/coverage.csv --inventory examples/inventory.json
 ```
 
-台账按原第 1-15 页登记：14 页记为 covered，原第 15 页作为许可/出处页记为 administrative 并说明理由；逐页精讲仍保留它。每行同时定位学习册与考场册的概念编号和实际印刷页码。
+台账按原第 1-15 页登记：14 页记为 covered，原第 15 页作为许可/出处页记为 administrative 并说明理由；逐页精讲仍保留它。每行同时定位逐页精讲与参考册的概念编号和实际印刷页码。
 
 ## 打印与许可
 
-Cheatsheet：Letter，100% 实际大小，每面一页；单面 10 张，双面 5 张，沿长边翻转。是否允许携带及页数限制以实际考试规定为准。
+参考册：Letter，100% 实际大小，每面一页；单面 10 张，双面 5 张，沿长边翻转。是否允许携带及页数限制以实际考试规定为准。
 
-课程公开适配版、讲解、派生 PDF 和预览采用 [CC BY-NC-SA 4.0](../licenses/MIT-OCW-demo-LICENSE.md)；技能与构建代码仍采用 MIT 许可。
+6.033 课程公开适配版、讲解、派生 PDF 和预览采用 [CC BY-NC-SA 4.0](../licenses/MIT-OCW-demo-LICENSE.md)；两个 18.06SC 示例同为 CC BY-NC-SA 4.0，见 [18.06SC 许可说明](../licenses/MIT-OCW-math-LICENSE.md)；技能与构建代码仍采用 MIT 许可。

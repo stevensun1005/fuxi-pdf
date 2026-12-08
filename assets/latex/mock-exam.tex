@@ -6,7 +6,9 @@
 %%    \coursename{..} \setname{..} \examtime{..} \totalmarks{N} \allowedaids{..} \providedvalues{..}
 %%    \examtime、\totalmarks 不写时封面不印这一行；样卷原卷没给时长、分值就都不写
 %%    \officialtrue   时长、分值是官方公布的（如老师样卷上印的）才写；否则封面自动标“练习设计 / practice design”
-%%    \makecover      打印封面信息块（\namelinefalse 去掉姓名栏）
+%%    \makecover      打印封面信息块（\namelinefalse 去掉姓名栏）；封面姓名栏右边有指向本 skill 的小二维码，
+%%                    用户不要时写 \skillqrfalse，中文卷删掉“本卷设置”里换英文标签的那行
+%%                    （题目卷是练习，不带进考场，所以默认放；用户说要带进考场的才去掉）
 %%    \question{N}{M}{Title}    第 N 题，M 分（N 从 1 连续编号）；没有分值时写 \question{N}{}{Title}，不印方括号
 %%    \renewcommand{\questionword}{Problem}   原卷叫 Problem 时改题头用词（默认 Question）
 %%    \papersection{Part B}     卷内分部标题（如 Section B / Part II），不算进任何一题
@@ -27,6 +29,27 @@
 \usepackage[most]{tcolorbox}
 \usepackage[hidelinks]{hyperref}
 \usepackage{needspace}
+%% ── fuxi-pdf 二维码 开始（template / sheet-solutions / mock-exam 同一段；逐页精讲等自写文档也整段复制）──
+%%  封面或第一页放一次 \skillqr：约 2 cm 的二维码 + 一行标签 + 网址，指向本 skill 的仓库
+%%  用户说不要（“不要二维码”“remove the QR code”）就改成 \skillqrfalse：二维码、文字和留白一起去掉
+%%  标签按成品语言：默认 \skillqrzh；英文成品 \renewcommand{\skillqrlabel}{\skillqren}；
+%%    双语可写 \renewcommand{\skillqrlabel}{\skillqrzh\\\skillqren}
+%%  带进考场的资料（公式纸、单页 cheatsheet、考场册）不放
+%%  网址固定用 Latin Modern Mono（lmtt）：Consolas 等等宽字体的连字符复制出来是 U+2010，网址会错
+\usepackage{qrcode}
+\newif\ifskillqr \skillqrtrue   % 用户不要二维码时改成 \skillqrfalse
+\providecolor{skillqrgray}{HTML}{5A6B70}
+\newcommand{\skillqrurl}{https://github.com/stevensun1005/fuxi-pdf}
+\newcommand{\skillqrzh}{用 fuxi-pdf 制作\enspace$\cdot$\enspace 扫码获取这个 skill}
+\newcommand{\skillqren}{Made with fuxi-pdf\enspace$\cdot$\enspace scan to get the skill}
+\newcommand{\skillqrlabel}{\skillqrzh}
+\newcommand{\skillqr}{\ifskillqr\mbox{%
+  $\vcenter{\hbox{\color{black}\qrcode[height=2cm,level=M]{\skillqrurl}}}$\hspace{3mm}%
+  $\vcenter{\hbox{\color{skillqrgray}\footnotesize\renewcommand{\arraystretch}{1.15}%
+    \begin{tabular}{@{}l@{}}\skillqrlabel\\
+    {\scriptsize\fontfamily{lmtt}\selectfont\ifdefined\href\href{\skillqrurl}{github.com/stevensun1005/fuxi-pdf}%
+      \else github.com/stevensun1005/fuxi-pdf\fi}\end{tabular}}}$}\fi}
+%% ── fuxi-pdf 二维码 结束 ──
 \definecolor{teal}{HTML}{146B72}
 \definecolor{ink}{HTML}{20262D}
 \definecolor{notegray}{HTML}{5A6B70}
@@ -38,6 +61,7 @@
 %% ---- 封面信息 ----
 \newif\ifofficial \officialfalse
 \newif\ifnameline \namelinetrue
+\newsavebox{\skillqrbox}
 \newcommand{\coursename}[1]{\def\CourseName{#1}}\coursename{COURSE}
 \newcommand{\setname}[1]{\def\SetName{#1}}\setname{Mock Test}
 \newcommand{\examtime}[1]{\def\ExamTime{#1}}\examtime{}
@@ -72,7 +96,14 @@
     title={Provided values (use these; no other tables are needed)}]
   \ProvidedValues
   \end{tcolorbox}\fi
-  \ifnameline\par\smallskip Name: \rule{0.42\linewidth}{0.4pt}\hfill Student ID: \rule{0.28\linewidth}{0.4pt}\par\fi
+  \ifskillqr   % fuxi-pdf 二维码：只放一次，在封面右下、和姓名栏同一行（姓名、学号两行在左）
+    \sbox\skillqrbox{\skillqr}\par\smallskip\noindent
+    \ifnameline\begin{minipage}[c]{\dimexpr\linewidth-\wd\skillqrbox-2em\relax}
+      Name:\ \hrulefill\par\vspace{1.3em}Student ID:\ \hrulefill
+    \end{minipage}\fi\hfill\usebox\skillqrbox\par
+  \else
+    \ifnameline\par\smallskip Name: \rule{0.42\linewidth}{0.4pt}\hfill Student ID: \rule{0.28\linewidth}{0.4pt}\par\fi
+  \fi
   \vspace{4pt}}
 %% ---- 题目 ----
 \newcommand{\marksword}[1]{\def\tmpm{#1}\def\tmpone{1}#1~\ifx\tmpm\tmpone mark\else marks\fi}
@@ -117,6 +148,7 @@
 \totalmarks{10}
 \allowedaids{One formula sheet (formulas only). A basic calculator.}
 \providedvalues{Standard normal quantiles:\quad $z_{0.95}=1.645$,\quad $z_{0.975}=1.960$,\quad $z_{0.995}=2.576$.}
+\renewcommand{\skillqrlabel}{\skillqren}   % 题目卷是英文；中文卷删掉这行，不要二维码写 \skillqrfalse
 
 \begin{document}
 \makecover

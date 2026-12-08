@@ -33,6 +33,8 @@
 
 Ask for one and you get only that one; you can also ask for several. It can also make a full review pack (three booklets plus a course map), chapter notes (concepts, formulas, methods, worked examples, practice, review), practice sets, and mock tests: a question paper with no answers plus separate solutions, with the number of questions, time and total marks you choose. If you already have a sample test or past paper from your instructor, it can just write worked solutions for it. When there is a formula sheet, each solution step first copies the formula exactly as printed on the sheet, says where it is, then substitutes the numbers.
 
+Outputs that are not taken into the exam (walkthroughs, review packs, notes, practice sets, mock tests and solutions) carry a small QR code on the cover that links to this repository; formula sheets and the detailed reference do not. You can ask for it to be removed; see the [FAQ](#faq).
+
 ## Examples
 
 All examples come from public MIT OpenCourseWare courses. They are independently written study material, not official answers. The example guides they link to are in Chinese.
@@ -177,6 +179,13 @@ That depends on the OCR and rendering tools your agent has. Formulas, figures an
 <summary><strong>Can I take these into the exam?</strong></summary>
 
 Your exam rules decide: whether you may bring them, how many pages, one side or both. "Unlimited length" is only a length choice, not permission from the exam.
+
+</details>
+
+<details>
+<summary><strong>What is the QR code on the cover? Can I remove it?</strong></summary>
+
+It opens this repository; next to it are the words "Made with fuxi-pdf" and the URL, so anyone who sees the material can get the skill. It appears once, on the cover or first page, about 2 cm wide. Formula sheets, the one-page cheatsheet and the detailed reference never carry it, and neither does anything you say you will take into the exam. To drop it, say "no QR code" and it is removed (`\skillqrfalse` in the LaTeX source).
 
 </details>
 

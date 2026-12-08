@@ -20,6 +20,10 @@
 
 模拟卷的题目卷用 [mock-exam.tex](../assets/latex/mock-exam.tex)，详解用 [sheet-solutions.tex](../assets/latex/sheet-solutions.tex)，每题“题目原文框 → 考点 → 解题模板 → 板书 → 答案框 → 易错 → 评分建议（非官方）”。用户交来的样卷/往年卷保留原题号、分值与措辞，逐字抄题，原题号和出处页写在题头。两种流程、命名与 `check_mock_exam.py` 核对见 [mock-exam.md](mock-exam.md)。
 
+## 封面二维码
+
+逐页册、完整复习包各册、summary、notes、练习卷与答案、模拟卷题目卷与详解、样卷详解的封面或第一页各放一个指向本 skill 的小二维码；公式纸、单页 cheatsheet 和考场册不放；用户叫它 cheatsheet、速查纸或公式纸的成品也不放，即使按 summary 模式做。放法与去法见 SKILL.md“封面二维码”。
+
 ## 覆盖报告
 
 `coverage.csv` 字段见 SKILL.md。`coverage-report.md` 汇总来源与顺序、真实页数、逐页去向、重点定位、排除理由、引用核验、内容修正、编译与视觉检查及未决问题。

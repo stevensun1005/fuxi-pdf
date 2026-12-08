@@ -4,6 +4,7 @@
 %%  由 assets/latex/mock-exam.tex 套出；题目文字与数字照抄 solutions.tex 的题目框
 %%  小问分值按 solutions.tex 的评分建议（\rub）分配：Q1 (a)2 (b)3 (c)1，Q2 (a)2 (b)4，Q3 (a)2 (b)5，
 %%    Q5 (a)3（含 det）(b)1 (c)1；Q4、Q6 不分小问。时长 50 分钟、总分 32 分都是练习设计
+%%  封面姓名栏右边有指向本 skill 的小二维码（英文标签）；为放下它，Q1 (a)(b) 作答框各缩 0.6 cm，仍是 5 页、分页不变
 %%  核对：python scripts/check_mock_exam.py examples/formula-sheet/mock-exam.tex examples/formula-sheet/solutions.tex
 %%  题目为本项目自编练习，不是 MIT 官方试题；许可 CC BY-NC-SA 4.0，见 README.md
 %% ══════════════════════════════════════════════════════════════════
@@ -17,6 +18,27 @@
 \usepackage[most]{tcolorbox}
 \usepackage[hidelinks]{hyperref}
 \usepackage{needspace}
+%% ── fuxi-pdf 二维码 开始（template / sheet-solutions / mock-exam 同一段；逐页精讲等自写文档也整段复制）──
+%%  封面或第一页放一次 \skillqr：约 2 cm 的二维码 + 一行标签 + 网址，指向本 skill 的仓库
+%%  用户说不要（“不要二维码”“remove the QR code”）就改成 \skillqrfalse：二维码、文字和留白一起去掉
+%%  标签按成品语言：默认 \skillqrzh；英文成品 \renewcommand{\skillqrlabel}{\skillqren}；
+%%    双语可写 \renewcommand{\skillqrlabel}{\skillqrzh\\\skillqren}
+%%  带进考场的资料（公式纸、单页 cheatsheet、考场册）不放
+%%  网址固定用 Latin Modern Mono（lmtt）：Consolas 等等宽字体的连字符复制出来是 U+2010，网址会错
+\usepackage{qrcode}
+\newif\ifskillqr \skillqrtrue   % 用户不要二维码时改成 \skillqrfalse
+\providecolor{skillqrgray}{HTML}{5A6B70}
+\newcommand{\skillqrurl}{https://github.com/stevensun1005/fuxi-pdf}
+\newcommand{\skillqrzh}{用 fuxi-pdf 制作\enspace$\cdot$\enspace 扫码获取这个 skill}
+\newcommand{\skillqren}{Made with fuxi-pdf\enspace$\cdot$\enspace scan to get the skill}
+\newcommand{\skillqrlabel}{\skillqrzh}
+\newcommand{\skillqr}{\ifskillqr\mbox{%
+  $\vcenter{\hbox{\color{black}\qrcode[height=2cm,level=M]{\skillqrurl}}}$\hspace{3mm}%
+  $\vcenter{\hbox{\color{skillqrgray}\footnotesize\renewcommand{\arraystretch}{1.15}%
+    \begin{tabular}{@{}l@{}}\skillqrlabel\\
+    {\scriptsize\fontfamily{lmtt}\selectfont\ifdefined\href\href{\skillqrurl}{github.com/stevensun1005/fuxi-pdf}%
+      \else github.com/stevensun1005/fuxi-pdf\fi}\end{tabular}}}$}\fi}
+%% ── fuxi-pdf 二维码 结束 ──
 \definecolor{teal}{HTML}{146B72}
 \definecolor{ink}{HTML}{20262D}
 \definecolor{notegray}{HTML}{5A6B70}
@@ -28,6 +50,7 @@
 %% ---- 封面信息 ----
 \newif\ifofficial \officialfalse
 \newif\ifnameline \namelinetrue
+\newsavebox{\skillqrbox}
 \newcommand{\coursename}[1]{\def\CourseName{#1}}\coursename{COURSE}
 \newcommand{\setname}[1]{\def\SetName{#1}}\setname{Mock Test}
 \newcommand{\examtime}[1]{\def\ExamTime{#1}}\examtime{}
@@ -62,7 +85,14 @@
     title={Provided values (use these; no other tables are needed)}]
   \ProvidedValues
   \end{tcolorbox}\fi
-  \ifnameline\par\smallskip Name: \rule{0.42\linewidth}{0.4pt}\hfill Student ID: \rule{0.28\linewidth}{0.4pt}\par\fi
+  \ifskillqr   % fuxi-pdf 二维码：只放一次，在封面右下、和姓名栏同一行（姓名、学号两行在左）
+    \sbox\skillqrbox{\skillqr}\par\smallskip\noindent
+    \ifnameline\begin{minipage}[c]{\dimexpr\linewidth-\wd\skillqrbox-2em\relax}
+      Name:\ \hrulefill\par\vspace{1.3em}Student ID:\ \hrulefill
+    \end{minipage}\fi\hfill\usebox\skillqrbox\par
+  \else
+    \ifnameline\par\smallskip Name: \rule{0.42\linewidth}{0.4pt}\hfill Student ID: \rule{0.28\linewidth}{0.4pt}\par\fi
+  \fi
   \vspace{4pt}}
 %% ---- 题目 ----
 \newcommand{\marksword}[1]{\def\tmpm{#1}\def\tmpone{1}#1~\ifx\tmpm\tmpone mark\else marks\fi}
@@ -106,6 +136,7 @@
 \examtime{50 minutes}
 \totalmarks{32}
 \allowedaids{One formula sheet (formulas only): \texttt{formula-sheet.pdf} or its by-question-type version. No calculator is needed.}
+\renewcommand{\skillqrlabel}{\skillqren}   % 题目卷是英文；不要二维码写 \skillqrfalse
 
 \begin{document}
 \makecover
@@ -115,9 +146,9 @@
 \question{1}{6}{Elimination, $A=LU$ and the determinant}
 Let $A=\bm{2&1&1\\4&3&3\\8&7&9}$ and $b=\bm{4\\10\\24}$.
 \subq{a}{2} Factor $A=LU$ (no row exchanges).
-\answerspace{4cm}
+\answerspace{3.4cm}
 \subq{b}{3} Solve $Ax=b$ with two triangular solves.
-\answerspace{4.2cm}
+\answerspace{3.6cm}
 \subq{c}{1} Find $\det A$.
 \answerspace{2.2cm}
 

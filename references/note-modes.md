@@ -17,6 +17,8 @@
 - [Typst 完整模板](../assets/typst/template.typ) 与 [样式](../assets/typst/preamble.typ)：保持相对导入可解析。
 - Markdown：[章节](../assets/markdown/chapter-notes.md)、[期末](../assets/markdown/exam-review.md)、[科研](../assets/markdown/research-note.md)、[项目](../assets/markdown/project-summary.md)。
 
+LaTeX、Typst 模板的封面和 Markdown 模板开头带指向本 skill 的二维码或网址行，按 SKILL.md“封面二维码”保留或去掉；Typst 版要把同目录的 `fuxi-pdf-qr.svg` 一起复制。
+
 模板为上游原始素材，使用前替换所有示例与占位内容，不把示例身份当成作者。检查实际字体；默认 SimSun 不存在时选择支持中文的已安装字体。模板编译能力需在生成任务中验证，此技能安装本身不代表模板已在当前机器编译通过。
 
 单栏、可读字号、克制语义配色；公式框不应压缩长公式。超宽表格拆分或换行。保留修改日期，中文文档可用 `YYYY年M月D日`，年份来源于当前任务时间。

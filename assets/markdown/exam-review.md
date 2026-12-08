@@ -6,6 +6,9 @@
 - **范围**：<大纲/章节范围>
 - **日期**：<考试日期>
 
+<!-- fuxi-pdf：用户不要时删掉下一行；英文成品写 Made with fuxi-pdf · get the skill: https://github.com/stevensun1005/fuxi-pdf -->
+用 fuxi-pdf 制作 · 获取这个 skill：<https://github.com/stevensun1005/fuxi-pdf>
+
 ---
 
 ## 考情分析

@@ -2,6 +2,9 @@
 
 > 科研/文献笔记模板 — 适用于论文阅读、实验记录、课题研究
 
+<!-- fuxi-pdf：用户不要时删掉下一行；英文成品写 Made with fuxi-pdf · get the skill: https://github.com/stevensun1005/fuxi-pdf -->
+用 fuxi-pdf 制作 · 获取这个 skill：<https://github.com/stevensun1005/fuxi-pdf>
+
 ---
 
 ## 一、文献卡片

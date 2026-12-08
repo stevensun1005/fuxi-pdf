@@ -38,6 +38,27 @@
 \hypersetup{pdftitle={MIT 6.033 第 14 讲 全讲逐页中文精讲},
   pdfauthor={fuxi-pdf; source lecture: Katrina LaCurts / MIT OpenCourseWare},
   pdfsubject={CC BY-NC-SA 4.0; not an official course handout; original page 9 replaced by a public adaptation}}
+%% ── fuxi-pdf 二维码 开始（template / sheet-solutions / mock-exam 同一段；逐页精讲等自写文档也整段复制）──
+%%  封面或第一页放一次 \skillqr：约 2 cm 的二维码 + 一行标签 + 网址，指向本 skill 的仓库
+%%  用户说不要（“不要二维码”“remove the QR code”）就改成 \skillqrfalse：二维码、文字和留白一起去掉
+%%  标签按成品语言：默认 \skillqrzh；英文成品 \renewcommand{\skillqrlabel}{\skillqren}；
+%%    双语可写 \renewcommand{\skillqrlabel}{\skillqrzh\\\skillqren}
+%%  带进考场的资料（公式纸、单页 cheatsheet、考场册）不放
+%%  网址固定用 Latin Modern Mono（lmtt）：Consolas 等等宽字体的连字符复制出来是 U+2010，网址会错
+\usepackage{qrcode}
+\newif\ifskillqr \skillqrtrue   % 用户不要二维码时改成 \skillqrfalse
+\providecolor{skillqrgray}{HTML}{5A6B70}
+\newcommand{\skillqrurl}{https://github.com/stevensun1005/fuxi-pdf}
+\newcommand{\skillqrzh}{用 fuxi-pdf 制作\enspace$\cdot$\enspace 扫码获取这个 skill}
+\newcommand{\skillqren}{Made with fuxi-pdf\enspace$\cdot$\enspace scan to get the skill}
+\newcommand{\skillqrlabel}{\skillqrzh}
+\newcommand{\skillqr}{\ifskillqr\mbox{%
+  $\vcenter{\hbox{\color{black}\qrcode[height=2cm,level=M]{\skillqrurl}}}$\hspace{3mm}%
+  $\vcenter{\hbox{\color{skillqrgray}\footnotesize\renewcommand{\arraystretch}{1.15}%
+    \begin{tabular}{@{}l@{}}\skillqrlabel\\
+    {\scriptsize\fontfamily{lmtt}\selectfont\ifdefined\href\href{\skillqrurl}{github.com/stevensun1005/fuxi-pdf}%
+      \else github.com/stevensun1005/fuxi-pdf\fi}\end{tabular}}}$}\fi}
+%% ── fuxi-pdf 二维码 结束 ──
 %% ---- 配色（walkthrough-style.md） ----
 \definecolor{ink}{HTML}{20262D}
 \definecolor{teal}{HTML}{146B72}
@@ -160,6 +181,7 @@ Single-disk failures: RAID & 第~8–13 页 & 单盘坏了怎样不丢数据 \\
 \wpclose{本页串起来}
 后面每页都可以问：它属于方法还是案例，付出了什么代价。页脚印着课程、学期和主讲教师 Katrina LaCurts，后面各页相同，不再逐页说明；使用条件见第~15 页。\par
 \begin{takeaway}记住：本讲以复制为手段、以可靠性为目标，先讲通用的容错三步法，再用 RAID 应对\mbox{单盘失效。}\end{takeaway}
+\ifskillqr\par\vskip 12bp\hfill\skillqr\par\fi
 \end{walkpage}
 
 %% ------------------------------------------------------------------

@@ -35,7 +35,8 @@ PREVIEW_WALKTHROUGH_PAGE = 12
 REVIEW_DATE = '2026-12-08'
 REVIEW_SCOPE = 'XeLaTeX rebuild rendered and inspected (walkthrough page at 60 dpi or more, every exam page at 80-90 dpi)'
 REVIEW = {  # page -> what that review checked beyond the common scope
-    1: 'walkthrough page also viewed at 200 dpi; replication board (authored numbers) and road-map table checked',
+    1: ('walkthrough page also viewed at 200 dpi; replication board (authored numbers) and road-map table checked; '
+        'fuxi-pdf QR after the takeaway box (first page only) decodes at 300 and 150 dpi'),
     2: 'prose viewed at 130-150 dpi; red "identify" step and the fault/error/failure and fault-model tables checked (one header wraps a lone "充）", cosmetic)',
     3: 'page-fault board checked: C0011E36 - 00010E36 = C0001000; crash-screen table matches slides 3-5',
     4: 'each screen element (:( face, restart sentence, 25% complete, QR code and stopcode URL, stop code) has its own point; old-vs-new table checked',

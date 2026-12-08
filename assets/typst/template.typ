@@ -2,6 +2,7 @@
 //  NovaForge — 通用知识笔记 Typst 模板（完整可编译）
 //  适用于：考研/考公/专业课/科研/项目/竞赛
 //  编译方式：typst compile template.typ
+//  同目录需有 preamble.typ 和 fuxi-pdf-qr.svg（三个文件一起复制；不要二维码时把下面的 skill-qr 改成 false）
 // ══════════════════════════════════════════════════════════════════
 
 #import "preamble.typ": *
@@ -11,7 +12,7 @@
 // ══════════════════════════════════════════════════════════════════
 
 #cover(
-  subject: "<科目/项目名称>",
+  "<科目/项目名称>",
   subtitle: "<副标题/考试全称>",
   description: "<一句话定位>",
   refs: ("参考：<教材/资料1>  |  <教材/资料2>",),
@@ -21,6 +22,26 @@
   version: "1.0",
   date: "<日期>",
 )
+
+// ── fuxi-pdf 二维码：只在封面放一次，约 2 cm，指向本 skill 的仓库 ──
+// 用户说不要二维码（“不要二维码”“remove the QR code”）就把 skill-qr 改成 false，整块连同留白一起去掉。
+// 英文成品把标签换成 "Made with fuxi-pdf · scan to get the skill"；双语可两句都写，中间用 \ 换行。
+// fuxi-pdf-qr.svg 和本文件、preamble.typ 放在同一目录；重新生成 SVG：python tools/make_qr.py
+#let skill-qr = true
+#let skill-qr-label = [用 fuxi-pdf 制作 · 扫码获取这个 skill]
+#if skill-qr {
+  align(center, grid(
+    columns: 2,
+    column-gutter: 3mm,
+    align: horizon + left,
+    image("fuxi-pdf-qr.svg", width: 2cm),
+    text(size: 8pt, fill: rgb("#5A6B70"))[
+      #skill-qr-label \
+      #link("https://github.com/stevensun1005/fuxi-pdf")[#raw("github.com/stevensun1005/fuxi-pdf")]
+    ],
+  ))
+  v(1em)
+}
 
 // ══════════════════════════════════════════════════════════════════
 //  范围说明（如有多个方向/模块）

@@ -6,6 +6,7 @@
 %%  核对：python scripts/check_sheet_formulas.py examples/formula-sheet/formula-sheet.tex
 %%          examples/formula-sheet/solutions.tex --sheet-pdf examples/formula-sheet/formula-sheet.pdf
 %%          --also-sheet examples/formula-sheet/formula-sheet-bytype.tex examples/formula-sheet/formula-sheet-bytype.pdf
+%%  标题下有指向本 skill 的小二维码（只在第一页）；不要时写 \skillqrfalse
 %%  题目为本项目自编练习，不是 MIT 官方试题；许可 CC BY-NC-SA 4.0，见 README.md
 %% ══════════════════════════════════════════════════════════════════
 \documentclass[11pt]{article}
@@ -18,6 +19,27 @@
 \usepackage[most]{tcolorbox}
 \usepackage[hidelinks]{hyperref}
 \usepackage{needspace}
+%% ── fuxi-pdf 二维码 开始（template / sheet-solutions / mock-exam 同一段；逐页精讲等自写文档也整段复制）──
+%%  封面或第一页放一次 \skillqr：约 2 cm 的二维码 + 一行标签 + 网址，指向本 skill 的仓库
+%%  用户说不要（“不要二维码”“remove the QR code”）就改成 \skillqrfalse：二维码、文字和留白一起去掉
+%%  标签按成品语言：默认 \skillqrzh；英文成品 \renewcommand{\skillqrlabel}{\skillqren}；
+%%    双语可写 \renewcommand{\skillqrlabel}{\skillqrzh\\\skillqren}
+%%  带进考场的资料（公式纸、单页 cheatsheet、考场册）不放
+%%  网址固定用 Latin Modern Mono（lmtt）：Consolas 等等宽字体的连字符复制出来是 U+2010，网址会错
+\usepackage{qrcode}
+\newif\ifskillqr \skillqrtrue   % 用户不要二维码时改成 \skillqrfalse
+\providecolor{skillqrgray}{HTML}{5A6B70}
+\newcommand{\skillqrurl}{https://github.com/stevensun1005/fuxi-pdf}
+\newcommand{\skillqrzh}{用 fuxi-pdf 制作\enspace$\cdot$\enspace 扫码获取这个 skill}
+\newcommand{\skillqren}{Made with fuxi-pdf\enspace$\cdot$\enspace scan to get the skill}
+\newcommand{\skillqrlabel}{\skillqrzh}
+\newcommand{\skillqr}{\ifskillqr\mbox{%
+  $\vcenter{\hbox{\color{black}\qrcode[height=2cm,level=M]{\skillqrurl}}}$\hspace{3mm}%
+  $\vcenter{\hbox{\color{skillqrgray}\footnotesize\renewcommand{\arraystretch}{1.15}%
+    \begin{tabular}{@{}l@{}}\skillqrlabel\\
+    {\scriptsize\fontfamily{lmtt}\selectfont\ifdefined\href\href{\skillqrurl}{github.com/stevensun1005/fuxi-pdf}%
+      \else github.com/stevensun1005/fuxi-pdf\fi}\end{tabular}}}$}\fi}
+%% ── fuxi-pdf 二维码 结束 ──
 \definecolor{teal}{HTML}{146B72}
 \definecolor{ink}{HTML}{20262D}
 \definecolor{notegray}{HTML}{5A6B70}
@@ -61,6 +83,7 @@
 \begin{center}
 {\LARGE\bfseries\color{teal!80!black} Linear Algebra Mock Test --- 详解}\\[4pt]
 {\small 自编练习卷，不是 MIT 官方试题；分值和评分建议都是练习设计。公式纸改编自 MIT OCW 18.06SC（G.~Strang, Fall 2011），CC BY-NC-SA 4.0。}
+\ifskillqr\\[8pt]\skillqr\fi   % fuxi-pdf 二维码，只在第一页放一次
 \end{center}
 
 \textbf{怎么读：}每一步都是 \colorbox{yellow!28}{\textbf{原公式}}（和公式纸一字不差）→ \textbf{代入值}（每个字母等于多少）→ \textbf{代入计算}。框的右下角同时标出两张纸上的位置：\textbf{原版}（按主题排）写“Side 1 / 第 $k$ 栏（从左数）/ 粗体标题”，\textbf{题型版}写“第 1 面 / 块编号”。两张纸都只有一面。

@@ -37,6 +37,28 @@
 
 \hypersetup{hidelinks}
 
+%% ── fuxi-pdf 二维码 开始（template / sheet-solutions / mock-exam 同一段；逐页精讲等自写文档也整段复制）──
+%%  封面或第一页放一次 \skillqr：约 2 cm 的二维码 + 一行标签 + 网址，指向本 skill 的仓库
+%%  用户说不要（“不要二维码”“remove the QR code”）就改成 \skillqrfalse：二维码、文字和留白一起去掉
+%%  标签按成品语言：默认 \skillqrzh；英文成品 \renewcommand{\skillqrlabel}{\skillqren}；
+%%    双语可写 \renewcommand{\skillqrlabel}{\skillqrzh\\\skillqren}
+%%  带进考场的资料（公式纸、单页 cheatsheet、考场册）不放
+%%  网址固定用 Latin Modern Mono（lmtt）：Consolas 等等宽字体的连字符复制出来是 U+2010，网址会错
+\usepackage{qrcode}
+\newif\ifskillqr \skillqrtrue   % 用户不要二维码时改成 \skillqrfalse
+\providecolor{skillqrgray}{HTML}{5A6B70}
+\newcommand{\skillqrurl}{https://github.com/stevensun1005/fuxi-pdf}
+\newcommand{\skillqrzh}{用 fuxi-pdf 制作\enspace$\cdot$\enspace 扫码获取这个 skill}
+\newcommand{\skillqren}{Made with fuxi-pdf\enspace$\cdot$\enspace scan to get the skill}
+\newcommand{\skillqrlabel}{\skillqrzh}
+\newcommand{\skillqr}{\ifskillqr\mbox{%
+  $\vcenter{\hbox{\color{black}\qrcode[height=2cm,level=M]{\skillqrurl}}}$\hspace{3mm}%
+  $\vcenter{\hbox{\color{skillqrgray}\footnotesize\renewcommand{\arraystretch}{1.15}%
+    \begin{tabular}{@{}l@{}}\skillqrlabel\\
+    {\scriptsize\fontfamily{lmtt}\selectfont\ifdefined\href\href{\skillqrurl}{github.com/stevensun1005/fuxi-pdf}%
+      \else github.com/stevensun1005/fuxi-pdf\fi}\end{tabular}}}$}\fi}
+%% ── fuxi-pdf 二维码 结束 ──
+
 %% ── 颜色系统（可按学科自定义） ──
 %%  理科风（深蓝） | 文科风（暗红） | 清新风（墨绿）
 \definecolor{titlecolor}{HTML}{1a237e}    % 主标题 ← 从这里换色
@@ -137,6 +159,7 @@
   {\small\color{gray} <作者> \quad <机构/方向> \;$\vert$\; <模块名>} \\[0.6em]
   {\normalsize\color{titlecolor!80!black}\textbf{版本：<版本号/年份>}} \\[0.1em]
   {\footnotesize\color{gray} 最后修订：<日期>}
+  \ifskillqr\\[1.2em]\skillqr\fi   % fuxi-pdf 二维码，只在封面放一次
   \vspace{1em}
 \end{center}
 
@@ -317,7 +340,7 @@
 
 \subsubsection*{第1章 <章名>} \label{ans:ch1}
 \begin{enumerate}[label=\textbf{1.\arabic*}]
-  \item <答案> \quad$\Big($说明\Big)$
+  \item <答案> \quad（说明）
 \end{enumerate}
 
 %% ── 拓展阅读/参考文献 ──

@@ -2,6 +2,9 @@
 
 > 项目总结模板 — 适用于项目复盘、技术汇报、经验沉淀
 
+<!-- fuxi-pdf：用户不要时删掉下一行；英文成品写 Made with fuxi-pdf · get the skill: https://github.com/stevensun1005/fuxi-pdf -->
+用 fuxi-pdf 制作 · 获取这个 skill：<https://github.com/stevensun1005/fuxi-pdf>
+
 ---
 
 ## 基本信息

@@ -2,3 +2,4 @@ PyYAML>=6.0
 pypdf>=5.0
 reportlab>=4.0
 pypdfium2>=4.30
+qrcode>=7.4

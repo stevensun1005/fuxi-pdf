@@ -60,6 +60,15 @@ description: 复习pdf：将 PDF/PPTX 课件、教材或提取文本制作成带
 
 默认必须生成 PDF 并保留可编辑源文件。用户选择 Typst 时保留 `.typ`，明确选择 Markdown 或仅聊天时尊重选择，不强制 PDF。语言细则见 [bilingual-writing.md](references/bilingual-writing.md)。
 
+### 封面二维码
+
+默认在成品的封面或第一页放一次小二维码（约 2 cm），链接到本 skill 的仓库 `https://github.com/stevensun1005/fuxi-pdf`，旁边印一行标签和网址：中文成品“用 fuxi-pdf 制作 · 扫码获取这个 skill”，英文成品“Made with fuxi-pdf · scan to get the skill”，双语可两句都印。只放封面或第一页，不放每页；要小，不和标题、正文抢位置。
+
+- **放**：不带进考场的资料——逐页精讲（学习册）、完整复习包各册、summary、notes、练习卷与答案、模拟卷题目卷与详解、样卷详解，以及它们的 Typst / Markdown 版。
+- **不放**：一页或两页的公式纸（按主题或题型、普通或高亮）、紧凑单页 cheatsheet、详细考场册（`exam-reference`，供开卷查阅），以及用户说会带进考场的任何资料。用户把要的东西叫 cheatsheet、速查纸或公式纸时也不放，即使按 `summary` 模式做。
+- **怎么放**：[template.tex](assets/latex/template.tex)、[sheet-solutions.tex](assets/latex/sheet-solutions.tex)、[mock-exam.tex](assets/latex/mock-exam.tex) 已含同一段代码并在封面调用 `\skillqr`；标签用 `\renewcommand{\skillqrlabel}{\skillqren}` 换英文。没有模板的成品（如逐页精讲）把模板里“fuxi-pdf 二维码 开始 … 结束”整段复制进导言区，在第 1 张成品页讲解末尾（“记住”框之后）右对齐放 `\skillqr`。Typst 用 [template.typ](assets/typst/template.typ) 的 `skill-qr` 开关，[fuxi-pdf-qr.svg](assets/typst/fuxi-pdf-qr.svg) 与模板、preamble.typ 在同一目录，复制模板时三个文件一起复制；Markdown 没有二维码，保留模板开头（标题信息之后、第一条分隔线之前）那一行标签和网址。
+- **去掉**：用户说不要（“不要二维码”“remove the QR code”）时，LaTeX 写 `\skillqrfalse`，Typst 写 `#let skill-qr = false`，Markdown 删掉那一行；用户说某份学习资料要带进考场，那份也去掉。交付时提一次：封面有一个指向本 skill 的二维码，不想要可以去掉。
+
 ## 输入、文件与环境
 
 1. 登记全部输入：PDF、PPTX、教材、Revision、syllabus、作业、Quiz、往年题、答案；记录角色、讲次、页数、语言及授课顺序依据。接受逐页 OCR/提取文本；没有原件时披露视觉核验限制，不声称已看过原页。
@@ -130,4 +139,4 @@ description: 复习pdf：将 PDF/PPTX 课件、教材或提取文本制作成带
 
 LaTeX 按需要多遍编译以稳定目录和交叉引用；Typst 通常单遍。所有实际要求的 PDF 均须编译成功，再渲染逐页检查中文缺字、溢出、截断、重叠、公式、图表与留白。文件存在不等于编译成功，编译成功也不等于内容和排版合格。
 
-最终先给成品链接，再简述产物和已验证覆盖数量、排除项及尚存限制。仅在文件确实已落盘、适用门槛通过时宣称完成；未编译、未视觉核验、无原页等情形必须据实标明。
+最终先给成品链接，再简述产物和已验证覆盖数量、排除项及尚存限制；成品带封面二维码时提一句它指向本 skill、可以去掉。仅在文件确实已落盘、适用门槛通过时宣称完成；未编译、未视觉核验、无原页等情形必须据实标明。

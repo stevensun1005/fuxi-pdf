@@ -67,6 +67,7 @@ PREAMBLE = r"""% !TEX program = xelatex
 \hypersetup{pdftitle={MIT 6.033 第 14 讲 全讲逐页中文精讲},
   pdfauthor={fuxi-pdf; source lecture: Katrina LaCurts / MIT OpenCourseWare},
   pdfsubject={CC BY-NC-SA 4.0; not an official course handout; original page 9 replaced by a public adaptation}}
+__SKILLQR__
 %% ---- 配色（walkthrough-style.md） ----
 \definecolor{ink}{HTML}{20262D}
 \definecolor{teal}{HTML}{146B72}
@@ -293,13 +294,25 @@ def page_tex(item: dict, source: dict, number: int, total: int, links=()) -> str
             else:
                 raise ValueError('Unknown walkthrough block: ' + kind)
     parts.append(r'\begin{takeaway}' + paragraph(item['takeaway']) + r'\end{takeaway}')
+    if number == 1:  # fuxi-pdf QR: first page only, after the takeaway box, right-aligned
+        parts.append(r'\ifskillqr\par\vskip 12bp\hfill\skillqr\par\fi')
     parts.append(r'\end{walkpage}')
     return '\n'.join(parts)
 
 
+QR_START, QR_END = '%% ── fuxi-pdf 二维码 开始', '%% ── fuxi-pdf 二维码 结束 ──'
+
+
+def skillqr_block(root: Path = ROOT) -> str:
+    """The shared QR block (\\skillqr, \\ifskillqr ...), copied verbatim from assets/latex/template.tex."""
+    text = (root / 'assets/latex/template.tex').read_text(encoding='utf-8')
+    start = text.index(QR_START)
+    return text[start:text.index(QR_END, start) + len(QR_END)]
+
+
 def document_tex(content: list, source: dict, links: dict | None = None) -> str:
     head = PREAMBLE.replace('__RESOURCE__', source['resource_url'].replace('%', r'\%')) \
-                   .replace('__LICENSE__', source['license_url'])
+                   .replace('__LICENSE__', source['license_url']).replace('__SKILLQR__', skillqr_block())
     links = links or {}
     pages = [page_tex(item, source, n, len(content), links.get(item['original_page'], ()))
              for n, item in enumerate(content, 1)]

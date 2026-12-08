@@ -6,6 +6,9 @@
 - **章节**：第 X 章 — <章名>
 - **日期**：<日期>
 
+<!-- fuxi-pdf：用户不要时删掉下一行；英文成品写 Made with fuxi-pdf · get the skill: https://github.com/stevensun1005/fuxi-pdf -->
+用 fuxi-pdf 制作 · 获取这个 skill：<https://github.com/stevensun1005/fuxi-pdf>
+
 ---
 
 ## 1. 概念引入

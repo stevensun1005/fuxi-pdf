@@ -16,6 +16,8 @@
 %%    如 \qhead{Question 3　标题 {\small[Sample Test p.2, Q3]}}{8 marks}，不放进 qbox（qbox 里只放原题，
 %%    否则出处里的数字会被当成题目数字）；原卷没给分值时第二个参数写“分值未给出”；
 %%    标题下的说明改成“<样卷名> 详解；题目、分值、时长按原卷，详解不是官方答案”
+%%  标题下有指向本 skill 的小二维码（只在第一页）：用户不要时写 \skillqrfalse；
+%%    英文详解写 \renewcommand{\skillqrlabel}{\skillqren}
 %% ══════════════════════════════════════════════════════════════════
 \documentclass[11pt]{article}
 \usepackage[letterpaper,margin=0.8in,headheight=14pt]{geometry}
@@ -27,6 +29,27 @@
 \usepackage[most]{tcolorbox}
 \usepackage[hidelinks]{hyperref}
 \usepackage{needspace}
+%% ── fuxi-pdf 二维码 开始（template / sheet-solutions / mock-exam 同一段；逐页精讲等自写文档也整段复制）──
+%%  封面或第一页放一次 \skillqr：约 2 cm 的二维码 + 一行标签 + 网址，指向本 skill 的仓库
+%%  用户说不要（“不要二维码”“remove the QR code”）就改成 \skillqrfalse：二维码、文字和留白一起去掉
+%%  标签按成品语言：默认 \skillqrzh；英文成品 \renewcommand{\skillqrlabel}{\skillqren}；
+%%    双语可写 \renewcommand{\skillqrlabel}{\skillqrzh\\\skillqren}
+%%  带进考场的资料（公式纸、单页 cheatsheet、考场册）不放
+%%  网址固定用 Latin Modern Mono（lmtt）：Consolas 等等宽字体的连字符复制出来是 U+2010，网址会错
+\usepackage{qrcode}
+\newif\ifskillqr \skillqrtrue   % 用户不要二维码时改成 \skillqrfalse
+\providecolor{skillqrgray}{HTML}{5A6B70}
+\newcommand{\skillqrurl}{https://github.com/stevensun1005/fuxi-pdf}
+\newcommand{\skillqrzh}{用 fuxi-pdf 制作\enspace$\cdot$\enspace 扫码获取这个 skill}
+\newcommand{\skillqren}{Made with fuxi-pdf\enspace$\cdot$\enspace scan to get the skill}
+\newcommand{\skillqrlabel}{\skillqrzh}
+\newcommand{\skillqr}{\ifskillqr\mbox{%
+  $\vcenter{\hbox{\color{black}\qrcode[height=2cm,level=M]{\skillqrurl}}}$\hspace{3mm}%
+  $\vcenter{\hbox{\color{skillqrgray}\footnotesize\renewcommand{\arraystretch}{1.15}%
+    \begin{tabular}{@{}l@{}}\skillqrlabel\\
+    {\scriptsize\fontfamily{lmtt}\selectfont\ifdefined\href\href{\skillqrurl}{github.com/stevensun1005/fuxi-pdf}%
+      \else github.com/stevensun1005/fuxi-pdf\fi}\end{tabular}}}$}\fi}
+%% ── fuxi-pdf 二维码 结束 ──
 \definecolor{teal}{HTML}{146B72}
 \definecolor{ink}{HTML}{20262D}
 \definecolor{notegray}{HTML}{5A6B70}
@@ -74,6 +97,7 @@
 \begin{center}
 {\LARGE\bfseries\color{teal!80!black} COURSE Mock Test --- 详解}\\[4pt]
 {\small 自编练习卷，不是官方试题；分值、时长和评分建议都是练习设计。}% 样卷详解：换成“<样卷名> 详解；题目、分值、时长按原卷，详解与评分建议不是官方答案。”
+\ifskillqr\\[8pt]\skillqr\fi   % fuxi-pdf 二维码，只在第一页放一次
 \end{center}
 
 \textbf{怎么读：}每一步都是 \colorbox{yellow!28}{\textbf{原公式}}（和公式纸一字不差，右下角标出位置）→ \textbf{代入值}（每个字母等于多少）→ \textbf{代入计算}。位置写成“Side 1 / Side 2（正 / 反面）/ 第 $k$ 栏（从左数）/ 粗体标题”。

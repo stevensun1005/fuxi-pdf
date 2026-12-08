@@ -29,7 +29,7 @@
 | --- | --- | --- | --- |
 | **Slide walkthrough** | to know what every slide is really saying | the original slide on top, a point-by-point lecture below; every figure, formula and example is covered, and maths is written as blackboard steps. Tall pages for screen reading by default; ask for A4 or Letter to print | [15-page PDF](examples/output/slide-walkthrough.pdf) |
 | **Formula sheet** | a one- or two-page exam aid | one page or both sides, dense multi-column, three colours; can be formulas-only, organised by topic or by question type, in plain and highlighted versions | [one page](examples/compact-math/cheatsheet.pdf) · [exam sheet](examples/formula-sheet/formula-sheet.pdf) |
-| **Detailed reference** | systematic review or an open-book exam | organised by concept, keeping reasoning, comparisons, examples and answer phrasing; optional contents and index | [10-page PDF](examples/output/exam-reference.pdf) |
+| **Detailed reference** | systematic review or an open-book exam | organised by concept, keeping reasoning, comparisons, examples and answer phrasing; optional contents and index | [18-page PDF](examples/output/exam-reference.pdf) |
 
 Ask for one and you get only that one; you can also ask for several. It can also make a full review pack (three booklets plus a course map), chapter notes (concepts, formulas, methods, worked examples, practice, review), and practice sets with separate answers. When there is a formula sheet, each answer step first copies the formula exactly as printed on the sheet, says where it is, then substitutes the numbers.
 
@@ -39,9 +39,9 @@ All examples come from public MIT OpenCourseWare courses. They are independently
 
 ### Walkthrough + detailed reference · MIT 6.033 Lecture 14 (fault tolerance and RAID)
 
-15 slides → a 15-page Chinese walkthrough (all 116 slide points covered) and a 10-page Chinese–English reference (7 concepts, 14 original short-answer questions, contents and index).
+15 slides → a 15-page Chinese walkthrough (all 116 slide points covered) and an 18-page Chinese–English reference (7 concepts, 14 original short-answer questions, 5 appendices, contents and index).
 
-| Walkthrough · slide 12: RAID 4 | Reference · page 3: availability |
+| Walkthrough · slide 12: RAID 4 | Reference · page 4: availability arithmetic |
 | --- | --- |
 | ![Walkthrough preview](docs/assets/walkthrough.png) | ![Bilingual reference preview](docs/assets/exam-reference.png) |
 

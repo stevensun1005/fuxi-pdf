@@ -144,14 +144,14 @@ A &= \frac{\text{MTTF}}{\text{MTTF}+\text{MTTR}} && \text{定义} \\
   "takeaway": "记住：……",
   "walkthrough_insertions": [
     {"after": 2, "type": "board", "title": "板书：校验扇区", "lines": [
-      ["P_{i} = D1_{i} ⊕ D2_{i} ⊕ … ⊕ DN_{i}", "定义：同号扇区异或"],
-      ["D2_{i} = P_{i} ⊕ D1_{i} ⊕ D3_{i} ⊕ … ⊕ DN_{i}", "两边再异或，x ⊕ x = 0"]
+      ["P_i &= D_{1,i}\\oplus D_{2,i}\\oplus\\cdots\\oplus D_{N,i}", "定义：同号扇区异或"],
+      ["D_{2,i} &= P_i\\oplus D_{1,i}\\oplus D_{3,i}\\oplus\\cdots\\oplus D_{N,i}", "两边再异或，$x\\oplus x=0$"]
     ]}
   ]
 }
 ```
 
-插入块写在所属小节之后（`after` 是小节序号，从 0 计）：`board` 是板书，`lines` 每行为 `[公式, 短注]`，公式用 Unicode 数学符号，`_{}`、`^{}` 表示下标和上标；`code` 是代码块；`table` 是 2–3 列表格。
+插入块写在所属小节之后（`after` 是小节序号，从 0 计）：`board` 是板书，`lines` 每行为 `[LaTeX 对齐行, 短注]`。对齐行就是 `align*` 里的一行，关系符前写 `&`（如 `A &= \frac{\text{MTTF}}{\text{MTTF}+\text{MTTR}}`），用 `\frac`、`\bigoplus`、`D_{k,i}` 这类真正的 LaTeX 写法，中文放进 `\text{}`，不写 `÷`；短注是普通文字，其中的符号可用 `$...$`，生成器把它排在行右侧（`&& \text{…}`）。JSON 里反斜杠要写成 `\\`。`code` 是代码块；`table` 是 2–3 列表格。
 
 `kind` 取 `title|bullet|definition|formula|figure|table|code|example|emphasis|note|meta`。`meta` 点也要被认领，但不计入篇幅检查。`text` 写原页上的原文或对图形元素的客观描述，便于复核者对照。
 

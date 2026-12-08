@@ -23,9 +23,7 @@
       "sha256": "43e69ce492271fe9ab551ae61c7c8cfdea741d1c3582514b182d58ce0b93659f",
       "pages": 5,
       "summary_sections": [
-        "01",
-        "04",
-        "05"
+        "01"
       ]
     },
     {
@@ -83,7 +81,6 @@
       "sha256": "781348b0ae3190cafb037e9578961a945ab1937b12aca9fc19540e4b7eb3eb96",
       "pages": 3,
       "summary_sections": [
-        "01",
         "05",
         "07"
       ]
@@ -107,7 +104,10 @@
       "sha256": "e0ceffc569fe263f6c0f27e03aca0c91d8cd997af0e201df580fb866b1f10ab6",
       "pages": 4,
       "summary_sections": [
-        "07"
+        "04",
+        "06",
+        "07",
+        "09"
       ]
     },
     {
@@ -141,6 +141,7 @@
       "sha256": "4dd9f7df93dfa87cb2712804428faeeebd3db2279c2e78b54081651c551faf82",
       "pages": 4,
       "summary_sections": [
+        "05",
         "10",
         "11"
       ]
@@ -176,7 +177,8 @@
       "pages": 3,
       "summary_sections": [
         "09",
-        "12"
+        "12",
+        "15"
       ]
     },
     {
@@ -247,6 +249,7 @@
       "sha256": "fbb1d787e1a1da3b38189c4628c4040c6fdf7f8dac5c9142f825001718bf09c8",
       "pages": 5,
       "summary_sections": [
+        "04",
         "19"
       ]
     }

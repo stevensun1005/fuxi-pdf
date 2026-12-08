@@ -1,18 +1,42 @@
 {
   "source_pages": 15,
   "walkthrough_pages": 15,
+  "walkthrough_heights": [
+    1360.63,
+    1388.98,
+    1672.44,
+    1360.63,
+    1077.16,
+    1417.32,
+    1530.71,
+    935.43,
+    1729.13,
+    1020.47,
+    1445.67,
+    2324.41,
+    2069.29,
+    1559.05,
+    1190.55
+  ],
   "exam": {
-    "pages": 10,
+    "pages": 18,
     "chapter_pages": {
       "C01": 2,
       "C02": 3,
-      "C03": 4,
-      "C04": 5,
-      "C05": 6,
-      "C06": 6,
-      "C07": 7,
-      "IDX": 9,
-      "APP": 10
+      "C03": 5,
+      "C04": 8,
+      "C05": 9,
+      "C06": 11,
+      "C07": 13,
+      "IDX": 18,
+      "APP": 14
+    },
+    "appendix_pages": {
+      "A1": 14,
+      "A2": 15,
+      "A3": 16,
+      "A4": 16,
+      "A5": 17
     }
   },
   "replaced_source_pages": [
@@ -20,6 +44,7 @@
   ],
   "preview_pages": {
     "walkthrough": 12,
-    "exam_reference": 3
-  }
+    "exam_reference": 4
+  },
+  "visual_review": "2026-12-08"
 }

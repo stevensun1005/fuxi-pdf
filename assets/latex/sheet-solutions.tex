@@ -46,7 +46,7 @@
 %% 第二张若是题型版，位置可只写“第 N 面 / 块编号. 块标题”；原公式须在两张纸上都一字不差
 \usepackage{xparse}
 \newcommand{\sheetone}{原版公式纸}\newcommand{\sheettwo}{题型版公式纸}
-\NewDocumentCommand{\fstep}{m m g}{\par\smallskip\noindent\colorbox{yellow!28}{\parbox{\dimexpr\linewidth-2\fboxsep}{%
+\NewDocumentCommand{\fstep}{+m +m +g}{\par\smallskip\noindent\colorbox{yellow!28}{\parbox{\dimexpr\linewidth-2\fboxsep}{%
   {\small\textbf{原公式}}\quad #2\par\vspace{1pt}%
   \IfNoValueTF{#3}{\hfill{\footnotesize\color{teal!75!black}\textbf{公式纸 → }#1}}%
     {\hfill{\footnotesize\color{teal!75!black}\textbf{\sheetone{} → }#1}\par

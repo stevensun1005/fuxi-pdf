@@ -68,6 +68,14 @@ The booklet includes seven concept chapters, fourteen original English short ans
 
 The public slide adaptation preserves lecture order. A vendor image on original page 9 is excluded from the OCW license, so that page is replaced with a clearly labeled text-only adaptation; the other fourteen pages retain their original visuals. See the [demo guide](examples/README.md) and [course-material license](licenses/MIT-OCW-demo-LICENSE.md) for provenance and changes.
 
+### ③ Formulas-only exam sheet: two layouts plus a cross-referenced solution set
+
+The same linear algebra material (MIT OCW 18.06SC) is laid out on two one-face sheets: **by topic** (15 topics, each formula printed once) and **by question type** (13 blocks such as "L2. Complete solution" and "P3. Least squares", each holding every formula that question type needs, in solving order). Both are formulas only and come in plain and highlighted builds with identical layout. A six-question mock test walks through 19 steps of "formula → values → calculation"; each formula is quoted verbatim from both sheets and labelled with its place on each. CI checks those 19 steps with `scripts/check_sheet_formulas.py`.
+
+[By topic](examples/formula-sheet/formula-sheet.pdf) ([highlighted](examples/formula-sheet/formula-sheet_HL.pdf)) · [By question type](examples/formula-sheet/formula-sheet-bytype.pdf) ([highlighted](examples/formula-sheet/formula-sheet-bytype_HL.pdf)) · [Solutions](examples/formula-sheet/solutions.pdf) · [Sources and notes](examples/formula-sheet/README.md)
+
+![Highlighted by-topic and by-question-type formula sheets](examples/formula-sheet/preview-sheets.png)
+
 ## Quick start
 
 ### 1. Install the skill

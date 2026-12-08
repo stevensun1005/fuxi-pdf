@@ -22,3 +22,7 @@ jobs:
       - run: python scripts/validate_coverage.py examples/compact-math/coverage.csv --inventory examples/compact-math/inventory.json
       - run: python scripts/validate_slide_points.py examples/demo-content.json --inventory examples/inventory.json --source MIT6.033-L14
       - run: python scripts/check_sheet_formulas.py assets/latex/formula-sheet.tex assets/latex/sheet-solutions.tex
+      - run: >-
+          python scripts/check_sheet_formulas.py examples/formula-sheet/formula-sheet.tex examples/formula-sheet/solutions.tex
+          --sheet-pdf examples/formula-sheet/formula-sheet.pdf
+          --also-sheet examples/formula-sheet/formula-sheet-bytype.tex examples/formula-sheet/formula-sheet-bytype.pdf

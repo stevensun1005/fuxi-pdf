@@ -1,0 +1,290 @@
+% !TEX program = xelatex
+%% ══════════════════════════════════════════════════════════════════
+%%  演示：公式纸对照详解（同时对照按主题版与题型版两张公式纸）
+%%  每一步：原公式（与两张公式纸都一字不差）→ 代入值 → 代入计算
+%%  \fstep 第一个参数 = 按主题版位置，第三个参数 = 题型版位置
+%%  核对：python scripts/check_sheet_formulas.py examples/formula-sheet/formula-sheet.tex
+%%          examples/formula-sheet/solutions.tex --sheet-pdf examples/formula-sheet/formula-sheet.pdf
+%%          --also-sheet examples/formula-sheet/formula-sheet-bytype.tex examples/formula-sheet/formula-sheet-bytype.pdf
+%%  题目为本项目自编练习，不是 MIT 官方试题；许可 CC BY-NC-SA 4.0，见 README.md
+%% ══════════════════════════════════════════════════════════════════
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.8in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,mathtools,booktabs,array}
+\usepackage{xeCJK}
+\IfFontExistsTF{Microsoft YaHei}{\setCJKmainfont{Microsoft YaHei}}{%
+  \IfFontExistsTF{Noto Sans CJK SC}{\setCJKmainfont{Noto Sans CJK SC}}{\setCJKmainfont{SimSun}}}
+\usepackage{xcolor,fancyhdr,enumitem}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+\usepackage{needspace}
+\definecolor{teal}{HTML}{146B72}
+\definecolor{ink}{HTML}{20262D}
+\definecolor{notegray}{HTML}{5A6B70}
+\definecolor{warn}{HTML}{B0001E}
+\color{ink}
+\linespread{1.15}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+%% ---- 与公式纸相同的记号宏 ----
+\newcommand{\bm}[1]{\begin{bmatrix}#1\end{bmatrix}}
+%% ---- 版式 ----
+\newcommand{\qhead}[2]{\par\needspace{12\baselineskip}\vspace{8pt}{\large\bfseries\color{teal!80!black}#1}\hfill{\small\color{notegray}#2}\par\vspace{-4pt}{\color{teal!40}\rule{\linewidth}{0.6pt}}\par}
+\newcommand{\qpart}[2]{\par\needspace{8\baselineskip}\vspace{6pt}{\bfseries\color{teal!85!black}(#1)\ #2}\par}
+\newcommand{\kd}[1]{{\small\color{notegray}\textbf{考点：}#1}\par}
+\newcommand{\how}[1]{{\small\textbf{\color{teal!80!black}解题模板：}#1}\par}
+\newtcolorbox{qbox}{enhanced,colback=gray!7,colframe=gray!55,boxrule=0.5pt,arc=2pt,left=6pt,right=6pt,top=3pt,bottom=3pt}
+\newtcolorbox{board}[1][板书]{enhanced,breakable,colback=green!3!gray!6,colframe=gray!45,boxrule=0.5pt,arc=2pt,
+  left=6pt,right=6pt,top=1pt,bottom=3pt,fonttitle=\small\bfseries,coltitle=teal!80!black,colbacktitle=green!3!gray!6,
+  title={#1},attach title to upper,after title={\par},
+  before upper app={\setlength{\abovedisplayskip}{2pt}\setlength{\belowdisplayskip}{2pt}\setlength{\abovedisplayshortskip}{1pt}\setlength{\belowdisplayshortskip}{1pt}}}
+\newtcolorbox{eng}{enhanced,colback=teal!7,colframe=teal!55,boxrule=0.5pt,arc=2pt,left=6pt,right=6pt,top=3pt,bottom=3pt,
+  fontupper=\itshape,before upper={\textbf{\upshape English answer:\ }}}
+\newcommand{\rub}[1]{{\small\color{notegray}\textbf{评分建议（非官方）：}#1}\par}
+\newcommand{\trap}[1]{{\small\color{warn}\textbf{易错：}}{\small #1}\par}
+\usepackage{xparse}
+\newcommand{\sheetone}{原版公式纸}\newcommand{\sheettwo}{题型版公式纸}
+\NewDocumentCommand{\fstep}{+m +m +g}{\par\smallskip\noindent\colorbox{yellow!28}{\parbox{\dimexpr\linewidth-2\fboxsep}{%
+  {\small\textbf{原公式}}\quad #2\par\vspace{1pt}%
+  \IfNoValueTF{#3}{\hfill{\footnotesize\color{teal!75!black}\textbf{公式纸 → }#1}}%
+    {\hfill{\footnotesize\color{teal!75!black}\textbf{\sheetone{} → }#1}\par
+     \hfill{\footnotesize\color{teal!75!black}\textbf{\sheettwo{} → }#3}}}}\par}
+\newcommand{\vals}[1]{\par\noindent{\small\textbf{\color{teal!80!black}代入值：}}#1\par}
+\newcommand{\calc}{\par\noindent{\small\textbf{\color{teal!80!black}代入计算：}}}
+\setlist{itemsep=1pt,topsep=2pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{notegray}MIT 18.06SC 演示 / Mock Test / 详解（公式全部取自两张公式纸）}
+\fancyhead[R]{\small\color{notegray}先闭卷做题，再对答案}
+\fancyfoot[C]{\small\color{notegray}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries\color{teal!80!black} Linear Algebra Mock Test --- 详解}\\[4pt]
+{\small 自编练习卷，不是 MIT 官方试题；分值和评分建议都是练习设计。公式纸改编自 MIT OCW 18.06SC（G.~Strang, Fall 2011），CC BY-NC-SA 4.0。}
+\end{center}
+
+\textbf{怎么读：}每一步都是 \colorbox{yellow!28}{\textbf{原公式}}（和公式纸一字不差）→ \textbf{代入值}（每个字母等于多少）→ \textbf{代入计算}。框的右下角同时标出两张纸上的位置：\textbf{原版}（按主题排）写“Side 1 / 第 $k$ 栏（从左数）/ 粗体标题”，\textbf{题型版}写“第 1 面 / 块编号”。两张纸都只有一面。
+
+\begin{tcolorbox}[colback=gray!4,colframe=gray!40,boxrule=0.4pt,arc=2pt,title={本卷用到的公式纸位置总览},coltitle=ink,colbacktitle=gray!12,fonttitle=\bfseries]
+\small
+\begin{tabular}{@{}p{0.04\linewidth}p{0.30\linewidth}p{0.40\linewidth}p{0.18\linewidth}@{}}
+\toprule
+题 & 主要公式 & 原版位置 & 题型版位置 \\\midrule
+1 & 消元乘数、$PA=LU$、$\det A$ & 第 1 栏 Elimination and LU；第 4 栏 Determinant rules & L1；D1 \\
+2 & 相容性、$\dim N(A)$、$x_p+x_n$ & 第 2 栏 Rank and complete solution & L2 \\
+3 & 投影、拟合直线、$A^Te=0$ & 第 3 栏 Projection、Least squares & P1；P3；X1 下方横线后 \\
+4 & Gram--Schmidt、$A=QR$ & 第 3 栏 Orthonormal columns, QR & P4 \\
+5 & $2\times2$ 行列式、Cramer、逆、面积 & 第 4 栏 Cofactors、Inverse, Cramer, volume；第 1 栏 Invertibility & D2；D3 \\
+6 & 关联矩阵的秩与回路数 & 第 2 栏 Graphs and networks & V2 \\\bottomrule
+\end{tabular}
+\end{tcolorbox}
+
+%% ───────────────────────────── Q1 ─────────────────────────────
+\qhead{Question 1　消元、$A=LU$ 与行列式}{6 marks}
+\begin{qbox}
+\textbf{1.} Let $A=\bm{2&1&1\\4&3&3\\8&7&9}$ and $b=\bm{4\\10\\24}$. (a) Factor $A=LU$ (no row exchanges). (b) Solve $Ax=b$ with two triangular solves. (c) Find $\det A$.
+\end{qbox}
+\kd{消元乘数、$L$ 存乘数、先 $Lc=b$ 再 $Ux=c$、主元乘积即行列式。}
+\how{逐列消元并记下 $\ell_{ij}$ → 写出 $L,U$ → 前代、回代 → 主元相乘。}
+\begin{board}[板书]
+\fstep{Side 1 / 第 1 栏 / Elimination and LU（第 1 行）}{$R_i\leftarrow R_i-\ell_{ij}R_j$,\ $\ell_{ij}=\dfrac{\text{entry}_{ij}}{\text{pivot}_j}$}{第 1 面 / L1}
+\vals{第 1 列主元 $2$：$\ell_{21}=4/2$，$\ell_{31}=8/2$；第 2 列主元是消元后的 $1$，下方元素是 $3$：$\ell_{32}=3/1$}
+\calc
+\begin{align*}
+\ell_{21}=2,\ \ell_{31}=4:&\quad \bm{2&1&1\\4&3&3\\8&7&9}\to\bm{2&1&1\\0&1&1\\0&3&5};\qquad
+\ell_{32}=3:\quad \to\bm{2&1&1\\0&1&1\\0&0&2}=U
+\end{align*}
+\fstep{Side 1 / 第 1 栏 / Elimination and LU（第 2 行）}{$PA=LU$,\ $Lc=Pb$,\ $Ux=c$}{第 1 面 / L1}
+\vals{没有换行，$P=I$；$L=\bm{1&0&0\\2&1&0\\4&3&1}$（乘数放在对角线下方），$U$ 如上，$b=(4,10,24)^T$}
+\calc
+\begin{align*}
+Lc=b:&\quad c_1=4,\ \ c_2=10-2(4)=2,\ \ c_3=24-4(4)-3(2)=2\\
+Ux=c:&\quad 2x_3=2\Rightarrow x_3=1,\ \ x_2=2-1=1,\ \ x_1=\tfrac{4-1-1}{2}=1\ \Rightarrow\ x=(1,1,1)^T
+\end{align*}
+\fstep{Side 1 / 第 4 栏 / Determinant rules（最后两行）}{$\det A=(-1)^s\prod_{i=1}^nu_{ii}$\ \ ($PA=LU$, $s$ swaps)}{第 1 面 / D1}
+\vals{$s=0$（没有换行），$u_{11}=2$，$u_{22}=1$，$u_{33}=2$}
+\calc
+\begin{align*}
+\det A=(-1)^0(2)(1)(2)=4
+\end{align*}
+\end{board}
+\begin{eng}$A=LU$ with $L=\begin{bsmallmatrix}1&0&0\\2&1&0\\4&3&1\end{bsmallmatrix}$, $U=\begin{bsmallmatrix}2&1&1\\0&1&1\\0&0&2\end{bsmallmatrix}$. Forward substitution gives $c=(4,2,2)$ and back substitution gives $x=(1,1,1)$. Since no rows were exchanged, $\det A=2\cdot1\cdot2=4$.\end{eng}
+\trap{$L$ 里放的是乘数 $+\ell_{ij}$，不是消元矩阵里的 $-\ell_{ij}$；$\ell_{32}$ 要用消元\textbf{之后}的第 2 列数字。}
+\rub{$L,U$ 各 1 分；$c$ 1 分；$x$ 2 分；行列式 1 分。}
+
+%% ───────────────────────────── Q2 ─────────────────────────────
+\qhead{Question 2　完全解 $x=x_p+x_n$}{6 marks}
+\begin{qbox}
+\textbf{2.} Let $A=\bm{1&2&2&2\\2&4&6&8\\3&6&8&10}$ and $b=\bm{1\\5\\6}$. (a) Show $Ax=b$ is solvable and find $r$. (b) Find the complete solution.
+\end{qbox}
+\kd{增广矩阵消元判相容；秩与自由变量个数；特解加零空间。}
+\how{对 $[\,A\mid b\,]$ 消元 → 比较两个秩 → 自由变量取 0 得 $x_p$ → 每个自由变量轮流取 1 得特殊解。}
+\begin{board}[板书]
+\fstep{Side 1 / 第 2 栏 / Rank and complete solution（第 1--2 行）}{$Ax=b$ solvable $\Leftrightarrow b\in C(A)\Leftrightarrow r(A)=r([\,A\mid b\,])$}{第 1 面 / L2}
+\vals{$[\,A\mid b\,]$ 逐行消元：$R_2-2R_1$，$R_3-3R_1$，再 $R_3-R_2$}
+\calc
+\begin{align*}
+\left[\begin{array}{cccc|c}1&2&2&2&1\\2&4&6&8&5\\3&6&8&10&6\end{array}\right]\to
+\left[\begin{array}{cccc|c}1&2&2&2&1\\0&0&2&4&3\\0&0&0&0&0\end{array}\right]
+\quad\Rightarrow\quad r(A)=r([\,A\mid b\,])=2
+\end{align*}
+\fstep{Side 1 / 第 2 栏 / Rank and complete solution（第 6 行）}{$\dim N(A)=n-r$}{第 1 面 / L2}
+\vals{$n=4$（未知数个数），$r=2$}
+\calc
+\begin{align*}
+\dim N(A)=4-2=2\quad(\text{free: }x_2,\ x_4)
+\end{align*}
+\fstep{Side 1 / 第 2 栏 / Rank and complete solution（第 5 行）}{$x=x_p+x_n$,\ $Ax_p=b$,\ $Ax_n=0$}{第 1 面 / L2}
+\vals{$x_p$：取 $x_2=x_4=0$；$x_n$：$(x_2,x_4)=(1,0)$ 和 $(0,1)$ 各解一次 $Ax=0$}
+\calc
+\begin{align*}
+x_p:&\ \ 2x_3=3\Rightarrow x_3=\tfrac32,\ \ x_1=1-2\cdot\tfrac32=-2\ \Rightarrow\ x_p=(-2,0,\tfrac32,0)^T\\
+x_n:&\ \ (x_2,x_4)=(1,0)\Rightarrow x_3=0,\ x_1=-2\Rightarrow(-2,1,0,0)^T\\
+&\ \ (x_2,x_4)=(0,1)\Rightarrow x_3=-2,\ x_1=-2x_2-2x_3-2x_4=2\Rightarrow(2,0,-2,1)^T\\
+x&=\bm{-2\\0\\3/2\\0}+c_1\bm{-2\\1\\0\\0}+c_2\bm{2\\0\\-2\\1}
+\end{align*}
+\end{board}
+\begin{eng}Elimination on $[A\mid b]$ leaves a zero row with a zero right-hand side, so $\operatorname{rank}A=\operatorname{rank}[A\mid b]=2$ and the system is solvable. With free variables $x_2,x_4$, the complete solution is $x=(-2,0,\tfrac32,0)+c_1(-2,1,0,0)+c_2(2,0,-2,1)$.\end{eng}
+\trap{第三行 $0=0$ 才相容；若右端是非零数就无解。$\dim N(A)$ 用列数 $n=4$，不是行数。}
+\rub{相容判断与秩 2 分；$x_p$ 2 分；两个特殊解 2 分。}
+
+%% ───────────────────────────── Q3 ─────────────────────────────
+\qhead{Question 3　投影与最小二乘直线}{7 marks}
+\begin{qbox}
+\textbf{3.} Data $(t,b)=(0,6),(1,0),(2,0)$. (a) Project $b=(6,0,0)^T$ onto $a=(1,1,1)^T$ and verify $\|b\|^2=\|p\|^2+\|e\|^2$. (b) Fit the least-squares line $b\approx C+Dt$; give the residual vector and $\|e\|^2$, and check $A^Te=0$.
+\end{qbox}
+\kd{投影到一条直线；最小二乘直线的均值公式；残差与列空间正交。}
+\how{(a) 算两个内积 → $p$ → $e=b-p$ → 勾股核对。(b) 先算 $\bar t,\bar b$ → $\hat D$ → $\hat C$ → 残差 → $A^Te=0$ 核对。}
+\qpart{a}{投影到直线}
+\begin{board}[板书]
+\fstep{Side 1 / 第 3 栏 / Projection（第 1 行）}{$p=a\dfrac{a^Tb}{a^Ta}$}{第 1 面 / P1}
+\vals{$a=(1,1,1)^T$，$b=(6,0,0)^T$；$a^Tb=6$，$a^Ta=3$}
+\calc
+\begin{align*}
+p=(1,1,1)^T\cdot\tfrac63=(2,2,2)^T
+\end{align*}
+\fstep{Side 1 / 第 3 栏 / Projection（第 3 行）}{$e=b-p$}{第 1 面 / P1}
+\vals{$b=(6,0,0)^T$，$p=(2,2,2)^T$}
+\calc
+\begin{align*}
+e=(4,-2,-2)^T,\qquad a^Te=4-2-2=0
+\end{align*}
+\fstep{Side 1 / 第 3 栏 / Least squares（最后一行）}{$\|b\|^2=\|p\|^2+\|e\|^2$}{第 1 面 / X1 下方横线后}
+\vals{$\|b\|^2=36$，$\|p\|^2=4+4+4$，$\|e\|^2=16+4+4$}
+\calc
+\begin{align*}
+12+24=36\ \checkmark
+\end{align*}
+\end{board}
+\qpart{b}{最小二乘直线}
+\begin{board}[板书]
+\fstep{Side 1 / 第 3 栏 / Least squares（第 5 行）}{$\hat D=\dfrac{\sum_i(t_i-\bar t)(b_i-\bar b)}{\sum_i(t_i-\bar t)^2}$,\ $\hat C=\bar b-\hat D\bar t$}{第 1 面 / P3}
+\vals{$\bar t=(0+1+2)/3=1$，$\bar b=(6+0+0)/3=2$；$t_i-\bar t=(-1,0,1)$，$b_i-\bar b=(4,-2,-2)$}
+\calc
+\begin{align*}
+\hat D=\frac{(-1)(4)+(0)(-2)+(1)(-2)}{1+0+1}=\frac{-6}{2}=-3,\qquad \hat C=2-(-3)(1)=5
+\end{align*}
+\fstep{Side 1 / 第 3 栏 / Least squares（第 6 行）}{$\|e\|^2=\sum_i(b_i-\hat C-\hat Dt_i)^2$}{第 1 面 / P3}
+\vals{$\hat C=5$，$\hat D=-3$；拟合值 $5-3t_i=(5,2,-1)$}
+\calc
+\begin{align*}
+e=(6-5,\ 0-2,\ 0+1)=(1,-2,1),\qquad \|e\|^2=1+4+1=6
+\end{align*}
+\fstep{Side 1 / 第 3 栏 / Projection（第 4 行）}{$A^Te=0$}{第 1 面 / P3}
+\vals{$A=\bm{1&0\\1&1\\1&2}$（第 1 列对应 $C$，第 2 列是 $t_i$），$e=(1,-2,1)^T$}
+\calc
+\begin{align*}
+A^Te=\bm{1-2+1\\0-2+2}=\bm{0\\0}\ \checkmark
+\end{align*}
+\end{board}
+\begin{eng}(a) $p=a\,(a^Tb)/(a^Ta)=(2,2,2)$ and $e=(4,-2,-2)$; $\|p\|^2+\|e\|^2=12+24=36=\|b\|^2$. (b) $\hat D=-3$, $\hat C=5$, so the best line is $b=5-3t$. The residual $e=(1,-2,1)$ has $\|e\|^2=6$ and is orthogonal to both columns of $A$.\end{eng}
+\trap{分子是交叉离差积之和，不是 $\sum t_ib_i$；$\|e\|^2$ 是竖直残差平方和，不是点到直线的垂直距离。}
+\rub{(a) $p$ 1 分，勾股核对 1 分；(b) $\hat D,\hat C$ 各 1 分，残差与 $\|e\|^2$ 2 分，$A^Te=0$ 1 分。}
+
+%% ───────────────────────────── Q4 ─────────────────────────────
+\qhead{Question 4　Gram--Schmidt 与 $A=QR$}{5 marks}
+\begin{qbox}
+\textbf{4.} Apply Gram--Schmidt to $a_1=(1,1,1)^T$, $a_2=(1,0,2)^T$ and write $A=[\,a_1\ a_2\,]=QR$.
+\end{qbox}
+\kd{先减去已有方向上的投影，再单位化；$R$ 的元素就是内积与长度。}
+\how{$q_1=a_1/\|a_1\|$ → 算 $q_1^Ta_2$ → $u_2$ → $q_2$ → 填 $R$ 并乘回核对。}
+\begin{board}[板书]
+\fstep{Side 1 / 第 3 栏 / Orthonormal columns, QR（第 3 行）}{$u_j=a_j-\sum_{i<j}(q_i^Ta_j)q_i$,\ $q_j=\dfrac{u_j}{\|u_j\|}$}{第 1 面 / P4}
+\vals{$j=1$：没有更早的 $q_i$，$u_1=a_1$，$\|u_1\|=\sqrt3$；$j=2$：$q_1^Ta_2=(1+0+2)/\sqrt3=\sqrt3$}
+\calc
+\begin{align*}
+q_1&=\tfrac1{\sqrt3}(1,1,1)^T\\
+u_2&=(1,0,2)^T-\sqrt3\cdot\tfrac1{\sqrt3}(1,1,1)^T=(0,-1,1)^T,\qquad \|u_2\|=\sqrt2,\qquad q_2=\tfrac1{\sqrt2}(0,-1,1)^T
+\end{align*}
+\fstep{Side 1 / 第 3 栏 / Orthonormal columns, QR（第 4--5 行）}{$A=QR$,\ $R=Q^TA$,\ $r_{ij}=q_i^Ta_j$,\ $r_{jj}=\|u_j\|$}{第 1 面 / P4}
+\vals{$r_{11}=\|u_1\|=\sqrt3$，$r_{12}=q_1^Ta_2=\sqrt3$，$r_{22}=\|u_2\|=\sqrt2$，$r_{21}=0$}
+\calc
+\begin{align*}
+A=\bm{1/\sqrt3&0\\1/\sqrt3&-1/\sqrt2\\1/\sqrt3&1/\sqrt2}\bm{\sqrt3&\sqrt3\\0&\sqrt2},\qquad
+\text{第 2 列：}\ \sqrt3\,q_1+\sqrt2\,q_2=(1,1,1)+(0,-1,1)=(1,0,2)\ \checkmark
+\end{align*}
+\end{board}
+\begin{eng}$q_1=(1,1,1)/\sqrt3$. Subtracting the projection $(q_1^Ta_2)q_1=(1,1,1)$ from $a_2$ leaves $u_2=(0,-1,1)$, so $q_2=(0,-1,1)/\sqrt2$. Then $R=\begin{bsmallmatrix}\sqrt3&\sqrt3\\0&\sqrt2\end{bsmallmatrix}$ and $A=QR$.\end{eng}
+\trap{减投影时用单位向量 $q_1$（或用 $a_1$ 但除以 $a_1^Ta_1$），不要用 $a_1$ 又不除；$R$ 是上三角，$r_{21}=0$。}
+\rub{$q_1$ 1 分；$u_2$ 2 分；$q_2$ 1 分；$R$ 1 分。}
+
+%% ───────────────────────────── Q5 ─────────────────────────────
+\qhead{Question 5　Cramer 法则、逆矩阵与面积}{5 marks}
+\begin{qbox}
+\textbf{5.} Let $A=\bm{2&1\\1&3}$ and $b=\bm{5\\10}$. (a) Solve $Ax=b$ by Cramer's rule. (b) Find $A^{-1}$ and check $x=A^{-1}b$. (c) Find the area of the parallelogram and of the triangle with edges $u=(2,1)^T$, $v=(1,3)^T$.
+\end{qbox}
+\kd{$2\times2$ 行列式；Cramer 换列；$2\times2$ 逆的“对角互换、副对角变号”；面积取绝对值。}
+\how{先算 $\det A$ → 换列得 $A_1,A_2$ → 两个比值；逆矩阵代公式后乘 $b$ 核对；面积用同一个行列式。}
+\begin{board}[板书]
+\fstep{Side 1 / 第 4 栏 / Cofactors（最后一行）}{$\det\bm{a&b\\c&d}=ad-bc$}{第 1 面 / D2}
+\vals{$a=2,\ b=1,\ c=1,\ d=3$}
+\calc
+\begin{align*}
+\det A=2\cdot3-1\cdot1=5
+\end{align*}
+\fstep{Side 1 / 第 4 栏 / Inverse, Cramer, volume（第 2--3 行）}{$\det A\ne0$:\ \ $x_j=\dfrac{\det A_j}{\det A}$\ \ ($A_j$: column $j\to b$)}{第 1 面 / D3}
+\vals{$A_1$：第 1 列换成 $b$；$A_2$：第 2 列换成 $b$；$\det A=5$}
+\calc
+\begin{align*}
+x_1=\frac{\det\bm{5&1\\10&3}}{5}=\frac{15-10}{5}=1,\qquad x_2=\frac{\det\bm{2&5\\1&10}}{5}=\frac{20-5}{5}=3
+\end{align*}
+\fstep{Side 1 / 第 1 栏 / Invertibility, 2x2 inverse（最后一行）}{$\bm{a&b\\c&d}^{-1}=\dfrac1{ad-bc}\bm{d&-b\\-c&a}$}{第 1 面 / D3}
+\vals{$a=2,\ b=1,\ c=1,\ d=3$，$ad-bc=5$}
+\calc
+\begin{align*}
+A^{-1}=\frac15\bm{3&-1\\-1&2},\qquad A^{-1}b=\frac15\bm{15-10\\-5+20}=\bm{1\\3}\ \checkmark
+\end{align*}
+\fstep{Side 1 / 第 4 栏 / Inverse, Cramer, volume（第 4--5 行）}{volume $=|\det A|$;\ \ triangle $=\tfrac12|\det[\,u\ \ v\,]|$}{第 1 面 / D3}
+\vals{$[\,u\ \ v\,]=\bm{2&1\\1&3}=A$，$\det A=5$}
+\calc
+\begin{align*}
+\text{parallelogram}=|5|=5,\qquad \text{triangle}=\tfrac12\cdot5=2.5
+\end{align*}
+\end{board}
+\begin{eng}$\det A=5$, so $x_1=5/5=1$ and $x_2=15/5=3$. $A^{-1}=\frac15\begin{bsmallmatrix}3&-1\\-1&2\end{bsmallmatrix}$, and $A^{-1}b=(1,3)$ agrees. The parallelogram has area $5$ and the triangle $2.5$.\end{eng}
+\trap{Cramer 是把\textbf{列}换成 $b$，不是行；面积要取绝对值。}
+\rub{$\det A$ 1 分；$x_1,x_2$ 2 分；$A^{-1}$ 1 分；面积 1 分。}
+
+%% ───────────────────────────── Q6 ─────────────────────────────
+\qhead{Question 6　图的关联矩阵}{3 marks}
+\begin{qbox}
+\textbf{6.} A connected graph has $v=4$ nodes and $e=5$ edges $1\to2,\ 2\to3,\ 3\to4,\ 1\to3,\ 2\to4$. For its incidence matrix $B$, find $r(B)$, $N(B)$ and the number of independent loops.
+\end{qbox}
+\kd{关联矩阵每行一条边、每列一个节点；连通图的秩与零空间；回路数。}
+\how{写出 $B$（检查每行一个 $-1$ 一个 $+1$）→ 代秩公式 → 代回路公式。}
+\begin{board}[板书]
+\fstep{Side 1 / 第 2 栏 / Graphs and networks（第 2--4 行）}{connected:\ $r(B)=v-1$\par connected:\ $N(B)=\mathrm{span}\{\mathbf 1\}$\par connected:\ $\dim N(B^T)=e-v+1$}{第 1 面 / V2}
+\vals{$v=4$，$e=5$，图连通（connected）；$B$ 每行一条边、每列一个节点}
+\calc
+\begin{align*}
+B=\bm{-1&1&0&0\\0&-1&1&0\\0&0&-1&1\\-1&0&1&0\\0&-1&0&1}\quad(\text{rows: }1\to2,\ 2\to3,\ 3\to4,\ 1\to3,\ 2\to4)\\
+r(B)=4-1=3,\qquad N(B)=\mathrm{span}\{(1,1,1,1)^T\},\qquad \dim N(B^T)=5-4+1=2
+\end{align*}
+\end{board}
+\begin{eng}Because the graph is connected, $\operatorname{rank}B=v-1=3$ and $N(B)$ is spanned by $(1,1,1,1)$. The number of independent loops is $e-v+1=2$ (for example $1\to2\to3$ back to $1$, and $2\to3\to4$ back to $2$).\end{eng}
+\trap{行数是边数、列数是节点数；回路数用 $\dim N(B^T)$，不是 $\dim N(B)$。}
+%% 原公式照抄成三行后多出一行，只差这一行评分建议就到第 8 页
+\enlargethispage{2\baselineskip}
+\rub{秩 1 分；零空间 1 分；回路数 1 分。}
+
+\end{document}

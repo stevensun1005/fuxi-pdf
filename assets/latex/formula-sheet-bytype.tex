@@ -23,7 +23,8 @@
 \ifdefined\HLON
   \newcommand{\HL}[1]{{\setlength{\fboxsep}{0.5pt}\colorbox{hly}{#1}}}
 \else
-  \newcommand{\HL}[1]{#1}
+  %% 普通版也放进同样大小的白底盒子：高亮盒子不能断行，两版必须在同一处换行，版面才完全相同
+  \newcommand{\HL}[1]{{\setlength{\fboxsep}{0.5pt}\colorbox{white}{#1}}}
 \fi
 %% 大段标题：粗横线 + 蓝色大写标题；needspace 让标题至少带几行内容一起换栏
 \newcommand{\sd}[1]{\par\needspace{4\baselineskip}\penalty-500\vspace{2pt}\noindent{\color{fb}\rule[0.6ex]{\linewidth}{0.8pt}}\par\nobreak

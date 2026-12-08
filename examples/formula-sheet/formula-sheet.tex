@@ -1,0 +1,151 @@
+% !TEX program = pdflatex
+%% ══════════════════════════════════════════════════════════════════
+%%  演示：考场公式纸·按主题版（formulas only）
+%%  来源：MIT OpenCourseWare 18.06SC Linear Algebra, Fall 2011, Gilbert Strang
+%%        Unit I 全部 + Unit II 至 Cramer's Rule（与 ../compact-math 同一批 21 份摘要）
+%%  许可：CC BY-NC-SA 4.0；出处与复现见 README.md
+%%  - 普通版：pdflatex formula-sheet.tex
+%%  - 高亮版：pdflatex -jobname=formula-sheet_HL "\def\HLON{}\input{formula-sheet}"
+%%  - 改动后两版都重编，并重跑 scripts/check_sheet_formulas.py（见 README.md）
+%% ══════════════════════════════════════════════════════════════════
+\documentclass[8pt]{extarticle}
+\usepackage[letterpaper,landscape,margin=0.17in]{geometry}
+\usepackage{amsmath,amssymb,mathtools,multicol,xcolor}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\definecolor{fb}{HTML}{0B3D91}   % 蓝：核心公式
+\definecolor{fr}{HTML}{B0001E}   % 红：关键条件 / 易错因子
+\definecolor{hly}{HTML}{FFF176}  % 荧光黄：高亮版重点
+\newcommand{\B}[1]{{\color{fb}#1}}
+\newcommand{\R}[1]{{\color{fr}#1}}
+\setlength{\fboxsep}{0.5pt}
+\ifdefined\HLON
+  \newcommand{\HL}[1]{\colorbox{hly}{#1}}
+\else
+  %% 普通版也放进同样大小的白底盒子：高亮盒子不能断行，两版必须在同一处换行，版面才完全相同
+  \newcommand{\HL}[1]{\colorbox{white}{#1}}
+\fi
+\newcommand{\hd}[1]{\par\penalty-300\vspace{1.2pt}{\bfseries\fontsize{10pt}{11pt}\selectfont #1}\par\nobreak\vspace{-2.5pt}\rule{\linewidth}{0.3pt}\par\nobreak\vspace{-1pt}}
+\setlength{\columnsep}{7pt}\setlength{\columnseprule}{0.3pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{0.6pt}
+\setlength{\abovedisplayskip}{1pt}\setlength{\belowdisplayskip}{1pt}
+\setlength{\abovedisplayshortskip}{0pt}\setlength{\belowdisplayshortskip}{0pt}
+\setlength{\jot}{1.2pt}
+\pagestyle{empty}
+\newcommand{\bm}[1]{\begin{bmatrix}#1\end{bmatrix}}
+\begin{document}
+\fontsize{12pt}{13.5pt}\selectfont\raggedright
+{\bfseries MIT 18.06SC Linear Algebra --- Exam Formula Sheet (by topic)}\hfill{\scriptsize Adapted from MIT OCW 18.06SC, G.~Strang, Fall 2011 $\cdot$ CC BY-NC-SA 4.0}\par\vspace{1pt}
+\begin{multicols*}{4}
+
+\hd{Products and transposes}
+$A\in\mathbb R^{m\times n}$,\ $r=\mathrm{rank}(A)$\\
+\B{$Ax=\sum_{j=1}^n x_ja_j$};\ \ $(AB)_{ij}=\sum_{\ell=1}^n a_{i\ell}b_{\ell j}$\\
+$AB=\sum_{\ell=1}^n A_{:,\ell}B_{\ell,:}$\\
+\B{$(AB)^T=B^TA^T$}\\
+\R{$A,B$ invertible}:\ \B{$(AB)^{-1}=B^{-1}A^{-1}$}\\
+\R{$A$ invertible}:\ $(A^{-1})^T=(A^T)^{-1}$
+
+\hd{Elimination and LU}
+$R_i\leftarrow R_i-\ell_{ij}R_j$,\ $\ell_{ij}=\dfrac{\text{entry}_{ij}}{\text{pivot}_j}$\\
+\HL{\B{$PA=LU$}},\ \B{$Lc=Pb$},\ \B{$Ux=c$};\ \ $P^{-1}=P^T$\\
+\R{no swaps, $u_{ii}\ne0$}:\ $A=LD(D^{-1}U)$,\ $D=\mathrm{diag}(u_{11},\dots,u_{nn})$\\
+cost: $\tfrac13n^3$ (factor),\ $n^2$ (each $b$)
+
+\hd{Elimination matrices}
+$E_{21}=\bm{1&0&0\\-\ell_{21}&1&0\\0&0&1}$,\ $E_{21}^{-1}=\bm{1&0&0\\\ell_{21}&1&0\\0&0&1}$\\
+\R{no swaps}:\ $E_{32}E_{31}E_{21}A=U$\\
+\R{no swaps}:\ $A=LU$,\ $L=E_{21}^{-1}E_{31}^{-1}E_{32}^{-1}=\bm{1&0&0\\\ell_{21}&1&0\\\ell_{31}&\ell_{32}&1}$
+
+\hd{Invertibility, 2x2 inverse}
+\R{$A\in\mathbb R^{n\times n}$}: $A^{-1}$ exists $\Leftrightarrow\R{r=n}\Leftrightarrow N(A)=\{0\}\Leftrightarrow\R{\det A\ne0}$\\
+$[\,A\mid I\,]\to[\,I\mid A^{-1}\,]$\\
+\HL{\B{$\bm{a&b\\c&d}^{-1}=\dfrac1{ad-bc}\bm{d&-b\\-c&a}$}}
+
+%% 分栏固定在主题之间，避免一个主题被拆到两栏
+\columnbreak
+\hd{Rank and complete solution}
+$Ax=b$ solvable $\Leftrightarrow b\in C(A)\Leftrightarrow r(A)=r([\,A\mid b\,])$\\
+\R{pivot cols first}:\ \B{$R=\bm{I&F\\0&0}$}\\
+\R{pivot cols first}:\ \B{$N=\bm{-F\\I}$},\ $RN=0$\\
+\HL{\B{$x=x_p+x_n$}},\ $Ax_p=b$,\ $Ax_n=0$\\
+\HL{\B{$\dim N(A)=n-r$}}\\
+$r=m=n$: $1$;\ \ $r=n<m$: $0$ or $1$\\
+$r=m<n$: $\infty$;\ \ $r<m,\,r<n$: $0$ or $\infty$
+
+\hd{Subspaces, basis}
+$0\in V$,\ $u,v\in V\Rightarrow\alpha u+\beta v\in V$\\
+independent: $\sum_jc_jv_j=0\Rightarrow c_1=\dots=c_n=0$\\
+basis of $C(A)$: pivot columns of $A$;\ \ basis of $C(A^T)$: nonzero rows of $R$
+
+\hd{Four subspaces}
+$\dim C(A)=\dim C(A^T)=r$,\ $\dim N(A^T)=m-r$\\
+\B{$C(A)^\perp=N(A^T)$},\ \B{$C(A^T)^\perp=N(A)$}\\
+$\dim(S+T)=\dim S+\dim T-\dim(S\cap T)$\\
+$\dim\mathbb R^{m\times n}=mn$;\ \ sym./upper $n\times n$: $\tfrac{n(n+1)}2$;\ \ diag.: $n$\\
+rank 1: $A=uv^T$
+
+\hd{Graphs and networks}
+$B$: $e\times v$;\ $i\to j$: $-1$ at $i$, $+1$ at $j$\\
+\R{connected}:\ $r(B)=v-1$\\
+\R{connected}:\ $N(B)=\mathrm{span}\{\mathbf 1\}$\\
+\R{connected}:\ \HL{\B{$\dim N(B^T)=e-v+1$}}\\
+$d=Bx$,\ $y=Dd$,\ \B{$B^TDBx=f$};\ \ $B^Ty=f$\\
+\R{connected}:\ $v-e+\ell=1$\ \ ($\ell$ = \#loops)
+
+%% 分栏固定在主题之间，避免一个主题被拆到两栏
+\columnbreak
+\hd{Orthogonality}
+\B{$u^Tv=0$},\ $\|u\|^2=u^Tu$\\
+$N(A^TA)=N(A)$,\ $z^TA^TAz=\|Az\|^2$\\
+$A^TAz=0$:\ \ $z^TA^TAz=0$\\
+\quad $\|Az\|^2=0$\\
+\quad $Az=0$
+
+\hd{Projection}
+\HL{\B{$p=a\dfrac{a^Tb}{a^Ta}$}},\ $P=\dfrac{aa^T}{a^Ta}$\\
+\R{$r=n$}:\ \HL{\B{$P=A(A^TA)^{-1}A^T$}},\ $p=Pb$,\ \B{$e=b-p$}\\
+$P^T=P$,\ $P^2=P$,\ \B{$A^Te=0$};\ \ $I-P$: onto $N(A^T)$\\
+$a^T(b-\hat xa)=0$:\ \ $\hat x=\dfrac{a^Tb}{a^Ta}$
+
+\hd{Least squares}
+\HL{\B{$A^TA\hat x=A^Tb$}}\\
+\R{$r=n$}:\ $\hat x=(A^TA)^{-1}A^Tb$\\
+$b_i\approx C+Dt_i$,\ $i=1,\dots,m$:\\
+\B{$\bm{m&\sum_it_i\\\sum_it_i&\sum_it_i^2}\bm{\hat C\\\hat D}=\bm{\sum_ib_i\\\sum_it_ib_i}$}\\
+\HL{\B{$\hat D=\dfrac{\sum_i(t_i-\bar t)(b_i-\bar b)}{\sum_i(t_i-\bar t)^2}$}},\ \B{$\hat C=\bar b-\hat D\bar t$}\\
+$\|e\|^2=\sum_i(b_i-\hat C-\hat Dt_i)^2$\\
+$\|b\|^2=\|p\|^2+\|e\|^2$
+
+\hd{Orthonormal columns, QR}
+\B{$Q^TQ=I$},\ $P=QQ^T$;\ \ square: $Q^{-1}=Q^T$\\
+\HL{\B{$u_j=a_j-\sum_{i<j}(q_i^Ta_j)q_i$}},\ \B{$q_j=\dfrac{u_j}{\|u_j\|}$}\\
+\HL{\B{$A=QR$}},\ $R=Q^TA$,\ $r_{ij}=q_i^Ta_j$,\ $r_{jj}=\|u_j\|$\\
+\R{$A=Q$}:\ $\hat x=Q^Tb$\\
+\R{$A=QR$}:\ $R\hat x=Q^Tb$
+
+%% 分栏固定在主题之间，避免一个主题被拆到两栏
+\columnbreak
+\hd{Determinant rules}
+swap: $\R{-\det}$;\ \ $cR_i$: $c\det$;\ \ $R_i-\ell R_j$: no change\\
+$\det I=1$,\ \B{$\det(AB)=\det A\det B$},\ $\det A^T=\det A$\\
+\R{$\det(cA)=c^n\det A$},\ $\det A^{-1}=\dfrac1{\det A}$,\ $\det Q=\pm1$\\
+triangular: $\det A=\prod_ia_{ii}$;\ \ dependent rows: $\det A=0$\\
+\HL{\B{$\det A=(-1)^s\prod_{i=1}^nu_{ii}$}}\ \ ($PA=LU$, $s$ swaps)
+
+\hd{Cofactors}
+\B{$C_{ij}=(-1)^{i+j}\det M_{ij}$},\ \HL{\B{$\det A=\sum_{j=1}^na_{ij}C_{ij}$}}\\
+$\det A=\sum_{\pi\in S_n}\mathrm{sgn}(\pi)\prod_{i=1}^na_{i,\pi(i)}$\ \ ($n!$ terms)\\
+$\det A=a_{11}(a_{22}a_{33}-a_{23}a_{32})$\\
+\quad $-\,a_{12}(a_{21}a_{33}-a_{23}a_{31})$\\
+\quad $+\,a_{13}(a_{21}a_{32}-a_{22}a_{31})$\\
+tridiagonal 1s: $d_n=d_{n-1}-d_{n-2}$,\ $d_1=1$,\ $d_2=0$\\
+$\det\bm{a&b\\c&d}=ad-bc$
+
+\hd{Inverse, Cramer, volume}
+\HL{\B{$A^{-1}=\dfrac{C^T}{\det A}$}},\ $AC^T=(\det A)I$\\
+\R{$\det A\ne0$}:\ \ \HL{\B{$x_j=\dfrac{\det A_j}{\det A}$}}\ \ ($A_j$: column $j\to b$)\\
+volume $=|\det A|$;\ \ triangle $=\tfrac12|\det[\,u\ \ v\,]|$
+
+\end{multicols*}
+\end{document}

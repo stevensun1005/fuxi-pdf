@@ -68,6 +68,14 @@
 
 课件公开适配版保留全讲顺序：原第 9 页中不在开放许可内的厂商图片替换为明确标注的文字适配，其余 14 页保留原图。出处、改编与许可见 [演示说明](examples/README.md) 和 [课程素材许可](licenses/MIT-OCW-demo-LICENSE.md)。
 
+### ③ 只准带公式的考场公式纸：两种排法 + 对照详解
+
+同一批线性代数内容（MIT OCW 18.06SC）排成两张一面的公式纸：**按主题版**（15 个主题，每个公式只出现一次）和**题型版**（13 个题型块，如 “L2. Complete solution”“P3. Least squares”，块里按解题顺序放齐要用的公式）。两张都只写公式、各出普通版和高亮版，版面相同。再配一份 6 题模拟卷详解：每一步“原公式 → 代入值 → 代入计算”，原公式与两张纸逐字相同，右下角同时标出两张纸上的位置；CI 用 `scripts/check_sheet_formulas.py` 核对这 19 步。
+
+[按主题版](examples/formula-sheet/formula-sheet.pdf)（[高亮](examples/formula-sheet/formula-sheet_HL.pdf)） · [题型版](examples/formula-sheet/formula-sheet-bytype.pdf)（[高亮](examples/formula-sheet/formula-sheet-bytype_HL.pdf)） · [对照详解](examples/formula-sheet/solutions.pdf) · [源稿与说明](examples/formula-sheet/README.md)
+
+![按主题版与题型版公式纸的高亮版](examples/formula-sheet/preview-sheets.png)
+
 ## 快速开始
 
 ### 1. 安装 Skill

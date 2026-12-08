@@ -22,7 +22,8 @@
 \ifdefined\HLON
   \newcommand{\HL}[1]{\colorbox{hly}{#1}}
 \else
-  \newcommand{\HL}[1]{#1}
+  %% 普通版也放进同样大小的白底盒子：高亮盒子不能断行，两版必须在同一处换行，版面才完全相同
+  \newcommand{\HL}[1]{\colorbox{white}{#1}}
 \fi
 %% 小标题：标题 + 细线；只用 penalty/nobreak 防止孤立标题，不用 needspace（multicols* 中会挤出空页）
 \newcommand{\hd}[1]{\par\penalty-300\vspace{1.2pt}{\bfseries\small #1}\par\nobreak\vspace{-2.5pt}\rule{\linewidth}{0.3pt}\par\nobreak\vspace{-1pt}}

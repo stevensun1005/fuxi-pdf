@@ -106,16 +106,17 @@ Use $fuxi-pdf to turn these slides into a study PDF and a cheatsheet.
 
 You do not need to remember mode names. Missing page and language choices are asked first; existing explicit answers are reused. Specify everything up front to begin directly.
 
-## Choose pages and language independently
+## Choose pages, language and (for formula sheets) layout
 
 | Choice | Options | Behavior |
 | --- | --- | --- |
 | **Cheatsheet page budget** | One page / two pages / unlimited, or another explicit budget | One page means one printed face; a double-sided sheet has two pages. Keep essential conditions and document tradeoffs within the limit. |
 | **Language balance** | English-first / more Chinese explanation / full Chinese–English | The document's balance is not inferred from the chat language, source language or exam language. |
+| **Formula-sheet layout** (one or two pages) | By topic / by question type / both | By question type gives one block per kind of question, holding every formula needed in solving order; with both, worked solutions cite both locations. |
 
-If both choices are missing, ask them together. If only one is missing, ask only that one. Reuse clear answers. The study guide and cheatsheet can use different languages: **one page does not require English, and unlimited pages do not require bilingual text.**
+Ask all missing choices together. If only one is missing, ask only that one. Reuse clear answers. The study guide and cheatsheet can use different languages: **one page does not require English, and unlimited pages do not require bilingual text.**
 
-A one-page formula sheet normally uses landscape A4/Letter, multiple columns, narrow margins and black/blue/red to distinguish conditions, core formulas and important pitfalls. Double-sided sheets work the same way; when the exam allows formulas only, definitions become formulas and proofs become equality chains, and the same source can produce a plain and a highlighted version. Explicit style references and exam rules take precedence.
+A one-page formula sheet normally uses landscape A4/Letter, multiple columns, narrow margins and black/blue/red to distinguish conditions, core formulas and important pitfalls. Double-sided sheets work the same way; when the exam allows formulas only, definitions become formulas and proofs become equality chains, and the same source can produce a plain and a highlighted version. The sheet can be organised by topic (one place per formula) or by question type (one block per kind of question holding every formula needed to solve it), or both; worked solutions then cite both locations. Explicit style references and exam rules take precedence.
 
 ## Requests you can copy
 

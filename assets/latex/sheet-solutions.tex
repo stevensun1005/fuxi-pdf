@@ -4,6 +4,8 @@
 %%  每一步：原公式（与公式纸一字不差，右下角标位置）→ 代入值（每个字母等于多少）→ 代入计算
 %%  位置写法：Side N / 第 k 栏 / 公式纸上的粗体标题（可加“第 2 行”“表下一行”等）
 %%  核对：python scripts/check_sheet_formulas.py formula-sheet.tex sheet-solutions.tex --sheet-pdf formula-sheet.pdf
+%%  两张公式纸（按主题版 + 题型版）时 \fstep 写第三个参数，核对命令末尾加
+%%    --also-sheet formula-sheet-bytype.tex formula-sheet-bytype.pdf；位置总览表也分“原版 / 题型版”两列
 %% ══════════════════════════════════════════════════════════════════
 \documentclass[11pt]{article}
 \usepackage[letterpaper,margin=0.8in,headheight=14pt]{geometry}
@@ -39,8 +41,16 @@
 \newcommand{\rub}[1]{{\small\color{notegray}\textbf{评分建议（非官方）：}#1}\par}
 \newcommand{\trap}[1]{{\small\color{warn}\textbf{易错：}}{\small #1}\par}
 %% \fstep{公式纸位置}{原公式}：黄底框写原公式，右下角标位置
-\newcommand{\fstep}[2]{\par\smallskip\noindent\colorbox{yellow!28}{\parbox{\dimexpr\linewidth-2\fboxsep}{%
-  {\small\textbf{原公式}}\quad #2\par\vspace{1pt}\hfill{\footnotesize\color{teal!75!black}\textbf{公式纸 → }#1}}}\par}
+%% 同时用两张公式纸（如按主题版 + 题型版）时加第三个参数写第二张的位置，两个都标：
+%%   \fstep{Side 1 / 第 1 栏 / SRSWOR: mean, total}{$s.e.(\h\mu)=...$}{第 1 面 / S1. SRSWOR: CI}
+%% 第二张若是题型版，位置可只写“第 N 面 / 块编号. 块标题”；原公式须在两张纸上都一字不差
+\usepackage{xparse}
+\newcommand{\sheetone}{原版公式纸}\newcommand{\sheettwo}{题型版公式纸}
+\NewDocumentCommand{\fstep}{m m g}{\par\smallskip\noindent\colorbox{yellow!28}{\parbox{\dimexpr\linewidth-2\fboxsep}{%
+  {\small\textbf{原公式}}\quad #2\par\vspace{1pt}%
+  \IfNoValueTF{#3}{\hfill{\footnotesize\color{teal!75!black}\textbf{公式纸 → }#1}}%
+    {\hfill{\footnotesize\color{teal!75!black}\textbf{\sheetone{} → }#1}\par
+     \hfill{\footnotesize\color{teal!75!black}\textbf{\sheettwo{} → }#3}}}}\par}
 \newcommand{\vals}[1]{\par\noindent{\small\textbf{\color{teal!80!black}代入值：}}#1\par}
 \newcommand{\calc}{\par\noindent{\small\textbf{\color{teal!80!black}代入计算：}}}
 \setlist{itemsep=1pt,topsep=2pt}

@@ -14,7 +14,6 @@
 ## 随附模板
 
 - [LaTeX 完整模板](../assets/latex/template.tex) 与 [导言区](../assets/latex/preamble.tex)：同目录复制后修改；不与另一套导言区直接堆叠，避免命令冲突。
-- [简洁复习 LaTeX](../assets/review-template.tex)：可作为完整复习包的起点。
 - [Typst 完整模板](../assets/typst/template.typ) 与 [样式](../assets/typst/preamble.typ)：保持相对导入可解析。
 - Markdown：[章节](../assets/markdown/chapter-notes.md)、[期末](../assets/markdown/exam-review.md)、[科研](../assets/markdown/research-note.md)、[项目](../assets/markdown/project-summary.md)。
 

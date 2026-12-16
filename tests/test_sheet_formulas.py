@@ -23,10 +23,10 @@ class SheetFormulaTests(unittest.TestCase):
         self.assertEqual(totals['steps'], 6)  # Q1 two steps, Q2 one, Q3 three
 
     def test_spacing_fraction_style_and_highlight_wrappers_are_ignored(self):
-        self.assertEqual(norm(r'\HL{\B{$s.e.(\h\mu)=\h\sigma\sqrt{\tfrac{1-f}{n}}$}}'),
-                         norm(r'$s.e.(\h\mu) = \h\sigma\,\sqrt{\dfrac{1-f}{n}}$'))
+        self.assertEqual(norm(r'\HL{\B{$\se(\h\mu)=\h\sigma\sqrt{\tfrac{1-f}{n}}$}}'),
+                         norm(r'$\se(\h\mu) = \h\sigma\,\sqrt{\dfrac{1-f}{n}}$'))
         errors, _ = inspect(SHEET, solution('Side 1 / 第 1 栏 / SRSWOR: mean, total',
-                                            r'$s.e.(\h\mu) = \h\sigma\sqrt{\dfrac{1-f}{n}}$'))
+                                            r'$\se(\h\mu) = \h\sigma\sqrt{\dfrac{1-f}{n}}$'))
         self.assertEqual(errors, [])
 
     def test_underbrace_labels_are_annotations(self):
@@ -41,17 +41,17 @@ class SheetFormulaTests(unittest.TestCase):
 
     def test_table_lookup_in_formula_box_fails_with_a_hint(self):
         where = 'Side 1 / 第 1 栏 / Tests / CI (general)'
-        for formula in [r'CI: $\h\theta\pm c\cdot \h{sd}(\tl\theta)$，$1-\alpha=0.95\Rightarrow c=1.960$',
-                        r'CI: $\h\theta\pm c\cdot \h{sd}(\tl\theta)$（查表：95\% 那一列 c=1.960）',
-                        r'CI: $\h\theta\pm c\cdot \h{sd}(\tl\theta)$ (c = 1.960)',
-                        r'CI: $\h\theta\pm c\cdot \h{sd}(\tl\theta)$，$c$ = $1.960$',
-                        r'CI: $\h\theta\pm c\cdot \h{sd}(\tl\theta)$，由 t 表得 c = 2',
-                        r'CI: $\h\theta\pm c\cdot \h{sd}(\tl\theta)$，qt(.975, 8)',
-                        r'CI: $\h\theta\pm c\cdot \h{sd}(\tl\theta)$，ｃ＝２']:
+        for formula in [r'CI: $\h\theta\pm c\cdot \h{\SD}(\tl\theta)$，$1-\alpha=0.95\Rightarrow c=1.960$',
+                        r'CI: $\h\theta\pm c\cdot \h{\SD}(\tl\theta)$（查表：95\% 那一列 c=1.960）',
+                        r'CI: $\h\theta\pm c\cdot \h{\SD}(\tl\theta)$ (c = 1.960)',
+                        r'CI: $\h\theta\pm c\cdot \h{\SD}(\tl\theta)$，$c$ = $1.960$',
+                        r'CI: $\h\theta\pm c\cdot \h{\SD}(\tl\theta)$，由 t 表得 c = 2',
+                        r'CI: $\h\theta\pm c\cdot \h{\SD}(\tl\theta)$，qt(.975, 8)',
+                        r'CI: $\h\theta\pm c\cdot \h{\SD}(\tl\theta)$，ｃ＝２']:
             errors, _ = inspect(SHEET, solution(where, formula))
             self.assertTrue(errors and all(r'\vals' in e for e in errors), (formula, errors))
         # the sheet's own decimals and implications are still verbatim
-        errors, _ = inspect(SHEET, solution(where, r'CI: $\h\theta\pm c\cdot \h{sd}(\tl\theta)$;\ \ $p<0.05\Rightarrow$ reject $H_0$'))
+        errors, _ = inspect(SHEET, solution(where, r'CI: $\h\theta\pm c\cdot \h{\SD}(\tl\theta)$;\ \ $p<0.05\Rightarrow$ reject $H_0$'))
         self.assertEqual(errors, [])
 
     def test_sheet_text_with_numbers_may_be_joined_and_spaced(self):
@@ -64,7 +64,7 @@ class SheetFormulaTests(unittest.TestCase):
 
     def test_by_question_type_blocks_are_named_by_code(self):
         bytype = (ROOT / 'assets/latex/formula-sheet-bytype.tex').read_text(encoding='utf-8')
-        formula = r'$s.e.(\h\mu)=\h\sigma\sqrt{\tfrac{1-f}{n}}$'
+        formula = r'$\se(\h\mu)=\h\sigma\sqrt{\tfrac{1-f}{n}}$'
         for label in ['第 1 面 / S1. SRSWOR: CI', '第 1 面 / S1', 'Side 1 / 第 1 栏 / S1. SRSWOR: CI for',
                       'Side 1 / column 1 / S1']:
             self.assertEqual(inspect(bytype, solution(label, formula))[0], [], label)
@@ -80,7 +80,7 @@ class SheetFormulaTests(unittest.TestCase):
         def step(formula, second):
             return [('s.tex', r'\begin{document}' + '\n' +
                      rf'\fstep{{Side 1 / 第 1 栏 / SRSWOR: mean, total}}{{{formula}}}{{{second}}}' + '\n' + r'\vals{x}')]
-        ok = r'$s.e.(\h\mu)=\h\sigma\sqrt{\tfrac{1-f}{n}}$'
+        ok = r'$\se(\h\mu)=\h\sigma\sqrt{\tfrac{1-f}{n}}$'
         self.assertEqual(inspect(SHEET, step(ok, '第 1 面 / S1. SRSWOR: CI'), more_sheets=more)[0], [])
         # printed on the by-topic sheet only, so also citing the by-question-type sheet is wrong
         topic_only = r'$p<0.05\Rightarrow$ reject $H_0$'
@@ -94,7 +94,7 @@ class SheetFormulaTests(unittest.TestCase):
         self.assertEqual(inspect(SHEET, [('s.tex', two_args)])[0], [])
         self.assertEqual(inspect(SHEET, [('s.tex', two_args + '{题型版没有}')], more_sheets=more)[0], [])
         # wrapper and fraction-style differences between the two sheets are ignored
-        on_both = r'$Var(\tl\mu)=\R{(1-f)}\dfrac{\sigma^2}{n}$'
+        on_both = r'$\Var(\tl\mu)=\R{(1-f)}\dfrac{\sigma^2}{n}$'
         self.assertEqual(inspect(SHEET, step(on_both, '第 1 面 / S1'), more_sheets=more)[0], [])
         # a heading the second sheet lacks
         errors, _ = inspect(SHEET, step(ok, '第 1 面 / Q9. Nothing'), more_sheets=more)
@@ -171,7 +171,7 @@ class SheetFormulaTests(unittest.TestCase):
 
     def test_rewritten_formula_fails(self):
         errors, _ = inspect(SHEET, solution('Side 1 / 第 1 栏 / SRSWOR: mean, total',
-                                            r'$s.e.(\h\mu)=\h\sigma\sqrt{\tfrac{1}{n}}$'))
+                                            r'$\se(\h\mu)=\h\sigma\sqrt{\tfrac{1}{n}}$'))
         self.assertTrue(any('not on the sheet verbatim' in e for e in errors))
 
     def test_location_needs_side_column_and_a_real_heading(self):
@@ -211,6 +211,23 @@ class SheetFormulaTests(unittest.TestCase):
             for label in ['Side 2 / 第 4 栏 / SRSWOR: mean, total', 'Side 1 / 第 3 栏 / SRSWOR: mean, total']:
                 errors, _ = inspect(sheet, solution(label, '$c=d$'), sheet_pdf=pdf)
                 self.assertTrue(any('printed on Side 1, column 4' in e for e in errors), label)
+
+    def test_plain_highlight_box_has_no_background(self):
+        """A formula inside a tinted block must not sit on a white patch in the plain version."""
+        sheets = ['assets/latex/formula-sheet.tex', 'assets/latex/formula-sheet-bytype.tex',
+                  'examples/formula-sheet/formula-sheet.tex', 'examples/formula-sheet/formula-sheet-bytype.tex']
+        for relative in sheets:
+            with self.subTest(file=relative):
+                code = '\n'.join(line.split('%', 1)[0] for line in
+                                 (ROOT / relative).read_text(encoding='utf-8').splitlines())
+                plain = code[code.index(r'\ifdefined\HLON'):code.index(r'\fi', code.index(r'\ifdefined\HLON'))]
+                plain = plain[plain.index(r'\else'):]
+                self.assertIn(r'\setlength{\fboxrule}{0pt}\fbox{#1}', plain)
+                self.assertNotIn(r'\colorbox', plain)
+        for path in list((ROOT / 'assets').rglob('*.tex')) + list((ROOT / 'examples').rglob('*.tex')):
+            with self.subTest(file=path.name):
+                code = '\n'.join(line.split('%', 1)[0] for line in path.read_text(encoding='utf-8').splitlines())
+                self.assertNotIn(r'\colorbox{white}', code)
 
 
 if __name__ == '__main__':

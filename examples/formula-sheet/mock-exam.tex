@@ -127,7 +127,8 @@
 \fancyhead[R]{\small\color{notegray}Question paper (no answers)}
 \fancyfoot[C]{\small\color{notegray}Page \thepage\ of \pageref*{LastPage}}
 \renewcommand{\headrulewidth}{0.3pt}
-\AtEndDocument{\par\leftskip=0pt\rightskip=0pt\vspace{14pt}\begin{center}\small\color{notegray}--- End of paper ---\end{center}}
+\AtEndDocument{\par\leftskip=0pt\rightskip=0pt\nopagebreak[4]\vspace{10pt}\nopagebreak[4]%   结束语跟着最后一题，不单独占一页
+  {\centering\small\leavevmode\color{notegray}--- End of paper ---\par}}
 \setlist{itemsep=1pt,topsep=2pt}
 
 %% ---- 本卷设置 ----

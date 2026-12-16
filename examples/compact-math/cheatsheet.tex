@@ -19,6 +19,7 @@
   ItalicFont=*-italic,BoldItalicFont=*-bolditalic,Ligatures={TeX,NoCommon}]
 %% NoCommon: no fi/fl/ff glyphs, so copied or extracted words ("workflow") stay searchable.
 \setmathfont{texgyretermes-math.otf}
+\setmathfont{texgyretermes-math.otf}[version=bold,FakeBold=2]  % \boldmath in bold headings (Termes Math has no bold)
 \usepackage{xeCJK}
 \setCJKmainfont{Microsoft YaHei}[BoldFont={Microsoft YaHei Bold}]
 %% Typeset these with the Latin font, not as CJK punctuation.
@@ -41,16 +42,18 @@
 %% Topic heading: number + title with the source tag flush right on the same line
 %% when both fit; otherwise the tag ends the hairline under the title. The heading
 %% can never be separated from the first line of its topic.
+%% Own box registers: \boldmath (bold math in the title) reuses the scratch boxes 0 and 2.
+\newsavebox{\topichead}\newsavebox{\topictag}
 \newcommand{\topic}[3]{\par\penalty-300\vspace{2.2pt plus 1.5pt}%
-  \setbox0=\hbox{\fontsize{9.1}{10}\selectfont\bfseries #1\ #2}%
-  \setbox2=\hbox{\src{#3}}%
-  \ifdim\dimexpr\wd0+\wd2+0.6em\relax<\linewidth
-    \hbox to\linewidth{\box0\hfil\box2}%
+  \sbox\topichead{\fontsize{9.1}{10}\selectfont\bfseries\boldmath #1\ #2}%
+  \sbox\topictag{\src{#3}}%
+  \ifdim\dimexpr\wd\topichead+\wd\topictag+0.6em\relax<\linewidth
+    \hbox to\linewidth{\usebox\topichead\hfil\usebox\topictag}%
     \nobreak\nointerlineskip\vskip1.3pt{\color{fg}\hrule height 0.3pt}%
   \else
-    \hbox to\linewidth{\box0\hfil}%
+    \hbox to\linewidth{\usebox\topichead\hfil}%
     \nobreak\nointerlineskip\vskip1.1pt
-    \hbox to\linewidth{{\color{fg}\leaders\hrule height 2.1pt depth -1.8pt\hfil}\kern2pt\box2}%
+    \hbox to\linewidth{{\color{fg}\leaders\hrule height 2.1pt depth -1.8pt\hfil}\kern2pt\usebox\topictag}%
   \fi
   \nobreak\nointerlineskip\vskip1.5pt}
 %% Formula line: its own line, small indent, hanging indent if it wraps.
@@ -86,7 +89,7 @@
 \hfill{\fontsize{7.2}{9}\selectfont\color{fg}MIT OCW · Gilbert Strang · 2011 · Adapted by fuxi-pdf · \licence}\par
 {\fontsize{6.8}{8}\selectfont
 Scope: Unit I + Unit II through Cramer’s rule and volume (not an official exam scope).
-Real $A\in\RR^{m\times n}$, $r=\rank A$, $R=\rref(A)$, $C(A)$ column space, $N(A)$ nullspace; [Sxx pN–M] = summary Sxx, PDF pages N–M.
+Real $A\in\RR^{m\times n}$, $r=\rank A$, $R=\rref(A)$, $C(A)$ column space, $N(A)$ nullspace; [Sxx pN–M]: summary Sxx, PDF pages N–M.
 Black: explanations · \B{blue: key formulas} · \R{red: conditions \& traps}.\par}
 \vspace{0.3pt}
 \raggedcolumns % natural column heights, no stretched gaps
@@ -100,7 +103,7 @@ Black: explanations · \B{blue: key formulas} · \R{red: conditions \& traps}.\p
 \topic{02}{Products and transposes}{S04 p1–3; S05 p1}
 $A_{m\times n}B_{n\times k}$ is $m\times k$ (inner sizes agree).
 \fl{\B{$(AB)_{ij}=\sum_{\ell=1}^n a_{i\ell}b_{\ell j}$}}
-Columns of $AB$ combine columns of $A$; rows combine rows of $B$; column\,×\,row:
+Columns of $AB$ combine columns of $A$; rows combine rows of $B$; column\,$\times$\,row:
 \fl{$AB=\sum_{\ell=1}^n A_{:,\ell}\,B_{\ell,:}$\ \ (rank-one pieces)}
 \fl{\B{$(AB)\T=B\T A\T$}}
 \fl{\R{$A,B$ invertible}: \B{$(AB)^{-1}=B^{-1}A^{-1}$}}
@@ -119,7 +122,7 @@ Cost, dense $n\times n$: factor $\approx\tfrac13n^3$; each new $b$ $\approx n^2$
 \ex{Source ex.:} $\sm{2&1\\8&7}=\sm{1&0\\4&1}\sm{2&1\\0&3}$,\ $\ell_{21}=\tfrac82=4$.
 \watch{permute $b$ too; check $LU=PA$.}
 
-\topic{04}{Invertibility and 2×2 inverse}{S04 p2–3; S09 p2–3; S19 p2; S21 p1}
+\topic{04}{Invertibility and $2\times2$ inverse}{S04 p2–3; S09 p2–3; S19 p2; S21 p1}
 \fl{\R{$A$ square}: \B{$A^{-1}$ exists $\Leftrightarrow r=n\Leftrightarrow N(A)=\{0\}$}}
 \fl{\B{$\Leftrightarrow\det A\ne0\Leftrightarrow R=I$} $\Leftrightarrow$ columns: a basis of $\RR^n$}
 \fl{$\Leftrightarrow$ $Ax=b$ has exactly one solution for \emph{every} $b$}
@@ -138,7 +141,7 @@ Intersections are subspaces; a union of two different lines through $0$ is not.
 
 \columnbreak
 \topic{06}{RREF, rank and nullspace}{S08 p1–2; S09 p1–3}
-$r$ = number of pivots; $n-r$ free variables. Special solution: one free variable $=1$, the others $0$, solve for the pivots. They form a basis of $N(A)$:
+$r$: number of pivots; $n-r$ free variables. Special solution: one free variable $=1$, the others $0$, solve for the pivots. They form a basis of $N(A)$:
 \fl{\B{$\dim N(A)=n-r$},\ \ $r=\dim C(A)=\dim C(A\T)$}
 \fl{\R{pivot columns first}: \B{$R=\bm{I&F\\0&0}$},\ \ $N=\bm{-F\\I}$,\ \ $RN=0$}
 \ex{Authored ex.:} $R=\sm{1&2&0\\0&0&1}$, free $x_2=t$: $x=t(-2,1,0)\T$.
@@ -196,12 +199,12 @@ Its columns are multiples of $u$. Rank-1 matrices are not a subspace: a sum of t
 \topic{11}{Graphs and network matrices}{S12 p3; S13 p1–4}
 Incidence $B$ ($e\times v$): a row per edge, a column per node. Edge $i\to j$: $-1$ in column $i$, $+1$ in column $j$.
 \fl{\R{connected}: \B{$\rank B=v-1$},\ \ $N(B)=\spn\{\mathbf 1\}$}
-\fl{\R{connected}: \B{$\dim N(B\T)=e-v+1$} = $\ell$ (loops)}
+\fl{\R{connected}: \B{$\dim N(B\T)=e-v+1$}${}=\ell$ (loops)}
 \fl{\R{connected}: Euler's formula \B{$v-e+\ell=1$}}
 A tree: $v-1$ edges, no loops. $x$: node potentials; $d=Bx$: differences $x_j-x_i$; $y$: edge currents; $f$: current sources; $G=\diag(c_k)$: conductances.
 \fl{$y=Gd$,\ \ current law $B\T y=f$,\ \ \B{$B\T GBx=f$}}
 $B\T GB$ is symmetric and singular, with the same nullspace $\spn\{\mathbf 1\}$ as $B$: ground one node ($x_v=0$).
-\watch{rows = edges, columns = nodes; the sign of each current depends on the edge directions chosen.}
+\watch{one row per edge, one column per node; the sign of each current depends on the edge directions chosen.}
 
 \topic{12}{Orthogonality and normal equations}{S15 p1–2; S17 p3}
 \fl{\B{$u\perp v\Leftrightarrow u\T v=0$}\ $\Leftrightarrow\|u+v\|^2=\|u\|^2+\|v\|^2$}
@@ -273,10 +276,10 @@ Minor $M_{ij}$: delete row $i$, column $j$. Signs: checkerboard, $+$ at $(1,1)$;
 \watch{the $3\times3$ diagonal shortcut fails for $4\times4$.}
 
 \topic{19}{Inverse, Cramer and volume}{S21 p1–4}
-\fl{$C$ = cofactors: \B{$AC\T=(\det A)I$}}
+\fl{$C$: cofactors, \B{$AC\T=(\det A)I$}}
 \fl{\R{$\det A\ne0$}: \B{$A^{-1}=\dfrac{C\T}{\det A}$},\ \ \B{$x_j=\dfrac{\det A_j}{\det A}$}}
 $A_j$: \emph{column} $j$ replaced by $b$ (elimination is cheaper).
-\fl{box with edges = rows of $A$: volume $=|\det A|$}
+\fl{box spanned by the rows of $A$: volume $=|\det A|$}
 \fl{triangle with edges $u,v$: area $=\tfrac12|\det[\,u\ \ v\,]|$}
 \fl{vertices $(x_k,y_k)$: area $=\tfrac12\Bigl|\det\sm{x_1&y_1&1\\x_2&y_2&1\\x_3&y_3&1}\Bigr|$}
 \ex{Authored ex.:} edges $(2,0),(1,3)$: box $6$, triangle $3$.\par

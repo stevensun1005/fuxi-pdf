@@ -23,15 +23,16 @@
 \ifdefined\HLON
   \newcommand{\HL}[1]{{\setlength{\fboxsep}{0.5pt}\colorbox{hly}{#1}}}
 \else
-  %% 普通版也放进同样大小的白底盒子：高亮盒子不能断行，两版必须在同一处换行，版面才完全相同
-  \newcommand{\HL}[1]{{\setlength{\fboxsep}{0.5pt}\colorbox{white}{#1}}}
+  %% 普通版放进同样大小的透明盒子（无边框的 \fbox，不涂底色）：高亮盒子不能断行，两版必须在同一处换行，版面才完全相同；
+  %% 不用 \colorbox{white}，否则公式在浅蓝等有底色的框里会露出一块白底
+  \newcommand{\HL}[1]{{\setlength{\fboxsep}{0.5pt}\setlength{\fboxrule}{0pt}\fbox{#1}}}
 \fi
 %% 大段标题：粗横线 + 蓝色大写标题；needspace 让标题至少带几行内容一起换栏
 \newcommand{\sd}[1]{\par\needspace{4\baselineskip}\penalty-500\vspace{2pt}\noindent{\color{fb}\rule[0.6ex]{\linewidth}{0.8pt}}\par\nobreak
-  \noindent{\bfseries\color{fb}#1}\par\nobreak}
+  \noindent{\bfseries\boldmath\color{fb}#1}\par\nobreak}
 %% 题型块标题：浅蓝底色条；needspace 防止块标题孤零零留在栏底（编译后检查没有挤出大片空白栏或空页）
 \newcommand{\blk}[1]{\par\needspace{3\baselineskip}\penalty-200\vspace{1.6pt}\noindent\colorbox{tb}{\parbox{\dimexpr\linewidth-2\fboxsep}{%
-  \raggedright\bfseries\small #1}}\par\nobreak\vspace{0.3pt}}
+  \raggedright\bfseries\boldmath\small #1}}\par\nobreak\vspace{0.3pt}}
 %% 块末尾的补充内容：一条细横线隔开，不另起标题
 \newcommand{\rulesep}{\par\vspace{1.5pt}\noindent\rule{\linewidth}{0.5pt}\par\nobreak\vspace{0.5pt}}
 \setlength{\columnsep}{7pt}\setlength{\columnseprule}{0.3pt}
@@ -39,42 +40,63 @@
 \setlength{\abovedisplayskip}{1pt}\setlength{\belowdisplayskip}{1pt}
 \setlength{\abovedisplayshortskip}{0pt}\setlength{\belowdisplayshortskip}{0pt}
 \pagestyle{empty}
+%% ── fuxi-pdf 姓名 开始（template / sheet-solutions / formula-sheet / formula-sheet-bytype / preamble 同一段；宏与 mock-exam 的考生宏相同）──
+%%  做给谁就印谁：\candidatename{Alex Chen}（或 \candidatename[姓][名]{全名}）、\candidateid{a2chen}，默认都空
+%%  来源顺序：用户明说的名字（“做给朋友 …”“put NAME on it”）> 用户交来的本人考卷 / 样卷上印的姓名与 user id > 留空
+%%  不从账号邮箱、git 配置、文件路径或以前的会话里猜；真实姓名不写进公开仓库和示例
+%%  空着时什么都不印；设了就印在封面和页脚（公式纸印在页顶 Name / ID# 线上）。\withcandidate{..} 只在设了时排出 ..
+\NewDocumentCommand{\candidatename}{o o m}{\def\CandidateName{#3}%
+  \IfValueTF{#1}{\def\CandidateLast{#1}}{\def\CandidateLast{}}\IfValueTF{#2}{\def\CandidateFirst{#2}}{\def\CandidateFirst{}}}
+\candidatename{}
+\newcommand{\candidateid}[1]{\def\CandidateID{#1}}\candidateid{}
+\newcommand{\candidatefoot}{\ifx\CandidateName\empty\CandidateID\else
+  \CandidateName\ifx\CandidateID\empty\else\ (\CandidateID)\fi\fi}
+\newcommand{\withcandidate}[1]{\ifx\CandidateName\empty\ifx\CandidateID\empty\else#1\fi\else#1\fi}
+%%  封面上名字前的标签按成品语言（同二维码标签）：默认 \candidatelabelzh；英文成品 \renewcommand{\candidatelabel}{\candidatelabelen}
+\newcommand{\candidatelabelzh}{姓名：}
+\newcommand{\candidatelabelen}{Prepared for:\ }
+\newcommand{\candidatelabel}{\candidatelabelzh}
+%% \candidatename{Alex Chen}\candidateid{a2chen}   % 只用上面允许的来源；不知道就不写
+%% ── fuxi-pdf 姓名 结束 ──
+%% 页顶 Name / ID# 填写线：没设 \candidatename / \candidateid 时就是原来的空线；设了就写在线上，线长不变、版面不动
+\newcommand{\namefill}[2]{\ifx#2\empty\else\makebox[0pt][l]{\raisebox{0.8pt}{\,#2}}\fi\rule{#1}{0.3pt}}
 \newcommand{\tl}{\widetilde}\newcommand{\h}{\widehat}
+\DeclareMathOperator{\Var}{Var}\DeclareMathOperator{\Cov}{Cov}\DeclareMathOperator{\bias}{bias}\DeclareMathOperator{\MSE}{MSE}\DeclareMathOperator{\se}{s.e.}\DeclareMathOperator{\SD}{sd}\newcommand{\E}{\mathbb{E}}   % 统计记号用直立算子，不写斜体 $Var$、$s.e.$
 \begin{document}
 %% 题型版查找快，可比按主题版稍大一号；排不下时先删重复解释，不靠缩字
 \fontsize{9.2pt}{10.5pt}\selectfont\raggedright
-{\bfseries COURSE --- Test N Formula Sheet (by question type)}\hfill Name: \rule{2in}{0.3pt}\quad ID\#: \rule{1.2in}{0.3pt}\par\vspace{1pt}
+{\bfseries COURSE --- Test N Formula Sheet (by question type)}\hfill Name: \namefill{2in}{\CandidateName}\quad ID\#: \namefill{1.2in}{\CandidateID}\par\vspace{1pt}
 \begin{multicols*}{4}
 
 %==================== 第一部分 ====================
 \sd{INFERENCE}
 %% 块内按解题顺序：要算的量 → 估计量 → s.e. → 检验 / CI → 结论
 \blk{I1. Test / CI for any $\theta$}
-$\h\theta$,\ $\h{sd}(\tl\theta)$;\ \ $df=\#\text{obs}-\#\text{param}$\\
-\HL{\B{$d=\dfrac{|\h\theta-\theta_0|}{\h{sd}(\tl\theta)}$,\ $p=P(|t_{df}|\ge d)$}}\\
-\HL{\B{CI: $\h\theta\pm c\cdot\h{sd}(\tl\theta)$}},\ $c=$\,\texttt{qt}$(1-\tfrac\alpha2,df)$\\
+$\h\theta$,\ $\h{\SD}(\tl\theta)$;\ \ $df=\#\text{obs}-\#\text{param}$\\
+\HL{\B{$d=\dfrac{|\h\theta-\theta_0|}{\h{\SD}(\tl\theta)}$,\ $p=P(|t_{df}|\ge d)$}}\\
+\HL{\B{CI: $\h\theta\pm c\cdot\h{\SD}(\tl\theta)$}},\ $c=$\,\texttt{qt}$(1-\tfrac\alpha2,df)$\\
 $p<\alpha\Leftrightarrow\theta_0\notin$ CI $\Rightarrow$ reject $H_0$
 
 \sd{SURVEY SAMPLING}
 \blk{S1. SRSWOR: CI for $\mu$, $\tau$}
 $f=\tfrac nN$;\ \B{$\h\mu=\bar y$},\ \B{$\h\sigma^2=\tfrac{\sum_s(y_i-\bar y)^2}{n-1}$}\\
-\B{$Var(\tl\mu)=\R{(1-f)}\tfrac{\sigma^2}{n}$},\ \HL{\B{$s.e.(\h\mu)=\h\sigma\sqrt{\tfrac{1-f}{n}}$}}\\
-$\h\tau=N\h\mu$,\ $s.e.(\h\tau)=N\,s.e.(\h\mu)$;\ \ CI: $\h\mu\pm c\cdot s.e.(\h\mu)$
+\B{$\Var(\tl\mu)=\R{(1-f)}\tfrac{\sigma^2}{n}$},\ \HL{\B{$\se(\h\mu)=\h\sigma\sqrt{\tfrac{1-f}{n}}$}}\\
+$\h\tau=N\h\mu$,\ $\se(\h\tau)=N\,\se(\h\mu)$;\ \ CI: $\h\mu\pm c\cdot \se(\h\mu)$
 
 \blk{S2. SRSWOR sample size (CI $\pm\ell$)}
 \HL{\B{$n=\Big(\dfrac1N+\dfrac{\ell^2}{c^2\h\sigma^2}\Big)^{-1}$}};\ \ $\tau$: $\ell_\mu=\ell_\tau/N$
 
 %% 证明写成不带文字的连等式，一步一行，续行缩进；和按主题版同一条公式时逐字照搬（这里与 formula-sheet.tex 相同）
-\blk{S3. Proof: $Var(\tl\mu)$ (indicators)}
-$Var(\tl\mu)$:\ \ $\tfrac1{n^2}Var\big(\textstyle\sum_i I_iy_i\big)$\\
-\quad $\tfrac1{n^2}\big[\textstyle\sum_i y_i^2Var(I_i)+\sum_{i\ne j}y_iy_jCov(I_i,I_j)\big]$\\
+\blk{S3. Proof: $\Var(\tl\mu)$ (indicators)}
+$\Var(\tl\mu)$:\ \ $\tfrac1{n^2}\Var\big(\textstyle\sum_i I_iy_i\big)$\\
+\quad $\tfrac1{n^2}\big[\textstyle\sum_i y_i^2\Var(I_i)+\sum_{i\ne j}y_iy_j\Cov(I_i,I_j)\big]$\\
 \quad \HL{$(1-f)\tfrac{\sigma^2}{n}$}
 
 %==================== 工具块（大标题卡在栏底时可去掉，只留块标题） ====================
 \blk{X1. Algebra for proofs}
-$bias(\tl\theta)=E(\tl\theta)-\theta$;\ \ \HL{$MSE=Var+bias^2$}\\
-$Cov(\textstyle\sum a_iX_i,\sum b_jY_j)=\sum_{i,j}a_ib_jCov(X_i,Y_j)$;\ \ $E(X^2)=Var(X)+E(X)^2$\\
-$g(\tl X)\approx g(\mu)+g'(\mu)(\tl X-\mu)$;\ \ \HL{$Var(g(\tl X))\approx g'(\mu)^2Var(\tl X)$}
+$\bias(\tl\theta)=\E(\tl\theta)-\theta$;\ \ \HL{$\MSE=\Var+\bias^2$}\\
+$\Cov(\textstyle\sum a_iX_i,\sum b_jY_j)=\sum_{i,j}a_ib_j\Cov(X_i,Y_j)$;\ \ $\E(X^2)=\Var(X)+\E(X)^2$\\
+$g(\tl X)\approx g(\mu)+g'(\mu)(\tl X-\mu)$;\ \ \HL{$\Var(g(\tl X))\approx g'(\mu)^2\Var(\tl X)$}
 \rulesep
 %% 横线下方的补充内容没有标题；详解里写“X1 下方横线后”
 $\sum_s(y_i-c)^2=\sum_s(y_i-\bar y)^2+n(\bar y-c)^2$;\ \ $\sum_{i\ne j}a_ia_j=(\sum a_i)^2-\sum a_i^2$

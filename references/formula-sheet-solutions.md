@@ -10,24 +10,26 @@
 2. **代入值**：逐个写出公式里每个字母等于多少，以及这个数从哪里来（题目给的、查表得的，或上一步算出的）。查表值写在这里并标“查表”，例如 `$c=1.960$（查表：$1-\alpha=0.95$ 那一列对应 $c=1.960$）`，不写进原公式。
 3. **代入计算**：把数字原样代进原公式，一步一行，等号对齐，最后写结果、单位和取舍位数。
 
+代入值、题目原文框和英文答案框里的字母、算式和数值关系同样写成 `$...$`（`$n=100$`、`$f=n/N$`、`$52.0\pm1.960(0.780)$`），不写 `n = 100`、`±`、`×` 这类纯文本；统计记号用模板里定义的直立算子 `\Var`、`\Cov`、`\E`、`\se`、`\SD`、`\bias`、`\MSE`（排出 Var、s.e.），不写会排成斜体乘积的 `$Var$`、`$s.e.$`；交付前对详解跑 `scripts/check_inline_math.py`。
+
 查表值最容易混进原公式框：
 
 ```latex
 % 错：查表结果写进了原公式框
-\fstep{Side 1 / 第 1 栏 / Tests / CI (general)}{CI: $\h\theta\pm c\cdot \h{sd}(\tl\theta)$，$1-\alpha=0.95\Rightarrow c=1.960$}
+\fstep{Side 1 / 第 1 栏 / Tests / CI (general)}{CI: $\h\theta\pm c\cdot \h{\SD}(\tl\theta)$，$1-\alpha=0.95\Rightarrow c=1.960$}
 % 对：原公式框只抄纸上的式子，查表放进代入值
-\fstep{Side 1 / 第 1 栏 / Tests / CI (general)}{CI: $\h\theta\pm c\cdot \h{sd}(\tl\theta)$}
-\vals{$\h\theta=52.0$，$\h{sd}(\tl\theta)=0.7797$；$c=1.960$（查表：$1-\alpha=0.95$ 那一列对应 $c=1.960$）}
+\fstep{Side 1 / 第 1 栏 / Tests / CI (general)}{CI: $\h\theta\pm c\cdot \h{\SD}(\tl\theta)$}
+\vals{$\h\theta=52.0$，$\h{\SD}(\tl\theta)=0.7797$；$c=1.960$（查表：$1-\alpha=0.95$ 那一列对应 $c=1.960$）}
 ```
 
 位置标签写成 `Side N / 第 k 栏 / 公式纸上的粗体标题`，需要时补“第 2 行”“表下一行”“栏底部”。Side 1、Side 2 是正反面（PDF 第 1、2 页），栏从左往右数。一步用到两处时，两个位置都写，用“；”分开。英文详解写成 `Side N / column k / heading`。
 
 ```latex
-\fstep{Side 1 / 第 1 栏 / SRSWOR: mean, total（第 2 行）}{$s.e.(\h\mu)=\h\sigma\sqrt{\tfrac{1-f}{n}}$}
+\fstep{Side 1 / 第 1 栏 / SRSWOR: mean, total（第 2 行）}{$\se(\h\mu)=\h\sigma\sqrt{\tfrac{1-f}{n}}$}
 \vals{$\h\sigma=8.0$（样本标准差），$n=100$，$f=n/N=100/2000=0.05$}
 \calc
 \begin{align*}
-s.e.(\h\mu)&=8.0\sqrt{\tfrac{1-0.05}{100}}=8.0\times0.09747=0.7797
+\se(\h\mu)&=8.0\sqrt{\tfrac{1-0.05}{100}}=8.0\times0.09747=0.7797
 \end{align*}
 ```
 
@@ -36,7 +38,7 @@ s.e.(\h\mu)&=8.0\sqrt{\tfrac{1-0.05}{100}}=8.0\times0.09747=0.7797
 用户同时有按主题版（下面也叫“原版”）和题型版两张公式纸（见 [两种排法](compact-cheatsheet.md#两种排法按主题版与题型版)）时，每一步两个位置都写：`\fstep` 的第三个参数写题型版的位置，模板会分两行印成“原版公式纸 → …”“题型版公式纸 → …”。第三个参数紧跟在第二个参数后面写（同一行或下一行，中间不要空行）。
 
 ```latex
-\fstep{Side 1 / 第 1 栏 / SRSWOR: mean, total}{$s.e.(\h\mu)=\h\sigma\sqrt{\tfrac{1-f}{n}}$}{第 1 面 / S1. SRSWOR: CI}
+\fstep{Side 1 / 第 1 栏 / SRSWOR: mean, total}{$\se(\h\mu)=\h\sigma\sqrt{\tfrac{1-f}{n}}$}{第 1 面 / S1. SRSWOR: CI}
 ```
 
 - 题型版的位置写“第 N 面 / 块编号. 块标题”，栏可以不写（块编号已经能定位）；也可以写全 `Side N / 第 k 栏 / 编号`。按主题版的位置必须写栏。

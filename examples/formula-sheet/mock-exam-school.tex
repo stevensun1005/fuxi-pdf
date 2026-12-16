@@ -1,0 +1,361 @@
+% !TEX program = xelatex
+%% ══════════════════════════════════════════════════════════════════
+%%  演示：照“学校考卷格式”排的题目卷（\coverstyle{school}），配 solutions.tex 详解
+%%  题目、分值、作答空间与 mock-exam.tex 完全相同（同一套 6 题、32 分）；只换封面和页眉页脚
+%%  学校、课程、时间、讲师、考生都是虚构占位：Example University 不是真实学校，Alex Chen / a2chen 不是真人；
+%%    考试编号栏留空（\examid{\blankfield}），座位栏留空，没有校徽、条形码或官方二维码
+%%  原卷官方二维码的位置（右上角）放指向本 skill 的二维码（英文标签）；标题下和每页页脚第二行有练习标记
+%%  核对：python scripts/check_mock_exam.py examples/formula-sheet/mock-exam-school.tex examples/formula-sheet/solutions.tex
+%%  题目为本项目自编练习，不是 MIT 或任何学校的官方试题；许可 CC BY-NC-SA 4.0，见 README.md
+%% ══════════════════════════════════════════════════════════════════
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.8in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,mathtools,booktabs,array}
+\usepackage{xeCJK}
+\IfFontExistsTF{Microsoft YaHei}{\setCJKmainfont{Microsoft YaHei}}{%
+  \IfFontExistsTF{Noto Sans CJK SC}{\setCJKmainfont{Noto Sans CJK SC}}{\setCJKmainfont{SimSun}}}
+\usepackage{xcolor,fancyhdr,enumitem,multicol,lastpage}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+\usepackage{needspace,graphicx}
+%% ── fuxi-pdf 二维码 开始（template / sheet-solutions / mock-exam 同一段；逐页精讲等自写文档也整段复制）──
+%%  封面或第一页放一次 \skillqr：约 2 cm 的二维码 + 一行标签 + 网址，指向本 skill 的仓库
+%%  用户说不要（“不要二维码”“remove the QR code”）就改成 \skillqrfalse：二维码、文字和留白一起去掉
+%%  标签按成品语言：默认 \skillqrzh；英文成品 \renewcommand{\skillqrlabel}{\skillqren}；
+%%    双语可写 \renewcommand{\skillqrlabel}{\skillqrzh\\\skillqren}
+%%  带进考场的资料（公式纸、单页 cheatsheet、考场册）不放
+%%  网址固定用 Latin Modern Mono（lmtt）：Consolas 等等宽字体的连字符复制出来是 U+2010，网址会错
+\usepackage{qrcode}
+\newif\ifskillqr \skillqrtrue   % 用户不要二维码时改成 \skillqrfalse
+\providecolor{skillqrgray}{HTML}{5A6B70}
+\newcommand{\skillqrurl}{https://github.com/stevensun1005/fuxi-pdf}
+\newcommand{\skillqrzh}{用 fuxi-pdf 制作\enspace$\cdot$\enspace 扫码获取这个 skill}
+\newcommand{\skillqren}{Made with fuxi-pdf\enspace$\cdot$\enspace scan to get the skill}
+\newcommand{\skillqrlabel}{\skillqrzh}
+\newcommand{\skillqr}{\ifskillqr\mbox{%
+  $\vcenter{\hbox{\color{black}\qrcode[height=2cm,level=M]{\skillqrurl}}}$\hspace{3mm}%
+  $\vcenter{\hbox{\color{skillqrgray}\footnotesize\renewcommand{\arraystretch}{1.15}%
+    \begin{tabular}{@{}l@{}}\skillqrlabel\\
+    {\scriptsize\fontfamily{lmtt}\selectfont\ifdefined\href\href{\skillqrurl}{github.com/stevensun1005/fuxi-pdf}%
+      \else github.com/stevensun1005/fuxi-pdf\fi}\end{tabular}}}$}\fi}
+%% ── fuxi-pdf 二维码 结束 ──
+%% 学校格式封面用的竖排版本：二维码在上、两行小字在下，放在右上角学校原二维码的位置，大小与之相当
+\newcommand{\skillqrstack}{\ifskillqr\parbox[t]{3.1cm}{\vspace{0pt}\centering
+  {\color{black}\qrcode[height=2.4cm,level=M]{\skillqrurl}}\par\vspace{3pt}%
+  {\color{skillqrgray}\fontsize{6pt}{7.2pt}\selectfont\skillqrlabel\par\vspace{1pt}
+  \fontfamily{lmtt}\selectfont\ifdefined\href\href{\skillqrurl}{github.com/stevensun1005/\\fuxi-pdf}%
+    \else github.com/stevensun1005/\\fuxi-pdf\fi\par}}\fi}
+\definecolor{teal}{HTML}{146B72}
+\definecolor{ink}{HTML}{20262D}
+\definecolor{notegray}{HTML}{5A6B70}
+\color{ink}
+\linespread{1.15}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+%% ---- 与详解相同的记号宏 ----
+\newcommand{\bm}[1]{\begin{bmatrix}#1\end{bmatrix}}
+%% ---- 封面信息 ----
+\newif\ifofficial \officialfalse
+\newif\ifnameline \namelinetrue
+\newsavebox{\skillqrbox}
+\newcommand{\coursename}[1]{\def\CourseName{#1}}\coursename{COURSE}
+\newcommand{\setname}[1]{\def\SetName{#1}}\setname{Mock Test}
+\newcommand{\examtime}[1]{\def\ExamTime{#1}}\examtime{}
+\newcommand{\totalmarks}[1]{\def\TotalMarks{#1}}\totalmarks{}
+\newcommand{\allowedaids}[1]{\def\AllowedAids{#1}}\allowedaids{None.}
+\newcommand{\providedvalues}[1]{\def\ProvidedValues{#1}}\let\ProvidedValues\relax
+\newcommand{\designnote}{\ifofficial\else\ {\small\color{notegray}(练习设计 / practice design, not official)}\fi}
+%% 考生：默认空
+\NewDocumentCommand{\candidatename}{o o m}{\def\CandidateName{#3}%
+  \IfValueTF{#1}{\def\CandidateLast{#1}}{\def\CandidateLast{}}\IfValueTF{#2}{\def\CandidateFirst{#2}}{\def\CandidateFirst{}}}
+\candidatename{}
+\newcommand{\candidateid}[1]{\def\CandidateID{#1}}\candidateid{}
+\newcommand{\candidatefoot}{\ifx\CandidateName\empty\CandidateID\else
+  \CandidateName\ifx\CandidateID\empty\else\ (\CandidateID)\fi\fi}
+%% \fitwidth{宽度}{内容}：内容比宽度宽时整体缩小到这个宽度（长姓名不压线、不出框）
+\newsavebox{\fitwidthbox}\newlength{\fitwidthlen}
+\newcommand{\fitwidth}[2]{\setlength{\fitwidthlen}{\dimexpr#1\relax}\sbox\fitwidthbox{#2}%
+  \ifdim\wd\fitwidthbox>\fitwidthlen\resizebox{\fitwidthlen}{!}{\usebox\fitwidthbox}\else\usebox\fitwidthbox\fi}
+%% 填空栏：没有值印横线；有值把值印在横线上（只占这一行剩下的宽度，太长就缩小）
+\newsavebox{\fieldlabelbox}
+\newcommand{\fieldline}[2]{\sbox\fieldlabelbox{#1\ }\usebox\fieldlabelbox\ifx#2\empty\else
+  \makebox[0pt][l]{\raisebox{1.5pt}{\fitwidth{\linewidth-\wd\fieldlabelbox-0.3em}{\ #2}}}\fi\hrulefill}
+\newcommand{\blankfield}{\rule{3.5cm}{0.4pt}}
+\newcommand{\instructions}[1]{\def\ExamInstructions{#1}}
+\instructions{%
+  \item Answer every question in the space provided; use the back of a page if you need more room.
+  \item Show your working: marks are given for method as well as for the final answer.
+  \ifx\TotalMarks\empty\else
+  \item Marks for each question are shown in brackets, e.g.\ [6 marks]; part marks at the right, e.g.\ [2].\fi}
+%% 学校格式封面的信息；空的行不印
+\newcommand{\coverstyle}[1]{\def\CoverStyle{#1}}\coverstyle{simple}
+\def\CoverStyleSchool{school}
+\newcommand{\institution}[1]{\def\Institution{#1}}\institution{INSTITUTION}
+\newcommand{\examkind}[1]{\def\ExamKind{#1}}\examkind{Final}
+\newcommand{\examterm}[1]{\def\ExamTerm{#1}}\examterm{TERM}
+\newcommand{\coursecode}[1]{\def\CourseCode{#1}}\coursecode{COURSE}
+\newcommand{\coursetitle}[1]{\def\CourseTitle{#1}}\coursetitle{Course Title}
+\newcommand{\covertitle}[1]{\def\CoverTitle{#1}}\covertitle{\CourseCode\ (\ExamTerm): \CourseTitle: \ExamKind\ Exam}
+\newcommand{\exammode}[1]{\def\ExamMode{#1}}\exammode{}
+\newcommand{\examdate}[1]{\def\ExamDate{#1}}\examdate{}
+\newcommand{\examid}[1]{\def\ExamID{#1}}\examid{}
+\newcommand{\examsections}[1]{\def\ExamSections{#1}}\examsections{}
+\newcommand{\instructors}[1]{\def\Instructors{#1}}\instructors{}
+\newcommand{\practicenote}[1]{\def\PracticeNote{#1}}\practicenote{Practice exam prepared with fuxi-pdf --- not an official exam}
+\newcommand{\schoolhead}[3]{\def\SchoolHeadL{#1}\def\SchoolHeadC{#2}\def\SchoolHeadR{#3}}\schoolhead{}{}{}
+\newcommand{\schoolfoot}[3]{\def\SchoolFootL{#1}\def\SchoolFootC{#2}\def\SchoolFootR{#3}}
+\schoolfoot{\CourseCode\ \ExamTerm\ \ExamKind\\
+  \fitwidth{\headwidth-7em}{\ifx\CandidateName\empty\ifx\CandidateID\empty\else\candidatefoot\enspace$\cdot$\enspace\fi
+  \else\candidatefoot\enspace$\cdot$\enspace\fi\PracticeNote}}{}{Page \thepage\ of \pageref*{LastPage}}
+\newif\iflabelbox \labelboxtrue
+\newif\ifpointstable \pointstabletrue
+%% Question / Points / Score 表：每个 \question 记下题号和分值，文末写进 .aux，下一遍编译时封面读出来
+\makeatletter
+\newcommand{\pointsperrow}[1]{\def\PointsPerRow{#1}}\pointsperrow{10}
+\newcommand{\pointstablelabels}[4]{\def\PointsLabelQuestion{#1}\def\PointsLabelPoints{#2}%
+  \def\PointsLabelScore{#3}\def\PointsLabelTotal{#4}}
+\pointstablelabels{\questionword}{Points}{Score}{Total}
+%% 每行最多放得下几题（按版心宽算）：\pointsperrow 比它大时用它，并在 log 里提示
+\newcount\exam@perrow
+\def\exam@colw{\dimexpr0.95cm+2\tabcolsep+\arrayrulewidth\relax}
+\def\exam@fitrow{%
+  \exam@perrow=\numexpr(\dimexpr\linewidth-1.85cm-2\tabcolsep-2\arrayrulewidth\relax-\exam@colw/2)/\exam@colw\relax
+  \@tempcnta=\numexpr(\dimexpr\linewidth-1.85cm-1.25cm-4\tabcolsep-3\arrayrulewidth\relax-\exam@colw/2)/\exam@colw+1\relax
+  \ifnum\@tempcnta<\exam@perrow \exam@perrow=\@tempcnta\fi
+  \ifnum\PointsPerRow>\exam@perrow
+    \GenericWarning{}{fuxi-pdf warning: \string\pointsperrow{\PointsPerRow} is wider than the page; the table uses \the\exam@perrow\space per row}%
+  \else\exam@perrow=\PointsPerRow\relax\fi}
+\def\exam@qlist{}
+\newcommand{\exam@record}[2]{\xdef\exam@qlist{\unexpanded\expandafter{\exam@qlist}\noexpand\exam@q{\unexpanded{#1}}{\unexpanded{#2}}}}
+\AtEndDocument{\immediate\write\@auxout{\gdef\string\exam@saved{\unexpanded\expandafter{\exam@qlist}}}}
+\newcount\exam@n
+\newif\ifexam@more
+\def\exam@addq#1#2{\global\advance\exam@n 1
+  \xdef\exam@h{\unexpanded\expandafter{\exam@h}&\unexpanded{#1}}%
+  \xdef\exam@p{\unexpanded\expandafter{\exam@p}&\unexpanded{#2}}%
+  \xdef\exam@s{\unexpanded\expandafter{\exam@s}&}%
+  \if\relax\detokenize{#2}\relax\gdef\exam@nosum{x}\else\xdef\exam@sum{\fpeval{\exam@sum+(#2)}}\fi
+  \ifnum\exam@n=\exam@perrow\exam@flush{0}\fi}
+%% #1 = 1：最后一段，加 Total 列
+\def\exam@flush#1{\edef\exam@cols{\the\exam@n}%
+  \ifnum#1=1 \def\exam@tH{&\PointsLabelTotal}\edef\exam@tP{&\ifx\exam@nosum\empty\exam@sum\fi}\def\exam@tS{&}%
+  \else\let\exam@tH\empty\let\exam@tP\empty\let\exam@tS\empty\fi
+  \ifnum\numexpr\exam@n+#1\relax>0 \ifexam@more\vskip 6pt\fi\global\exam@moretrue\hbox{\renewcommand{\arraystretch}{1.35}%
+  \begin{tabular}{|>{\bfseries}p{1.85cm}|*{\exam@cols}{>{\centering\arraybackslash}p{0.95cm}|}%
+    *{#1}{>{\centering\arraybackslash\bfseries}p{1.25cm}|}}
+  \hline \PointsLabelQuestion\exam@h\exam@tH\\\hline
+  \PointsLabelPoints\exam@p\exam@tP\\\hline
+  \PointsLabelScore\rule[-0.35cm]{0pt}{0.95cm}\exam@s\exam@tS\\\hline
+  \end{tabular}}\fi
+  \gdef\exam@h{}\gdef\exam@p{}\gdef\exam@s{}\global\exam@n=0 }
+\newcommand{\pointstable}{\par
+  \ifdefined\exam@saved
+    \gdef\exam@h{}\gdef\exam@p{}\gdef\exam@s{}\gdef\exam@sum{0}\gdef\exam@nosum{}\global\exam@n=0 \global\exam@morefalse
+    \exam@fitrow
+    {\centering\leavevmode\vbox{\let\exam@q\exam@addq\exam@saved\exam@flush{1}}\par}\medskip   % 换行的几段左端对齐
+  \else{\centering\itshape(The Question / Points table appears after the second compile.)\par}\medskip\fi}
+\makeatother
+%% 学校格式封面：左上考生标签框，右上学校与考试信息；考试形式与携带说明；时间等各行；横线；课程标题行；
+%%   姓名栏；分值表；说明。fuxi-pdf 二维码在右上角学校原二维码的位置（扫出来是本 skill 的仓库）。独占第 1 页
+\newcommand{\schoolcover}{%
+  \noindent
+  \iflabelbox
+    \begin{minipage}[t]{0.44\linewidth}\vspace{0pt}%
+    \setlength{\fboxsep}{7pt}\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+      {\scriptsize CANDIDATE}\par\vspace{6pt}%
+      \fieldline{User ID:}{\CandidateID}\par\vspace{9pt}%
+      \fieldline{Name:}{\CandidateName}\par\vspace{9pt}%
+      \fieldline{Seat:}{\empty}\par\vspace{2pt}}}%
+    \end{minipage}\hfill
+  \else\hfill\fi
+  \begin{minipage}[t]{\dimexpr0.52\linewidth-\wd\skillqrbox\relax}\vspace{0pt}\raggedleft
+    {\LARGE\bfseries\Institution}\par\vspace{5pt}
+    {\Large\ExamKind\ Examination}\par\vspace{3pt}
+    {\large\ExamTerm}\par\vspace{3pt}
+    {\large\bfseries\CourseCode}\par
+  \end{minipage}%
+  \ifskillqr\hspace{4mm}\usebox\skillqrbox\fi   % fuxi-pdf 二维码占学校原二维码的位置（右上角），扫出来是本 skill 的仓库
+  \par\vspace{12pt}
+  \ifx\ExamMode\empty\else{\large\bfseries\ExamMode}\par\vspace{2pt}\fi
+  \ifx\AllowedAids\empty\else\AllowedAids\par\fi\vspace{8pt}
+  {\renewcommand{\arraystretch}{1.25}\begin{tabular}{@{}>{\bfseries}l@{\quad}l@{}}
+  \ifx\ExamDate\empty\else Date and Time: & \ExamDate\\\fi
+  \ifx\ExamTime\empty\else Duration: & \ExamTime\ifofficial\else\ {\small(practice design)}\fi\\\fi
+  \ifx\ExamID\empty\else Exam ID: & \ExamID\\\fi
+  \ifx\ExamSections\empty\else Sections: & \ExamSections\\\fi
+  \ifx\Instructors\empty\else Instructors: & \Instructors\\\fi
+  \end{tabular}\par}\vspace{6pt}
+  \noindent\rule{\linewidth}{0.8pt}\par\vspace{4pt}
+  {\centering{\large\bfseries\CoverTitle}\par\vspace{2pt}{\small\itshape\PracticeNote}\par}\vspace{14pt}
+  \ifnameline
+    \noindent\begin{minipage}[b]{0.47\linewidth}\fieldline{Last Name:}{\CandidateLast}\end{minipage}\hfill
+    \begin{minipage}[b]{0.47\linewidth}\fieldline{First Name:}{\CandidateFirst}\end{minipage}\par\vspace{12pt}
+  \fi
+  \ifpointstable\pointstable\fi
+  {\bfseries Instructions}
+  \begin{itemize}[leftmargin=1.4em,itemsep=1pt,topsep=3pt]
+  \ExamInstructions
+  \end{itemize}
+  \ifx\ProvidedValues\relax\else\par\vspace{4pt}{\bfseries Provided values}\par\ProvidedValues\par\fi
+  %% 封面最后一行落在哪页，出页时才知道：不在第 1 页就在 log 里写警告（封面溢出，Q1 会从第 3 页起）
+  \write-1{\ifnum\value{page}>1 fuxi-pdf warning: the school cover runs onto page \the\value{page}; shorten it
+    (fewer or shorter instructions, \string\pointsperrow, \string\labelboxfalse) so that Q1 starts on page 2\fi}%
+  \clearpage}
+\newcommand{\makecover}{%
+  \sbox\skillqrbox{\ifx\CoverStyle\CoverStyleSchool\skillqrstack\else\skillqr\fi}%   fuxi-pdf 二维码：两种封面都只放这一次
+  %%   simple 在姓名栏右边；school 竖排在右上角，占学校原二维码的位置
+  \ifx\CoverStyle\CoverStyleSchool\schoolcover\else
+  \begin{center}
+  {\LARGE\bfseries\color{teal!80!black}\CourseName}\\[3pt]
+  {\Large\SetName}\\[2pt]
+  {\small\color{notegray}Question paper --- the worked solutions are a separate booklet.}
+  \end{center}
+  \begin{tcolorbox}[enhanced,colback=gray!4,colframe=gray!45,boxrule=0.5pt,arc=2pt,left=8pt,right=8pt,top=5pt,bottom=5pt]
+  \renewcommand{\arraystretch}{1.25}%
+  \begin{tabular}{@{}>{\bfseries}p{0.2\linewidth}>{\raggedright\arraybackslash}p{0.72\linewidth}@{}}
+  \ifx\ExamTime\empty\else Time allowed & \ExamTime\designnote\\\fi
+  \ifx\TotalMarks\empty\else Total marks & \TotalMarks\designnote\\\fi
+  Allowed aids & \AllowedAids\\
+  \end{tabular}\par\smallskip
+  {\bfseries Instructions}
+  \begin{itemize}[leftmargin=1.4em,itemsep=0pt,topsep=1pt]
+  \ExamInstructions
+  \end{itemize}
+  \end{tcolorbox}
+  \ifx\ProvidedValues\relax\else
+  \begin{tcolorbox}[enhanced,colback=teal!5,colframe=teal!50,boxrule=0.5pt,arc=2pt,left=8pt,right=8pt,top=3pt,bottom=4pt,
+    fonttitle=\small\bfseries,coltitle=teal!80!black,colbacktitle=teal!5,attach title to upper,after title={\par},
+    title={Provided values (use these; no other tables are needed)}]
+  \ProvidedValues
+  \end{tcolorbox}\fi
+  \ifskillqr   % 二维码在封面右下、和姓名栏同一行（姓名、学号两行在左）
+    \par\smallskip\noindent
+    \ifnameline\begin{minipage}[c]{\dimexpr\linewidth-\wd\skillqrbox-2em\relax}
+      \fieldline{Name:}{\CandidateName}\par\vspace{1.3em}\fieldline{Student ID:}{\CandidateID}
+    \end{minipage}\fi\hfill\usebox\skillqrbox\par
+  \else
+    \ifnameline\par\smallskip\noindent\begin{minipage}[b]{0.52\linewidth}\fieldline{Name:}{\CandidateName}\end{minipage}%
+      \hfill\begin{minipage}[b]{0.4\linewidth}\fieldline{Student ID:}{\CandidateID}\end{minipage}\par\fi
+  \fi
+  \vspace{4pt}\fi}
+%% ---- 题目 ----
+\newcommand{\marksword}[1]{\def\tmpm{#1}\def\tmpone{1}#1~\ifx\tmpm\tmpone mark\else marks\fi}
+%% 题头、题干和第一个小问连同它的作答空间不分页；之后每个小问前才可以换页
+\newif\iffirstpart
+\newcommand{\questionword}{Question}
+\makeatletter
+\newcommand{\question}[3]{\exam@record{#1}{#2}\par\leftskip=0pt\rightskip=0pt\Needspace{8\baselineskip}\vspace{10pt}%
+  \noindent{\large\bfseries\color{teal!80!black}\questionword\ #1\quad #3}%
+  \if\relax\detokenize{#2}\relax\else\hfill{\bfseries[\marksword{#2}]}\fi\par\nobreak
+  \vspace{-5pt}\noindent{\color{teal!40}\rule{\linewidth}{0.6pt}}\par\nobreak\rightskip=2.2em\relax\global\firstparttrue}
+\makeatother
+\newcommand{\subq}[2]{\par\iffirstpart\nobreak\global\firstpartfalse\else\Needspace{4\baselineskip}\fi\vspace{3pt}\leftskip=1.8em\relax
+  \noindent\llap{\bfseries(#1)\hspace{0.45em}}%
+  \if\relax\detokenize{#2}\relax\else
+  \rlap{\hspace{\dimexpr\linewidth-\leftskip\relax}\llap{\small\color{notegray}[#2]}}\fi\ignorespaces}
+\newcommand{\papersection}[1]{\par\leftskip=0pt\rightskip=0pt\Needspace{10\baselineskip}\vspace{14pt}%
+  \noindent{\Large\bfseries\color{teal!80!black}#1}\par\nobreak\vspace{2pt}}
+%% ---- 作答空间 ----
+\newcommand{\answerspace}[1]{\par\nobreak\vspace{2pt}\noindent{\color{gray!40}\setlength{\fboxrule}{0.4pt}\setlength{\fboxsep}{0pt}%
+  \fbox{\parbox[b][#1]{\dimexpr\linewidth-\leftskip-\rightskip-0.8pt\relax}{\mbox{}}}}\par}
+\makeatletter
+\newcommand{\answerlines}[1]{\par\nobreak\vspace{2pt}\@tempcnta=#1\relax
+  \loop\ifnum\@tempcnta>0 \noindent\rule{0pt}{0.85cm}{\color{gray!55}\leaders\hrule height 0.4pt\hfill\kern0pt}\par
+  \advance\@tempcnta by -1 \repeat}
+\makeatother
+\newenvironment{choices}[1][1]{\par\ifnum#1>1 \begin{multicols}{#1}\fi\def\choicecols{#1}%
+  \begin{enumerate}[label={$\bigcirc$}\,(\Alph*),leftmargin=3.4em,itemsep=2pt,topsep=2pt]
+  \let\choice\item}
+  {\end{enumerate}\ifnum\choicecols>1 \end{multicols}\fi}
+%% ---- 页眉页脚 ----
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{notegray}\CourseName\ --- \SetName}
+\fancyhead[R]{\small\color{notegray}Question paper (no answers)}
+\fancyfoot[C]{\small\color{notegray}Page \thepage\ of \pageref*{LastPage}}
+\fancyfoot[L]{\small\color{notegray}\candidatefoot}   % 设了 \candidatename / \candidateid 才有字
+\renewcommand{\headrulewidth}{0.3pt}
+%% 学校格式：全卷黑白，页眉页脚换成 \schoolhead / \schoolfoot
+\AtBeginDocument{\ifx\CoverStyle\CoverStyleSchool
+  \definecolor{teal}{HTML}{000000}\definecolor{ink}{HTML}{000000}\definecolor{notegray}{HTML}{3A3A3A}\color{ink}%
+  \fancyhf{}\renewcommand{\headrulewidth}{0pt}%
+  \fancyhead[L]{\small\SchoolHeadL}\fancyhead[C]{\small\SchoolHeadC}\fancyhead[R]{\small\SchoolHeadR}%
+  \fancyfoot[L]{\small\SchoolFootL}\fancyfoot[C]{\small\SchoolFootC}\fancyfoot[R]{\small\SchoolFootR}\fi}
+\AtEndDocument{\par\leftskip=0pt\rightskip=0pt\nopagebreak[4]\vspace{10pt}\nopagebreak[4]%   结束语跟着最后一题，不单独占一页
+  {\centering\small\leavevmode\color{notegray}--- End of paper ---\par}}
+\setlist{itemsep=1pt,topsep=2pt}
+
+%% ---- 本卷设置（学校格式；全部是虚构占位）----
+\coverstyle{school}
+\institution{Example University}
+\examkind{Final}
+\examterm{Fall 2026}
+\coursecode{MATH 1806}
+\coursetitle{Linear Algebra}
+\exammode{Open Book --- limited aids}
+\allowedaids{One letter-size formula sheet (formulas only) is allowed: \texttt{formula-sheet.pdf} or its by-question-type version. No calculator is needed.}
+\examdate{Friday, December 18, 2026, 9:00 AM -- 9:50 AM}
+\examtime{50 minutes}
+\examid{\blankfield}
+\examsections{001, 002}
+\instructors{A.~Instructor, B.~Instructor}
+\candidatename[Chen][Alex]{Alex Chen}
+\candidateid{a2chen}
+\totalmarks{32}
+\instructions{%
+  \item Check that your name and user ID on this page are correct.
+  \item Answer every question in the space provided; if you need more room, use the back of the page and say so.
+  \item Show your work: marks are given for method as well as for the final answer.
+  \item Marks for each question are shown in brackets, e.g.\ [6 marks]; part marks at the right, e.g.\ [2].
+  \item Your formula sheet must contain formulas only; hand it in with this paper.}
+\renewcommand{\skillqrlabel}{\skillqren}   % 题目卷是英文；不要二维码写 \skillqrfalse
+
+\begin{document}
+\makecover
+{\small\color{notegray}Self-written practice questions. Example University, the course details and the candidate are fictional placeholders that show the school cover format. The formula sheet is adapted from MIT OpenCourseWare 18.06SC (G.~Strang, Fall 2011), CC BY-NC-SA 4.0.}
+
+%% ───────────────────────────── Q1 ─────────────────────────────
+\question{1}{6}{Elimination, $A=LU$ and the determinant}
+Let $A=\bm{2&1&1\\4&3&3\\8&7&9}$ and $b=\bm{4\\10\\24}$.
+\subq{a}{2} Factor $A=LU$ (no row exchanges).
+\answerspace{3.4cm}
+\subq{b}{3} Solve $Ax=b$ with two triangular solves.
+\answerspace{3.6cm}
+\subq{c}{1} Find $\det A$.
+\answerspace{2.2cm}
+
+%% ───────────────────────────── Q2 ─────────────────────────────
+\question{2}{6}{The complete solution of $Ax=b$}
+Let $A=\bm{1&2&2&2\\2&4&6&8\\3&6&8&10}$ and $b=\bm{1\\5\\6}$.
+\subq{a}{2} Show $Ax=b$ is solvable and find $r$.
+\answerspace{5.5cm}
+\subq{b}{4} Find the complete solution.
+\answerspace{9cm}
+
+%% ───────────────────────────── Q3 ─────────────────────────────
+\question{3}{7}{Projection and the least-squares line}
+Data $(t,b)=(0,6),(1,0),(2,0)$.
+\subq{a}{2} Project $b=(6,0,0)^T$ onto $a=(1,1,1)^T$ and verify $\|b\|^2=\|p\|^2+\|e\|^2$.
+\answerspace{6cm}
+\subq{b}{5} Fit the least-squares line $b\approx C+Dt$; give the residual vector and $\|e\|^2$, and check $A^Te=0$.
+\answerspace{10cm}
+
+%% ───────────────────────────── Q4 ─────────────────────────────
+\question{4}{5}{Gram--Schmidt and $A=QR$}
+Apply Gram--Schmidt to $a_1=(1,1,1)^T$, $a_2=(1,0,2)^T$ and write $A=[\,a_1\ a_2\,]=QR$.
+\answerspace{8cm}
+
+%% ───────────────────────────── Q5 ─────────────────────────────
+\question{5}{5}{Cramer's rule, the inverse and area}
+Let $A=\bm{2&1\\1&3}$ and $b=\bm{5\\10}$.
+\subq{a}{3} Solve $Ax=b$ by Cramer's rule.
+\answerspace{4.5cm}
+\subq{b}{1} Find $A^{-1}$ and check $x=A^{-1}b$.
+\answerspace{4cm}
+\subq{c}{1} Find the area of the parallelogram and of the triangle with edges $u=(2,1)^T$, $v=(1,3)^T$.
+\answerspace{3cm}
+
+%% ───────────────────────────── Q6 ─────────────────────────────
+\question{6}{3}{The incidence matrix of a graph}
+A connected graph has $v=4$ nodes and $e=5$ edges $1\to2,\ 2\to3,\ 3\to4,\ 1\to3,\ 2\to4$. For its incidence matrix $B$, find $r(B)$, $N(B)$ and the number of independent loops.
+\answerspace{10cm}
+
+\end{document}

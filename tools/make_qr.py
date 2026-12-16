@@ -14,11 +14,14 @@ import qrcode
 from qrcode.constants import ERROR_CORRECT_M
 
 URL = 'https://github.com/stevensun1005/fuxi-pdf'
+MASK = 6
 OUT = Path(__file__).resolve().parents[1] / 'assets' / 'typst' / 'fuxi-pdf-qr.svg'
 
 
 def build(url=URL):
-    qr = qrcode.QRCode(error_correction=ERROR_CORRECT_M, border=0)
+    # mask pattern pinned: qrcode releases differ in which (equally valid) mask they pick,
+    # and the committed SVG must not change with the installed version
+    qr = qrcode.QRCode(error_correction=ERROR_CORRECT_M, border=0, mask_pattern=MASK)
     qr.add_data(url)
     qr.make(fit=True)
     matrix = qr.get_matrix()

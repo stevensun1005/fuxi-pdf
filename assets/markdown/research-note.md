@@ -5,6 +5,10 @@
 <!-- fuxi-pdf：用户不要时删掉下一行；英文成品写 Made with fuxi-pdf · get the skill: https://github.com/stevensun1005/fuxi-pdf -->
 用 fuxi-pdf 制作 · 获取这个 skill：<https://github.com/stevensun1005/fuxi-pdf>
 
+<!-- fuxi-pdf 姓名：为某人制作时把下一行的占位换成名字再去掉注释；来源只用用户明说的名字，其次是用户交来的本人试卷 / 样卷上印的姓名与 user id，都没有就删掉；不从账号、路径或以前的会话里猜 -->
+<!-- Prepared for: <姓名> (<user id>) -->
+<!-- 公式、符号和变量都写成 $...$（行内）或 $$...$$（独立），由 KaTeX / MathJax 排版；不写 x^2、<=、≤、O(n log n) 这类纯文本 -->
+
 ---
 
 ## 一、文献卡片

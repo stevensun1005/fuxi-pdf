@@ -22,14 +22,15 @@ CALL = re.compile(r'\\skillqr(?![A-Za-z])')
 
 WITH_QR = ['assets/latex/template.tex', 'assets/latex/sheet-solutions.tex', 'assets/latex/mock-exam.tex']
 DEMO_WITH_QR = ['examples/output/slide-walkthrough.tex', 'examples/formula-sheet/solutions.tex',
-                'examples/formula-sheet/mock-exam.tex']
+                'examples/formula-sheet/mock-exam.tex', 'examples/formula-sheet/mock-exam-school.tex']
 WITHOUT_QR = ['assets/latex/formula-sheet.tex', 'assets/latex/formula-sheet-bytype.tex', 'assets/latex/preamble.tex',
               'examples/formula-sheet/formula-sheet.tex', 'examples/formula-sheet/formula-sheet-bytype.tex',
               'examples/compact-math/cheatsheet.tex', 'examples/output/exam-reference.tex']
 # PDF -> label printed next to the code on page 1
 PDF_WITH_QR = {'examples/output/slide-walkthrough.pdf': '用 fuxi-pdf 制作',
                'examples/formula-sheet/solutions.pdf': '用 fuxi-pdf 制作',
-               'examples/formula-sheet/mock-exam.pdf': 'Made with fuxi-pdf'}
+               'examples/formula-sheet/mock-exam.pdf': 'Made with fuxi-pdf',
+               'examples/formula-sheet/mock-exam-school.pdf': 'Made with fuxi-pdf'}
 PDF_WITHOUT_QR = ['examples/output/exam-reference.pdf', 'examples/compact-math/cheatsheet.pdf',
                   'examples/formula-sheet/formula-sheet.pdf', 'examples/formula-sheet/formula-sheet_HL.pdf',
                   'examples/formula-sheet/formula-sheet-bytype.pdf', 'examples/formula-sheet/formula-sheet-bytype_HL.pdf',
@@ -152,7 +153,7 @@ class TemplateTests(unittest.TestCase):
         self.assertEqual(root.tag, '{http://www.w3.org/2000/svg}svg')
         self.assertEqual((root.get('width'), root.get('height')), ('20mm', '20mm'))
         size = int(root.get('viewBox').split()[2])
-        qr = qrcode.QRCode(error_correction=ERROR_CORRECT_M, border=0)
+        qr = qrcode.QRCode(error_correction=ERROR_CORRECT_M, border=0, mask_pattern=load_make_qr().MASK)
         qr.add_data(URL)
         qr.make(fit=True)
         expected = [[int(cell) for cell in row] for row in qr.get_matrix()]

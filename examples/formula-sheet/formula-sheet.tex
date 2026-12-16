@@ -22,10 +22,11 @@
 \ifdefined\HLON
   \newcommand{\HL}[1]{\colorbox{hly}{#1}}
 \else
-  %% 普通版也放进同样大小的白底盒子：高亮盒子不能断行，两版必须在同一处换行，版面才完全相同
-  \newcommand{\HL}[1]{\colorbox{white}{#1}}
+  %% 普通版放进同样大小的透明盒子（无边框的 \fbox，不涂底色）：高亮盒子不能断行，两版必须在同一处换行，版面才完全相同；
+  %% 不用 \colorbox{white}，否则公式在浅蓝等有底色的框里会露出一块白底
+  \newcommand{\HL}[1]{{\setlength{\fboxrule}{0pt}\fbox{#1}}}
 \fi
-\newcommand{\hd}[1]{\par\penalty-300\vspace{1.2pt}{\bfseries\fontsize{10pt}{11pt}\selectfont #1}\par\nobreak\vspace{-2.5pt}\rule{\linewidth}{0.3pt}\par\nobreak\vspace{-1pt}}
+\newcommand{\hd}[1]{\par\penalty-300\vspace{1.2pt}{\bfseries\boldmath\fontsize{10pt}{11pt}\selectfont #1}\par\nobreak\vspace{-2.5pt}\rule{\linewidth}{0.3pt}\par\nobreak\vspace{-1pt}}
 \setlength{\columnsep}{7pt}\setlength{\columnseprule}{0.3pt}
 \setlength{\parindent}{0pt}\setlength{\parskip}{0.6pt}
 \setlength{\abovedisplayskip}{1pt}\setlength{\belowdisplayskip}{1pt}
@@ -57,7 +58,7 @@ $E_{21}=\bm{1&0&0\\-\ell_{21}&1&0\\0&0&1}$,\ $E_{21}^{-1}=\bm{1&0&0\\\ell_{21}&1
 \R{no swaps}:\ $E_{32}E_{31}E_{21}A=U$\\
 \R{no swaps}:\ $A=LU$,\ $L=E_{21}^{-1}E_{31}^{-1}E_{32}^{-1}=\bm{1&0&0\\\ell_{21}&1&0\\\ell_{31}&\ell_{32}&1}$
 
-\hd{Invertibility, 2x2 inverse}
+\hd{Invertibility, $2\times2$ inverse}
 \R{$A\in\mathbb R^{n\times n}$}: $A^{-1}$ exists $\Leftrightarrow\R{r=n}\Leftrightarrow N(A)=\{0\}\Leftrightarrow\R{\det A\ne0}$\\
 $[\,A\mid I\,]\to[\,I\mid A^{-1}\,]$\\
 \HL{\B{$\bm{a&b\\c&d}^{-1}=\dfrac1{ad-bc}\bm{d&-b\\-c&a}$}}
@@ -91,7 +92,7 @@ $B$: $e\times v$;\ $i\to j$: $-1$ at $i$, $+1$ at $j$\\
 \R{connected}:\ $N(B)=\mathrm{span}\{\mathbf 1\}$\\
 \R{connected}:\ \HL{\B{$\dim N(B^T)=e-v+1$}}\\
 $d=Bx$,\ $y=Dd$,\ \B{$B^TDBx=f$};\ \ $B^Ty=f$\\
-\R{connected}:\ $v-e+\ell=1$\ \ ($\ell$ = \#loops)
+\R{connected}:\ $v-e+\ell=1$\ \ ($\ell=\#\text{loops}$)
 
 %% 分栏固定在主题之间，避免一个主题被拆到两栏
 \columnbreak

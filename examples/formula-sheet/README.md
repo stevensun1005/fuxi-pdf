@@ -9,7 +9,7 @@
 | [formula-sheet.tex](formula-sheet.tex) | **按主题版**：Letter 横向、四栏、1 面。15 个主题小标题（`\hd`），每个公式只出现一次 |
 | [formula-sheet-bytype.tex](formula-sheet-bytype.tex) | **题型版**：同样 1 面。4 个大段（`\sd`）、13 个题型块（`\blk`，编号 L1–L3、V1–V2、P1–P4、D1–D3、X1）。每块按解题顺序放齐这类题要用的公式，同一公式在几个块里重复；X1 下方一条横线后是没有标题的补充行 |
 | `*_HL.pdf` | 高亮版：同一源文件加 `\def\HLON{}` 编译，版面与普通版完全相同，只多荧光底色 |
-| [mock-exam.tex](mock-exam.tex) | 模拟卷**题目卷**（模板 `assets/latex/mock-exam.tex`）：与详解同样的 6 题、同样的数字和分值，共 32 分；时长是练习设计，可带一张公式纸；只留作答空间，不含答案；封面姓名栏右边有指向本 skill 的小二维码（英文标签） |
+| [mock-exam.tex](mock-exam.tex) | 模拟卷**题目卷**（模板 `assets/latex/mock-exam.tex`）：与详解同样的 6 题、同样的数字和分值，共 32 分；时长是练习设计，可带一张公式纸；学校考卷版式（照片框与 userid 信息框、题号分值表、每页 userid 与 Page n of N、卷末 Extra Space 页），只留作答空白、不含答案；封面和每页页眉右上有指向本 skill 的二维码 |
 | [solutions.tex](solutions.tex) | 自编 6 题模拟卷详解（消元与 LU、完全解、投影与最小二乘、Gram–Schmidt、Cramer 与面积、图的关联矩阵），共 19 步“原公式 → 代入值 → 代入计算”，英文答案框；第一页标题下有指向本 skill 的小二维码 |
 
 ![按主题版（左）与题型版（右）的高亮版](preview-sheets.png)

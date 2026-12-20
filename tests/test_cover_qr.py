@@ -28,8 +28,9 @@ WITHOUT_QR = ['assets/latex/formula-sheet.tex', 'assets/latex/formula-sheet-byty
               'examples/compact-math/cheatsheet.tex', 'examples/output/exam-reference.tex']
 # PDF -> label printed next to the code on page 1
 PDF_WITH_QR = {'examples/output/slide-walkthrough.pdf': '用 fuxi-pdf 制作',
-               'examples/formula-sheet/solutions.pdf': '用 fuxi-pdf 制作',
-               'examples/formula-sheet/mock-exam.pdf': 'Made with fuxi-pdf'}
+               'examples/formula-sheet/solutions.pdf': '用 fuxi-pdf 制作'}
+# question paper in the school-exam look: a bare code on the cover and in every page header, no label or printed URL
+PDF_EXAM_PAPER = ['examples/formula-sheet/mock-exam.pdf']
 PDF_WITHOUT_QR = ['examples/output/exam-reference.pdf', 'examples/compact-math/cheatsheet.pdf',
                   'examples/formula-sheet/formula-sheet.pdf', 'examples/formula-sheet/formula-sheet_HL.pdf',
                   'examples/formula-sheet/formula-sheet-bytype.pdf', 'examples/formula-sheet/formula-sheet-bytype_HL.pdf',
@@ -94,10 +95,13 @@ class TemplateTests(unittest.TestCase):
                 text = code(read(relative))
                 body = text[text.index(r'\begin{document}'):]
                 calls = [m.start() for m in CALL.finditer(body)]
-                if r'\makecover' in body:  # question paper: inside \makecover, which opens the document
+                if r'\makecover' in body:  # question paper: school-exam look, bare code on the cover and in every page header
                     start = text.index(r'\newcommand{\makecover}')
                     definition = text[start:text.index(r'\newcommand', start + 1)]
-                    self.assertEqual(len(CALL.findall(definition)), 1)
+                    self.assertEqual(definition.count(r'\qrcode[height=1.85cm,level=M]{\skillqrurl}'), 1)
+                    self.assertIn(r'\ifskillqr', definition)
+                    header = text[text.index(r'\fancyhead[R]'):]
+                    self.assertIn(r'\qrcode[height=1.0cm,level=L]{\skillqrurl}', header[:600])
                     self.assertEqual(calls, [])
                     self.assertLess(body.index(r'\makecover'), body.index(r'\question'))
                     continue
@@ -223,6 +227,26 @@ class DecodeTests(unittest.TestCase):
                 for index in range(1, len(document)):
                     with self.subTest(file=relative, page=index + 1):
                         self.assertNotEqual(self.decode(document[index], 150), URL)
+            finally:
+                document.close()
+
+    def test_question_paper_decodes_on_the_cover_and_every_page(self):
+        import pypdfium2 as pdfium
+        for relative in PDF_EXAM_PAPER:
+            document = pdfium.PdfDocument(str(ROOT / relative))
+            try:
+                with self.subTest(file=relative, page=1):
+                    self.assertEqual(self.decode(document[0], 300), URL)
+                for index in range(1, len(document)):
+                    page = document[index]
+                    import cv2
+                    import numpy as np
+                    image = page.render(scale=600 / 72, grayscale=True).to_pil().convert('L')
+                    w, h = image.size
+                    corner = np.array(image.crop((int(w * .8), 0, w, int(h * .1))))
+                    corner = np.pad(corner, 80, constant_values=255)
+                    with self.subTest(file=relative, page=index + 1):
+                        self.assertEqual(cv2.QRCodeDetector().detectAndDecode(corner)[0], URL)
             finally:
                 document.close()
 

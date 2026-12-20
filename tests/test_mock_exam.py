@@ -176,12 +176,12 @@ class BundledFilesTests(unittest.TestCase):
 
     def test_demo_pdf_is_the_question_paper_only(self):
         reader = PdfReader(DEMO / 'mock-exam.pdf')
-        self.assertEqual(len(reader.pages), 5)
+        self.assertEqual(len(reader.pages), 7)  # cover, five question pages, one Extra Space page
         self.assertEqual(tuple(float(v) for v in reader.pages[0].mediabox), (0, 0, 612, 792))
         text = '\n'.join(page.extract_text() for page in reader.pages)
         for n in range(1, 7):
-            self.assertRegex(text, rf'Question\s*{n}\b')
-        self.assertIn('Page 5 of 5', text)
+            self.assertRegex(text, rf'\[\d+\]\s*{n}\.')  # school-exam heading: [marks] number.
+        self.assertIn('Page 7 of 7', text)
         for marker in ['English answer', '原公式', '代入', '评分', '易错', '答案', 'Answer:', 'Solution:']:
             self.assertNotIn(marker, text)
 

@@ -28,7 +28,7 @@ def section_parts(section):
     raise ValueError("section must be [heading, body, points?] or an object")
 
 
-def inspect(slides, min_chars=60, inventory=None, source=None, max_chars=300, max_free=200, allow_inline_math=False):
+def inspect(slides, min_chars=60, inventory=None, source=None, max_chars=700, max_free=350, allow_inline_math=False):
     if not isinstance(slides, list) or not slides:
         raise ValueError("Content must be a non-empty JSON list of slides.")
     errors, totals = [], {"slides": 0, "points": 0, "claimed": 0}
@@ -100,10 +100,10 @@ def main(argv=None):
     parser.add_argument("content", type=Path)
     parser.add_argument("--min-chars", type=int, default=60,
                         help="minimum non-space characters per substantive point claimed by a section (default 60)")
-    parser.add_argument("--max-chars", type=int, default=300,
-                        help="maximum prose characters per substantive point, across sections (default 300)")
-    parser.add_argument("--max-free", type=int, default=200,
-                        help="maximum characters for a section that claims no substantive point (default 200)")
+    parser.add_argument("--max-chars", type=int, default=700,
+                        help="maximum prose characters per substantive point, across sections (default 700)")
+    parser.add_argument("--max-free", type=int, default=350,
+                        help="maximum characters for a section that claims no substantive point (default 350)")
     parser.add_argument("--allow-inline-math", action="store_true",
                         help="do not require equations to be in board blocks")
     parser.add_argument("--inventory", type=Path, help="JSON object: source ID -> actual page count")

@@ -29,7 +29,21 @@
 
 ### 2. 题目卷 `mock-exam.tex`
 
-复制 [mock-exam.tex](../assets/latex/mock-exam.tex)（XeLaTeX）到任务目录后编辑：
+复制 [mock-exam.tex](../assets/latex/mock-exam.tex)（XeLaTeX，编译两遍：封面的题号分值表和 Page n of N 第二遍才对）到任务目录后编辑。题目卷照学校考卷样式排（用户要求“和学校考卷一模一样”）：
+
+- **封面**：左上照片框和圆角信息框（竖排座位码、学号/名/姓小字、大字考场、字母间带空格的等宽 userid），右上二维码与文字校名，下面 Examination / 卷名 / 学期 / 课号 / Closed 或 Open Book / 允许携带物（自动换行），左侧 Time、Exam ID、Sections、Instructors；横线下是课程全名、Last/First Name 填写线、Questions–Points–Score 表、Instructions（Times 小字圆点列表）。只用文字校名，不复制校徽，也不印学校版权行——这是练习卷不是官方卷。
+- **每页**：页眉左侧小字卷名，右侧 userid 圆角框和小二维码；页脚左两行“课程 学期 卷名 / userid · 姓名 · practice paper”，右侧 Page n of N；卷末按课程公告放 Extra Space 页。
+- **题目**：正文 Times、公式 Computer Modern；题头 `[分值] 题号.`，小问 `(a) [分值] 题干`，作答处只留空白、不画框；2×2 表、SAS 输出、寿命表等数据用 `datatable` 三线表对齐，不要一行行居中。
+- **署名**：写给谁做就写谁（`\examuser{userid}{名}{姓}`）；没说就问，不用用户自己的名字；不知道的学号、座位、考场用练习卷占位（SF1、PRACTICE），不编真实考场。二维码指向本 skill 的仓库。
+
+| 宏 | 用法 |
+| --- | --- |
+| `\examuser{userid}{名}{姓}`、`\examstudentno{..}` | 考生署名（封面信息框、每页页眉页脚） |
+| `\examseat{SF1}`、`\examroom{PRACTICE}{SAMPLE FINAL}` | 座位码、考场（练习卷用占位） |
+| `\examterm{..}`、`\examkind{Sample Final 1}`、`\exambook{Closed Book}` | 学期、卷名、开闭卷 |
+| `\examfulltitle{..}`、`\examid{..}`、`\examsections{..}`、`\examinstructors{..}` | 课程全名标题与封面左侧信息 |
+| `\examinstructions{\item .. \item ..}`、`\extraspacepages{N}`、`\schoolname{UNIVERSITY OF}{WATERLOO}` | 作答说明、卷末空白页数、文字校名 |
+| `datatable` 环境 | `\begin{datatable}{lll} 表头 \\ \midrule 行 \\ \end{datatable}`：三线表 |
 
 | 宏 | 用法 |
 | --- | --- |
@@ -37,19 +51,19 @@
 | `\examtime{...}`、`\totalmarks{N}` | 时长、总分；不写时封面不印这一行 |
 | `\officialtrue` | 时长、分值是官方的（如老师样卷上印的）才写；不写时封面在时长、总分后自动标“练习设计 / practice design, not official” |
 | `\allowedaids{...}` | 允许携带什么（如 “One formula sheet (formulas only).”） |
-| `\providedvalues{...}` | 考试会给的分位数或表值，封面印成一个框；不写就没有这个框 |
-| `\makecover` | 正文第一行，印封面信息块；`\namelinefalse` 去掉姓名栏 |
-| `\skillqrfalse` | 去掉封面姓名栏右边指向本 skill 的小二维码（默认印，见 SKILL.md“封面二维码”）；模板默认英文标签，中文卷删掉“本卷设置”里换英文标签的那行 |
+| `\providedvalues{...}` | 考试会给的分位数或表值，印进封面 Instructions；也可以写进各题题干 |
+| `\makecover` | 正文第一行，印学校考卷式封面；`\namelinefalse` 去掉姓名填写线 |
+| `\skillqrfalse` | 去掉封面右上和每页页眉的二维码（默认印，指向本 skill 的仓库） |
 | `\question{N}{M}{标题}` | 第 N 题，M 分；题号从 1 连续编；没有分值写 `\question{N}{}{标题}`，不印方括号 |
 | `\subq{a}{M}` | 小问 (a)，M 分；不按小问给分时写 `\subq{a}{}` |
 | `\papersection{...}` | 卷内分部标题（如 Section B / Part II），可以带分值说明，不算进任何一题 |
-| `\renewcommand{\questionword}{Problem}` | 题头用词，默认 Question |
-| `\answerspace{4cm}`、`\answerlines{6}` | 作答留白、横线 |
-| `choices` 环境 + `\choice` | 选择题，印 (A) (B) … 与空圈；`\begin{choices}[2]` 两列 |
+
+| `\answerspace{4cm}`、`\answerlines{6}` | 作答留白：不画框、不画横线（answerlines 按行高留白） |
+| `choices` 环境 + `\choice` | 选择题，印 (A) (B) …（不带圆圈）；`\begin{choices}[2]` 两列 |
 
 模板里的 3 题（含一道选择题、一道分小问的题）和 sheet-solutions.tex 里的 3 题详解是一对，可以照着写，两份合起来能通过 `check_mock_exam.py`。
 
-- **封面**写清：课程与套别、时长、总分、允许携带什么（如“一张公式纸”）、作答说明；考试会给的分位数或表值（如 `qt(0.975, 8)`）用 `\providedvalues` 印在封面，或写在题内；自编卷在封面下加一行“自编练习，不是官方试题”。卷尾说明（如“附公式纸两页”）也写在封面，不写在最后一题之后，否则会算进最后一题。题目卷和详解都是练习、不带进考场，封面（详解在标题下）默认各有一个指向本 skill 的小二维码；用户不要，或说要把这份带进考场时，写 `\skillqrfalse`。二维码让封面多占约 1.5 cm，加上或去掉后重新看一遍分页：题干和它的作答框不能拆到两页，放不下就把第 1 页的作答框略缩。
+- **封面**写清：课程与套别、时长、总分、允许携带什么（如“一张公式纸”）、作答说明；考试会给的分位数或表值（如 `qt(0.975, 8)`）用 `\providedvalues` 印在封面，或写在题内；自编卷在封面下加一行“自编练习，不是官方试题”。卷尾说明（如“附公式纸两页”）也写在封面，不写在最后一题之后，否则会算进最后一题。题目卷和详解都是练习、不带进考场，默认带指向本 skill 的二维码；用户不要，或说要把这份带进考场时，写 `\skillqrfalse`。题干和它的第一个小问不能拆到两页。
 - **不放答案**：没有答案、提示答案的话、板书或评分点，也没有泄题的来源引用（如“见 Lecture 5 例 3”）。
 - 留够作答空间；一道题尽量不跨页拆开。题目用考试语言，和详解里的题目原文框逐字一致。
 
@@ -64,6 +78,8 @@
 - **有公式纸**：每一步按 [公式纸对照详解](formula-sheet-solutions.md) 写“原公式（标位置）→ 代入值 → 代入计算”。
 - **没有公式纸**：同一模板，`board` 里直接写 `align*` 步骤，一步一行、等号对齐、右侧短注；不用 `\fstep`、`\vals`、`\calc`。
 - 解题模板写成下次能照着用的步骤；其他解法写明成立条件；评分点只是建议，不冒充官方评分。
+- **标明去哪里找**：同一任务做了公式纸和考点册时，每题开头写“公式在：公式纸 正面/反面 §节号 节名；讲解在：考点册 考点编号 标题（p.页码）”，页码从最终版 PDF 读，不手填；考场只发官方公式页、不能带公式纸的课，改写“官方公式页上有没有这条公式（没有就要背）”。
+- 详解的每页页眉页脚同样署考生 userid 和姓名。
 
 ## 流程 B：给样卷写详解
 

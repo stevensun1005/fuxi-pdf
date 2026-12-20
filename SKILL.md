@@ -42,11 +42,11 @@ description: 复习pdf：将 PDF/PPTX 课件、教材或提取文本制作成带
 
 1. **先拆点**：看每页的渲染图像（不只看提取文本），把标题、每个 bullet 与子 bullet、每个术语、公式、图中的框/箭头/标注、表格行、代码块、例子与数值、强调标记、讲者备注逐一列为知识点 `slide_points`。
 2. **再逐点讲**：开场说明本页的位置与要解决的问题；按原页顺序每个知识点一个小节，讲清是什么、为什么、怎么做/怎么来、例子、边界与易错、和前后内容的关系；最后串起全页并给“记住”。小节数量随页面内容变化，不套固定段数。
-3. **讲透但不啰嗦**：每个实质知识点正文通常 2–4 句、不超过 300 字；开场和收束各不超过 3 句；前面页讲过的只一句回指，不重讲。
+3. **像教授一样讲透**：每个实质知识点都按“读出原页 → 讲含义 → 讲为什么 → 讲怎么来（补全被跳过的推导）→ 举例 → 边界与易错 → 连起来”讲清楚，通常 200–500 字；**一页课件的讲解不限篇幅**（成品用变高长页），不为凑页数删讲解。开场和收束各 2–4 句；前面页讲过的只一句回指，不重讲。
 4. **公式写板书**：所有公式、推导和数值计算都写成独立公式块，一步一行、等号对齐、右侧短注，像老师的黑板板书；正文只讲思路和含义，不在句子里写等式。
 5. **逐点核对**：运行 `scripts/validate_slide_points.py`，确认每个知识点都有讲解认领、篇幅在上下限之间、正文里没有等式；再回到原页图像逐元素复核漏点与错误。任何一页有漏讲的知识点，逐页册都不算完成。
 
-只复述或翻译 bullet、一句话概括整页、跳过图表公式代码、每页套同样三四段、跨页重复讲同一内容、把公式写在正文句子里，都属于不合格的逐页册。Cheatsheet 页数须按上面的确认规则处理，不把课程实例的页数或考试规则写成通用要求。
+每页讲解偏薄（每个知识点只有一两句、有数学的页没有板书）、只复述或翻译 bullet、一句话概括整页、跳过图表公式代码、每页套同样三四段、跨页重复讲同一内容、把公式写在正文句子里，都属于不合格的逐页册。Cheatsheet 页数须按上面的确认规则处理，不把课程实例的页数或考试规则写成通用要求。
 
 语言先遵从用户选择。仅在用户授权代选时，按产物与密度建议：**紧凑公式型 cheatsheet 英文优先**，标题、定义、条件、步骤与答题句都用英文，公式保留标准符号；仅对个别繁琐机制或易混区别补简短中文，不逐点附中文译文，也不强制每点两种语言。**明确不限页的详细考场册可建议完整中英组织**：先中文解释，再给英文核心表述和短答。页数与语言独立：一页也可明确选中文偏多或完整双语；不限页也可明确选英文。模式名称不强制某种语言。
 
@@ -66,8 +66,16 @@ description: 复习pdf：将 PDF/PPTX 课件、教材或提取文本制作成带
 
 - **放**：不带进考场的资料——逐页精讲（学习册）、完整复习包各册、summary、notes、练习卷与答案、模拟卷题目卷与详解、样卷详解，以及它们的 Typst / Markdown 版。
 - **不放**：一页或两页的公式纸（按主题或题型、普通或高亮）、紧凑单页 cheatsheet、详细考场册（`exam-reference`，供开卷查阅），以及用户说会带进考场的任何资料。用户把要的东西叫 cheatsheet、速查纸或公式纸时也不放，即使按 `summary` 模式做。
-- **怎么放**：[template.tex](assets/latex/template.tex)、[sheet-solutions.tex](assets/latex/sheet-solutions.tex)、[mock-exam.tex](assets/latex/mock-exam.tex) 已含同一段代码并在封面调用 `\skillqr`；标签用 `\renewcommand{\skillqrlabel}{\skillqren}` 换英文。没有模板的成品（如逐页精讲）把模板里“fuxi-pdf 二维码 开始 … 结束”整段复制进导言区，在第 1 张成品页讲解末尾（“记住”框之后）右对齐放 `\skillqr`。Typst 用 [template.typ](assets/typst/template.typ) 的 `skill-qr` 开关，[fuxi-pdf-qr.svg](assets/typst/fuxi-pdf-qr.svg) 与模板、preamble.typ 在同一目录，复制模板时三个文件一起复制；Markdown 没有二维码，保留模板开头（标题信息之后、第一条分隔线之前）那一行标签和网址。
+- **怎么放**：[template.tex](assets/latex/template.tex)、[sheet-solutions.tex](assets/latex/sheet-solutions.tex)、[mock-exam.tex](assets/latex/mock-exam.tex) 已含同一段代码并在封面调用 `\skillqr`；标签用 `\renewcommand{\skillqrlabel}{\skillqren}` 换英文；mock-exam.tex 照学校考卷样式放无标签的二维码：封面右上一次，每页页眉右上 userid 框旁再放一个小码。没有模板的成品（如逐页精讲）把模板里“fuxi-pdf 二维码 开始 … 结束”整段复制进导言区，在第 1 张成品页讲解末尾（“记住”框之后）右对齐放 `\skillqr`。Typst 用 [template.typ](assets/typst/template.typ) 的 `skill-qr` 开关，[fuxi-pdf-qr.svg](assets/typst/fuxi-pdf-qr.svg) 与模板、preamble.typ 在同一目录，复制模板时三个文件一起复制；Markdown 没有二维码，保留模板开头（标题信息之后、第一条分隔线之前）那一行标签和网址。
 - **去掉**：用户说不要（“不要二维码”“remove the QR code”）时，LaTeX 写 `\skillqrfalse`，Typst 写 `#let skill-qr = false`，Markdown 删掉那一行；用户说某份学习资料要带进考场，那份也去掉。交付时提一次：封面有一个指向本 skill 的二维码，不想要可以去掉。
+
+### 公式一律专业排版
+
+所有成品（逐页册、考点册、公式纸、模拟卷与详解）里的公式都用真正的数学排版：LaTeX/Typst 直接写数学模式；用其他排版引擎时也要把公式渲染成数学（Computer Modern 一类字体、分式上下排、根号带横线、积分带上下限、变量斜体、函数名正体），**正文里的变量和短式子也用行内数学**，不用 Unicode 拼凑的“伪公式”。公式不得带白底色块：放在彩色框、表格或提示框里时，背景与所在框同色。
+
+### 公式纸：公式多、文字少
+
+公式纸（cheatsheet / formula sheet / study sheet）用公式写满每一面：能写成公式、不等式、箭头关系或对照表的都不用句子；必须写的文字用电报式短语（一条约 8 个英文单词以内），只给少数难点加中文短注。空间不够先删解释性文字，不缩到看不清、不删公式；空间有余补公式与已算小例，不放大字号。考试规定公式纸必须**手写**时，成品是供考生照抄的底稿，交付时说明不能直接打印带进考场。
 
 ## 输入、文件与环境
 
@@ -125,7 +133,7 @@ description: 复习pdf：将 PDF/PPTX 课件、教材或提取文本制作成带
 
 `practice` 与 `mock-exam` 的分界：按主题整理多份真题、不限时的专项练习走 `practice`；限时、有分值的整卷，或给一份现成的卷子逐题写详解，走 `mock-exam`；说不清时问用户要不要时长和分值。
 
-完整模式有足够考核资料或用户要求模拟卷（模拟卷、再出一套、sample / mock / practice test）时，读 [mock-exam.md](references/mock-exam.md)：题量、时长、总分、题型、范围、能否带公式纸、要不要题目卷没说的，与语言一轮问齐；先建 `mock-exam-blueprint.md`，再用 [mock-exam.tex](assets/latex/mock-exam.tex) 出无答案的题目卷 `mock-exam.tex/pdf`，用 [sheet-solutions.tex](assets/latex/sheet-solutions.tex) 写独立详解 `mock-exam-solutions.tex/pdf`。其他模式仅在用户要求时附加模拟卷。
+完整模式有足够考核资料或用户要求模拟卷（模拟卷、再出一套、sample / mock / practice test）时，读 [mock-exam.md](references/mock-exam.md)：题量、时长、总分、题型、范围、能否带公式纸、要不要题目卷没说的，与语言一轮问齐；先建 `mock-exam-blueprint.md`，再用 [mock-exam.tex](assets/latex/mock-exam.tex) 出无答案的题目卷 `mock-exam.tex/pdf`（学校考卷版式：照片框与 userid 信息框、二维码与校名文字、题号分值表、Instructions，每页右上 userid 框与二维码、左下署名、右下 Page n of N，卷末 Extra Space 页；署名写给谁做就写谁的 userid 与姓名，问清楚，不用用户自己的），用 [sheet-solutions.tex](assets/latex/sheet-solutions.tex) 写独立详解 `mock-exam-solutions.tex/pdf`。其他模式仅在用户要求时附加模拟卷。
 
 用户交来老师的样卷或往年卷（样卷，sample test / past paper）要详解时，按 mock-exam.md 的流程 B：保留原题号、分值与措辞，逐字抄题，原题号和出处页写在 `\qhead` 标题里，不编分值；重打题目卷时官方时长、分值加 `\officialtrue`；有官方答案时按其方法并标出差异，不把我们的详解称为官方；样卷只留在用户的输出目录。
 

@@ -32,11 +32,13 @@
 %% red conditions and traps. The blue is lighter and the red darker than in the
 %% formula sheet so the three inks stay apart in a grayscale print
 %% (luminance: black 0, red about 49, blue about 87 on a 0-255 scale).
-\definecolor{fb}{HTML}{1F5FBF}
-\definecolor{fr}{HTML}{9A0018}
-\definecolor{fg}{HTML}{5A5A5A}
-\newcommand{\B}[1]{{\color{fb}#1}}
-\newcommand{\R}[1]{{\color{fr}#1}}
+\definecolor{fb}{HTML}{072A6C}
+\definecolor{fr}{HTML}{8A0016}
+\definecolor{fg}{HTML}{3A3A3A}
+%% 黑白打印也要清楚：蓝、红用深色，字形描同色细边加粗（XeTeX/xdvipdfmx；字宽不变）
+\newcommand{\thick}[1]{\special{pdf:literal direct 2 Tr 0.22 w}#1\special{pdf:literal direct 0 Tr}}
+\newcommand{\B}[1]{{\color{fb}\thick{#1}}}
+\newcommand{\R}[1]{{\color{fr}\thick{#1}}}
 %% Source tag: one unbreakable grey box.
 \newcommand{\src}[1]{\mbox{\fontsize{6.2}{7}\selectfont\color{fg}[#1]}}
 %% Topic heading: number + title with the source tag flush right on the same line

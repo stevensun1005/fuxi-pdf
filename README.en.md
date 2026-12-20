@@ -4,7 +4,7 @@
 
 <h1 align="center">fuxi-pdf · 复习pdf</h1>
 
-<p align="center"><strong>Understand the slides. Turn the essentials into printable references.</strong></p>
+<p align="center"><strong>Understand the slides, turn the essentials into printable references, then practise on mock exams that look like the real paper.</strong></p>
 
 <p align="center">
   <a href="https://github.com/stevensun1005/fuxi-pdf/actions/workflows/validate.yml"><img src="https://github.com/stevensun1005/fuxi-pdf/actions/workflows/validate.yml/badge.svg" alt="Validate skill"></a>
@@ -15,27 +15,48 @@
 
 <p align="center">
   <a href="README.md">中文</a> ·
+  <a href="#four-outputs">Outputs</a> ·
   <a href="#examples">Examples</a> ·
   <a href="#install">Install</a> ·
   <a href="#use">Use</a> ·
+  <a href="#faq">FAQ</a> ·
   <a href="#license-and-attribution">License</a>
 </p>
 
-**fuxi-pdf is a skill for AI coding agents** (it works in Codex and Claude Code). Give it PDF/PPTX slides, a textbook or exam instructions, and you get review PDFs that cite the original pages, plus editable `.tex` / `.typ` sources and a source ledger so you can keep revising. It is not standalone software: the agent reads the material and writes the explanations; this repository supplies the method, templates and checking scripts.
+**fuxi-pdf is a skill for AI coding agents** (it works in Codex and Claude Code). Give it PDF/PPTX slides, a textbook, past papers or exam instructions, and you get review PDFs that cite the original pages, plus editable `.tex` / `.typ` sources and a source ledger so you can keep revising. It is not standalone software: the agent reads the material, writes the explanations and sets the questions; this repository supplies the method, templates and checking scripts.
 
-## Three outputs
+## Four outputs
 
 | Output | For when you need | What it looks like | Example |
 | --- | --- | --- | --- |
-| **Slide walkthrough** | to know what every slide is really saying | the original slide on top, a point-by-point lecture below; every figure, formula and example is covered, and maths is written as blackboard steps. Tall pages for screen reading by default; ask for A4 or Letter to print | [15-page PDF](examples/output/slide-walkthrough.pdf) |
-| **Formula sheet** | a one- or two-page exam aid | one page or both sides, dense multi-column, three colours; can be formulas-only, organised by topic or by question type, in plain and highlighted versions | [one page](examples/compact-math/cheatsheet.pdf) · [exam sheet](examples/formula-sheet/formula-sheet.pdf) |
-| **Detailed reference** | systematic review or an open-book exam | organised by concept, keeping reasoning, comparisons, examples and answer phrasing; optional contents and index | [18-page PDF](examples/output/exam-reference.pdf) |
+| **Slide walkthrough** | to know what every slide is really saying | the original slide on top, a point-by-point lecture below; every figure, formula and example is covered, and maths is written as blackboard steps, one per line. Tall pages for screen reading by default; ask for A4 or Letter to print | [15-page PDF](examples/output/slide-walkthrough.pdf) |
+| **Formula sheet** | a one- or two-page exam aid | one page or both sides, dense multi-column, three colours, **formulas only**; by topic or by question type, in plain and highlighted versions; deep navy and deep red with thickened strokes, so it stays clear in black-and-white print | [one page](examples/compact-math/cheatsheet.pdf) · [exam sheet](examples/formula-sheet/formula-sheet.pdf) |
+| **Detailed reference (topic book)** | systematic review or an open-book exam | organised by concept, keeping reasoning, comparisons, examples and answer phrasing; optional contents and index | [18-page PDF](examples/output/exam-reference.pdf) |
+| **Mock exam + solutions** | practice before the exam | a question paper in school exam layout (no answers) plus separate solutions; each question says which side and section of the formula sheet holds the formula, and which page of the topic book explains it | [question paper](examples/formula-sheet/mock-exam.pdf) · [solutions](examples/formula-sheet/solutions.pdf) |
 
-Ask for one and you get only that one; you can also ask for several. It can also make a full review pack (three booklets plus a course map), chapter notes (concepts, formulas, methods, worked examples, practice, review), practice sets, and mock tests: a question paper with no answers plus separate solutions, with the number of questions, time and total marks you choose. If you already have a sample test or past paper from your instructor, it can just write worked solutions for it. When there is a formula sheet, each solution step first copies the formula exactly as printed on the sheet, says where it is, then substitutes the numbers.
+Ask for one and you get only that one, or ask for a whole set at once (for example a formula sheet, a topic book and two mock exams). It can also make a full review pack (three booklets plus a course map), chapter notes (concepts, formulas, methods, worked examples, practice, review) and practice sets by question type. If you already have a sample test or past paper from your instructor, it can just write worked solutions for it.
 
-The question paper is laid out like a school exam paper by default (photo box and userid box, a questions-points table, userid and "Page n of N" on every page, blank answer space; see [mock-exam.pdf](examples/formula-sheet/mock-exam.pdf)). Give it the cover or a few pages of your school's exam (photo, PDF or a past paper) and it adjusts the cover, running header and footer and page numbers to that format element by element, without the crest or a real exam id, with this skill's QR code (it scans to this repo) where the official QR code sits, and with a visible practice marker. The name on covers and footers comes only from a name you give, or else the name and user ID printed on your own exam or sample test; otherwise it stays blank. It is never guessed from accounts, file paths or earlier sessions, and no real names go into the public repo. Every formula, symbol and variable, including complexities, probabilities and sets on CS cheatsheets, is typeset as LaTeX math, e.g. $O(n\log n)$, $\sum_i x_i$, $x\le y$, never as plain text such as `O(n log n)`, `x^2` or `<=`.
+### Formula sheets
 
-Outputs that are not taken into the exam (walkthroughs, review packs, notes, practice sets, mock tests and solutions) carry a small QR code on the cover that links to this repository; formula sheets and the detailed reference do not. You can ask for it to be removed; see the [FAQ](#faq).
+- **Formulas only**: anything that can be a formula, an inequality, an arrow relation or a small comparison table is not written as a sentence; the text that must stay is a few-word phrase. No worked examples, no example sections and no calculations with numbers plugged in; the critical-value tables the exam provides are left out too, unless you ask for them. Spare space gets more formulas (SE / CI, test statistics, conversions, identities, conditions), never a bigger font.
+- **Conditions travel with the formula**: the condition is printed in red in front of the formula it governs; symbols, denominators and degrees of freedom are kept.
+- **Two layouts**: by course topic, or by question type, with one block per type holding the formulas for that kind of question in solving order. You can have both; the formulas are word for word the same.
+- **Dark and thick enough for black-and-white printing**: deep navy for blue, deep red for red, pure black body text, and the blue and red formulas get a thin outline in the same colour to thicken them. Glyph widths do not change, so the page count and the locations quoted in the solutions stay the same.
+- **Highlighted version**: the same source with highlighter colour, every character in the same place as the plain version.
+- If the exam requires a handwritten sheet, the PDF is the copy to write from.
+
+### Mock exams and solutions
+
+- **The question paper is a school exam paper**: photo box and userid box, Examination / paper title / term / course code, open or closed book and allowed aids, a questions-points table and Instructions; the userid in the running header of every page, the course, paper title and "Page n of N" in the footer, and Extra Space pages at the end. Answer space is left blank with no ruled lines; multiple-choice options are printed (A) (B) (C) (D) with no circles in front.
+- **Your school's own layout**: give it the cover or a few pages of your school's exam (photo, PDF or a past paper) and it adjusts the cover, running header and footer and page numbers to match, element by element. No crest and no real exam id; this skill's QR code (it scans to this repo) takes the place of the official QR code, and a practice marker stays visible.
+- **Whose name is printed**: in this order only: the name and userid you give; else those printed on your own exam or sample test that you supply; else blank. It is never guessed from accounts, file paths or earlier sessions, and no real names go into the public repo.
+- **Solutions tell you where to look**: each question opens with "Formula: sheet front/back §section; explanation: topic book item (p. page)". With a formula sheet, every step first copies the formula as printed on the sheet and says where it is, then substitutes the numbers; then come the answer in the exam's language, common traps and a suggested (unofficial) marking scheme.
+- You choose the number of questions, time, total marks, question types, scope and how many papers; without official figures they are labelled "practice design".
+
+### Every output
+
+- **Every formula is real math**: variables in running text are typeset too, as $O(n\log n)$, $\sum_i x_i$, $x\le y$, never as plain text such as `O(n log n)`, `x^2` or `<=`; complexities, probabilities and sets in CS courses as well. A formula's background matches the box it sits in, with no white patches.
+- **QR code**: outputs that are not taken into the exam (walkthroughs, review packs, notes, practice sets, mock exams and solutions) carry a small QR code linking to this repository; formula sheets and the detailed reference do not. You can ask for it to be removed; see the [FAQ](#faq).
 
 ## Examples
 
@@ -51,14 +72,14 @@ All examples come from public MIT OpenCourseWare courses. They are independently
 
 [Slides](examples/input/demo-slides.pdf) · [Walkthrough](examples/output/slide-walkthrough.pdf) · [Reference](examples/output/exam-reference.pdf) · [Example guide](examples/README.md)
 
-### Formula sheets · MIT 18.06SC Linear Algebra
+### Formula sheets + mock exam · MIT 18.06SC Linear Algebra
 
 **One-page cheatsheet**: 21 lecture summaries on one landscape Letter page, 20 topics, English-first with Chinese on 4 hard points.
 [PDF](examples/compact-math/cheatsheet.pdf) · [Sources and what was cut](examples/compact-math/README.md)
 
 ![English-first one-page linear algebra cheatsheet](examples/compact-math/preview-english.png)
 
-**Formulas-only exam sheet**: the same material laid out by topic (15 topics) and by question type (13 blocks, each holding the formulas for one kind of question in solving order), each in a plain and a highlighted version. A 6-question, 32-mark mock test goes with them: a question paper with no answers, and solutions where every step quotes the sheet word for word and says where the formula is on both sheets. The same questions also come as a paper laid out like a school final (the fictional Example University and candidate Alex Chen).
+**Formulas-only exam sheet**: the same material laid out by topic (15 topics) and by question type (13 blocks), each in a plain and a highlighted version. A 6-question, 32-mark mock exam goes with them: the question paper is in school exam layout (the fictional candidate Alex Chen / a2chen) with no answers, and in the solutions every step quotes the sheet word for word and says where the formula is on both sheets.
 [By topic](examples/formula-sheet/formula-sheet.pdf) · [By question type](examples/formula-sheet/formula-sheet-bytype.pdf) · [Question paper](examples/formula-sheet/mock-exam.pdf) · [Solutions](examples/formula-sheet/solutions.pdf) · [Highlighted versions and sources](examples/formula-sheet/README.md)
 
 ![Highlighted by-topic (left) and by-question-type (right) formula sheets](examples/formula-sheet/preview-sheets.png)
@@ -84,6 +105,12 @@ To update later, send the same block again (it runs `git pull`). Without XeLaTeX
 
 Open Claude Code or Codex in the folder with your slides (or attach the files in the chat), copy any block below, replace the parts in angle brackets and send it. The same text works in both agents: mentioning "fuxi-pdf" calls the skill. If you have a syllabus, exam scope, rules on what you may bring into the exam, or past papers, include them too; the priorities will be more accurate.
 
+**A whole set: formula sheet + topic book + two mock exams**
+
+```text
+Use the fuxi-pdf skill to make three things from <this course's notes>: a double-sided formula sheet (formulas only), a topic book that explains every key point, and two sample finals with solutions. Exam: <date, length, closed book, one formula sheet, calculator>. Lay the sample finals out like our school's exam paper, with <Name> (userid <id>) on the cover and in the footer; the solutions should say which section of the formula sheet and which page of the topic book to look at.
+```
+
 **Slide walkthrough**
 
 ```text
@@ -108,10 +135,10 @@ Use the fuxi-pdf skill. The exam allows one double-sided sheet with formulas onl
 Use the fuxi-pdf skill to turn <lectures 1–8> into a detailed reference of unlimited length: organised by exam topic, with the reasoning, comparisons, examples and answer phrasing, a table of contents and an index.
 ```
 
-**Mock test and solutions**
+**Mock exam and solutions**
 
 ```text
-Use the fuxi-pdf skill to make a mock test on <lectures 1–8>: <6> calculation questions, <90> minutes, <50> marks, one formula sheet allowed. Give me the question paper without answers and the solutions as a separate PDF; each step should say which formula on the sheet it uses.
+Use the fuxi-pdf skill to make a mock exam on <lectures 1–8>: <6> calculation questions, <90> minutes, <50> marks, one formula sheet allowed. Give me the question paper without answers and the solutions as a separate PDF; each step should say which formula on the sheet it uses.
 ```
 
 **Sample final in your school's exam format**
@@ -141,7 +168,7 @@ Before it starts, it asks about anything you left open, all in one go, and does 
 | Formula-sheet length | one page / two pages (both sides) / unlimited (that is, the detailed reference) |
 | Language | English-first / more Chinese explanation / full Chinese–English; each output can differ |
 | Formula-sheet layout (one or two pages) | by topic / by question type / both |
-| Mock test | number of questions / time / total marks / question types and scope / formula sheet allowed or not / paper + solutions, or solutions only; your school's exam format if you have one, and whose name goes on the cover |
+| Mock exam | number of questions / time / total marks / question types and scope / how many papers / formula sheet allowed or not / paper + solutions, or solutions only; your school's exam format if you have one; whose name goes on the cover |
 
 By default everything goes to `outputs/复习pdf-<course>/` in the current folder (intermediate files in `work/`; you can name another place): the PDFs, the matching `.tex` or `.typ` sources, `coverage.csv` (where every source page went) and `coverage-report.md` (what was compressed, left out and checked).
 
@@ -149,8 +176,9 @@ By default everything goes to `outputs/复习pdf-<course>/` in the current folde
 
 - **Every page is accounted for**: each source page is logged as covered, duplicate, administrative or blank (the last three with a reason), and the work is not done while any page is unresolved; page-limited outputs say what was left out.
 - **No point is skipped**: a walkthrough first lists each slide's title, bullets, figures, formulas and examples as points; a script checks that every point is explained, then each slide is re-checked against the original.
-- **Formulas keep their conditions**: symbols, units and assumptions are kept; derivations and calculations are written one step per line, like a blackboard.
-- **The PDFs are actually looked at**: every page is rendered after compiling and checked for missing glyphs, broken formulas, tables, overlaps and print size.
+- **Formulas keep their conditions and are real math**: symbols, units and assumptions are kept; derivations and calculations are written one step per line, like a blackboard; a script scans every `.tex` file for plain-text pseudo-math.
+- **Solutions line up**: scripts check that every formula quoted in the solutions matches the sheet word for word at the side and column given, and that the question paper and solutions agree on numbering, marks, parts and the numbers in each question, with no answers in the paper. The answers themselves are re-computed independently.
+- **The PDFs are actually looked at**: every page is rendered after compiling and checked for missing glyphs, broken formulas, tables, overlaps and print size; formula sheets are also viewed in greyscale to check black-and-white printing.
 - **Priorities have a basis**: what the instructor said, what past questions show and what is inferred are kept apart; original practice questions are never passed off as real exam questions.
 
 The checks behind each example are in the [validation log](docs/validation.md) (Chinese).
@@ -160,7 +188,21 @@ The checks behind each example are in the [validation log](docs/validation.md) (
 <details>
 <summary><strong>What if it does not fit on one page?</strong></summary>
 
-Space is shared across all topics, keeping the well-supported priorities, formula conditions and key methods, and the omissions are listed. It will not quietly add pages, cut formulas off or keep shrinking the font. For the full explanation, make a walkthrough or a detailed reference as well.
+Space is shared across all topics: explanatory text goes first, and the well-supported priorities, formula conditions and key methods stay; the omissions are listed. It will not quietly add pages, cut formulas off or keep shrinking the font. For the full explanation, make a walkthrough or a detailed reference as well.
+
+</details>
+
+<details>
+<summary><strong>Why are there no worked examples or numbers on the formula sheet?</strong></summary>
+
+Every inch of the sheet goes to formulas: in the exam, what you are missing is the formula and its conditions, not an example you have already worked through. Worked examples live in the solutions and the topic book, and the solutions point back to the right section of the sheet. If you want a critical-value table or a particular example on it, just ask.
+
+</details>
+
+<details>
+<summary><strong>Will it be too faint in black-and-white print?</strong></summary>
+
+No. The blue and red on formula sheets are very dark, formula strokes are thickened, and the sheet is checked in greyscale before delivery. Print at 100% actual size, not "fit to page".
 
 </details>
 
@@ -174,14 +216,14 @@ That depends on the OCR and rendering tools your agent has. Formulas, figures an
 <details>
 <summary><strong>Can I take these into the exam?</strong></summary>
 
-Your exam rules decide: whether you may bring them, how many pages, one side or both. "Unlimited length" is only a length choice, not permission from the exam.
+Your exam rules decide: whether you may bring them, how many pages, one side or both, and whether the sheet must be handwritten. "Unlimited length" is only a length choice, not permission from the exam; if the sheet must be handwritten, the formula-sheet PDF is the copy to write from.
 
 </details>
 
 <details>
 <summary><strong>What is the QR code on the cover? Can I remove it?</strong></summary>
 
-It opens this repository; next to it are the words "Made with fuxi-pdf" and the URL, so anyone who sees the material can get the skill. It appears once, on the cover or first page, about 2 cm wide. Formula sheets, the one-page cheatsheet and the detailed reference never carry it, and neither does anything you say you will take into the exam. To drop it, say "no QR code" and it is removed (`\skillqrfalse` in the LaTeX source).
+It opens this repository; next to it are the words "Made with fuxi-pdf" and the URL, so anyone who sees the material can get the skill. Walkthroughs and similar outputs carry it once, on the cover or first page, about 2 cm wide; mock exams carry it where a school exam has its QR code, at the top right of the cover and in the running header of each page. Formula sheets, the one-page cheatsheet and the detailed reference never carry it, and neither does anything you say you will take into the exam. To drop it, say "no QR code" and it is removed (`\skillqrfalse` in the LaTeX source).
 
 </details>
 
@@ -193,7 +235,17 @@ Report problems or ideas in [Issues](https://github.com/stevensun1005/fuxi-pdf/i
 In this fuxi-pdf repository, run python -m pip install -r requirements-dev.txt, then run every check command in .github/workflows/validate.yml in order, and tell me which ones failed and why.
 ```
 
-On Python 3.11 and 3.13, CI checks the metadata and links, the unit tests, the coverage ledgers of both examples, that every walkthrough point is explained, that the formula-sheet solutions quote the sheet correctly and give real locations, that the mock-test question papers (including the school-format one) and their solutions agree on numbering, marks and numbers, and that no `.tex` body has pseudo-math in plain text (`scripts/check_inline_math.py`). Keep the Chinese and English READMEs in step; when you change an example, update its sources, PDFs, previews and license notes together. The skill's own rules are in [SKILL.md](SKILL.md) and [references/](references/).
+On Python 3.11 and 3.13, CI checks the metadata and links, the unit tests, the coverage ledgers of both examples, that every walkthrough point is explained, that the formula-sheet solutions quote the sheet correctly and give real locations (once for the plain sheets and once for the highlighted ones), that the mock-exam question paper and its solutions agree on numbering, marks and numbers, and that no `.tex` body has pseudo-math in plain text (`scripts/check_inline_math.py`).
+
+| Folder | Contents |
+| --- | --- |
+| [SKILL.md](SKILL.md) | The skill's entry point and overall rules |
+| [references/](references/) | How each output is made (slide lectures, formula sheets, mock exams, quality gates and more) |
+| [assets/](assets/) | LaTeX / Typst / Markdown templates (handouts, both formula-sheet layouts, mock-exam paper, keyed solutions, notes) |
+| [scripts/](scripts/) | Checks to run before delivery |
+| [examples/](examples/) | Sources, PDFs and previews of the three public examples |
+
+Keep the Chinese and English READMEs in step; when you change an example, update its sources, PDFs, previews and license notes together.
 
 ## License and attribution
 
@@ -201,6 +253,6 @@ On Python 3.11 and 3.13, CI checks the metadata and links, the unit tests, the c
 | --- | --- |
 | Skill instructions, templates and code | [MIT](LICENSE) |
 | MIT 6.033 Lecture 14 example: adapted public slides, explanations, PDFs and previews | [CC BY-NC-SA 4.0](licenses/MIT-OCW-demo-LICENSE.md) |
-| MIT 18.06SC examples: sources, PDFs and previews of the one-page cheatsheet, exam formula sheets, mock-test paper and solutions | [CC BY-NC-SA 4.0](licenses/MIT-OCW-math-LICENSE.md) |
+| MIT 18.06SC examples: sources, PDFs and previews of the one-page cheatsheet, exam formula sheets, mock-exam paper and solutions | [CC BY-NC-SA 4.0](licenses/MIT-OCW-math-LICENSE.md) |
 
 Course material is not relicensed because the code is MIT. This project is not affiliated with or endorsed by MIT or the course instructors; font files are not distributed. All sources are listed in [references/sources.md](references/sources.md).

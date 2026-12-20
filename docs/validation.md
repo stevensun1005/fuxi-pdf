@@ -1,5 +1,15 @@
 # 发布版验证记录
 
+## 2026-12-20：题目卷默认就是学校考卷版式
+
+用户要求题目卷与他们正在用的 sample final 版式“一模一样”，并指出模板上不要横线、选项前不要圆圈。`assets/latex/mock-exam.tex` 因此只保留一种版式，不再有 `\coverstyle{simple|school}` 两种封面：
+
+- 封面：照片框与圆角考生信息框（竖排座位码、学号、名、姓、考场、字母间带空格的 userid），右上二维码与文字校名，Examination / 卷名 / 学期 / 课号 / 开闭卷 / 允许携带（右栏内换行），Time / Exam ID / Sections / Instructors，横线下课程全名、Last / First Name、由各题 `\question` 经 `.aux` 汇总的 Questions / Points / Score 表、Instructions。
+- 每页页眉右上 userid 框与约 1 cm 的二维码，页脚左两行署名、右 Page n of N，卷末 Extra Space 页；题头 `[分值] 题号.`，小问 `(a) [分值]`，作答处只留空白（`\answerlines` 也只留行高空白），选项印 (A)(B)(C)(D) 不带圆圈，数据用三线表 `datatable`。
+- 12-16 加的 `mock-exam-school.tex/pdf` 示例和它的测试删掉，`examples/formula-sheet/mock-exam.tex/pdf` 改用新模板重编（7 页）。`\candidatename[姓][名]{全名}`、`\candidateid{..}` 保留，与 `\examuser` 等价。
+
+检查：单元测试全部通过（含逐页解码题目卷二维码），`check_mock_exam.py` 模板对与示例对 PASS，`tools/check_package.py` PASS；模板与示例都用 XeLaTeX 编两遍、渲染看过封面和题目页。
+
 ## 2026-12-16：照学校考卷格式出卷、封面与页脚姓名、公式一律用数学排版
 
 仓库作者在另一次会话里给朋友做 sample final 和 CS、数学公式纸后，要求把三件事写进技能：模拟卷照用户学校考卷的格式排；资料做给谁就在封面和页脚印谁的名字；每份成品里的公式、符号和变量都用真正的数学排版。

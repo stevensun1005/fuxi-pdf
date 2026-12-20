@@ -9,13 +9,15 @@
 %%  题目为本项目自编练习，不是 MIT 官方试题；许可 CC BY-NC-SA 4.0，见 README.md
 %% ══════════════════════════════════════════════════════════════════
 \documentclass[11pt]{article}
-\usepackage[letterpaper,margin=0.8in,headheight=14pt]{geometry}
+\usepackage[letterpaper,left=0.75in,right=0.75in,top=1.0in,bottom=0.95in,headheight=30pt,headsep=12pt,footskip=34pt]{geometry}
 \usepackage{amsmath,amssymb,mathtools,booktabs,array}
+\usepackage{fontspec}
+%% 正文用 Times（和学校考卷一样），数学保持 Computer Modern；没有 Times New Roman 时用 TeX Gyre Termes
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{TeX Gyre Termes}}
 \usepackage{xeCJK}
 \IfFontExistsTF{Microsoft YaHei}{\setCJKmainfont{Microsoft YaHei}}{%
   \IfFontExistsTF{Noto Sans CJK SC}{\setCJKmainfont{Noto Sans CJK SC}}{\setCJKmainfont{SimSun}}}
-\usepackage{xcolor,fancyhdr,enumitem,multicol,lastpage}
-\usepackage[most]{tcolorbox}
+\usepackage{xcolor,fancyhdr,enumitem,multicol,lastpage,tikz}
 \usepackage[hidelinks]{hyperref}
 \usepackage{needspace}
 %% ── fuxi-pdf 二维码 开始（template / sheet-solutions / mock-exam 同一段；逐页精讲等自写文档也整段复制）──
@@ -39,96 +41,141 @@
     {\scriptsize\fontfamily{lmtt}\selectfont\ifdefined\href\href{\skillqrurl}{github.com/stevensun1005/fuxi-pdf}%
       \else github.com/stevensun1005/fuxi-pdf\fi}\end{tabular}}}$}\fi}
 %% ── fuxi-pdf 二维码 结束 ──
-\definecolor{teal}{HTML}{146B72}
-\definecolor{ink}{HTML}{20262D}
-\definecolor{notegray}{HTML}{5A6B70}
-\color{ink}
-\linespread{1.15}
-\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
-%% ---- 与详解相同的记号宏 ----
+\definecolor{notegray}{HTML}{555555}
+\linespread{1.12}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+%% ---- 题目里用到的记号宏（与详解相同）----
 \newcommand{\bm}[1]{\begin{bmatrix}#1\end{bmatrix}}
-%% ---- 封面信息 ----
+%% ---- 封面信息（学校考卷式）----
 \newif\ifofficial \officialfalse
 \newif\ifnameline \namelinetrue
-\newsavebox{\skillqrbox}
 \newcommand{\coursename}[1]{\def\CourseName{#1}}\coursename{COURSE}
 \newcommand{\setname}[1]{\def\SetName{#1}}\setname{Mock Test}
 \newcommand{\examtime}[1]{\def\ExamTime{#1}}\examtime{}
 \newcommand{\totalmarks}[1]{\def\TotalMarks{#1}}\totalmarks{}
 \newcommand{\allowedaids}[1]{\def\AllowedAids{#1}}\allowedaids{None.}
 \newcommand{\providedvalues}[1]{\def\ProvidedValues{#1}}\let\ProvidedValues\relax
-\newcommand{\designnote}{\ifofficial\else\ {\small\color{notegray}(练习设计 / practice design, not official)}\fi}
-\newcommand{\makecover}{%
-  \begin{center}
-  {\LARGE\bfseries\color{teal!80!black}\CourseName}\\[3pt]
-  {\Large\SetName}\\[2pt]
-  {\small\color{notegray}Question paper --- the worked solutions are a separate booklet.}
-  \end{center}
-  \begin{tcolorbox}[enhanced,colback=gray!4,colframe=gray!45,boxrule=0.5pt,arc=2pt,left=8pt,right=8pt,top=5pt,bottom=5pt]
-  \renewcommand{\arraystretch}{1.25}%
-  \begin{tabular}{@{}>{\bfseries}p{0.2\linewidth}>{\raggedright\arraybackslash}p{0.72\linewidth}@{}}
-  \ifx\ExamTime\empty\else Time allowed & \ExamTime\designnote\\\fi
-  \ifx\TotalMarks\empty\else Total marks & \TotalMarks\designnote\\\fi
-  Allowed aids & \AllowedAids\\
-  \end{tabular}\par\smallskip
-  {\bfseries Instructions}
-  \begin{itemize}[leftmargin=1.4em,itemsep=0pt,topsep=1pt]
-  \item Answer every question in the space provided; use the back of a page if you need more room.
-  \item Show your working: marks are given for method as well as for the final answer.
-  \ifx\TotalMarks\empty\else
-  \item Marks for each question are shown in brackets, e.g.\ [6 marks]; part marks at the right, e.g.\ [2].\fi
-  \end{itemize}
-  \end{tcolorbox}
-  \ifx\ProvidedValues\relax\else
-  \begin{tcolorbox}[enhanced,colback=teal!5,colframe=teal!50,boxrule=0.5pt,arc=2pt,left=8pt,right=8pt,top=3pt,bottom=4pt,
-    fonttitle=\small\bfseries,coltitle=teal!80!black,colbacktitle=teal!5,attach title to upper,after title={\par},
-    title={Provided values (use these; no other tables are needed)}]
-  \ProvidedValues
-  \end{tcolorbox}\fi
-  \ifskillqr   % fuxi-pdf 二维码：只放一次，在封面右下、和姓名栏同一行（姓名、学号两行在左）
-    \sbox\skillqrbox{\skillqr}\par\smallskip\noindent
-    \ifnameline\begin{minipage}[c]{\dimexpr\linewidth-\wd\skillqrbox-2em\relax}
-      Name:\ \hrulefill\par\vspace{1.3em}Student ID:\ \hrulefill
-    \end{minipage}\fi\hfill\usebox\skillqrbox\par
-  \else
-    \ifnameline\par\smallskip Name: \rule{0.42\linewidth}{0.4pt}\hfill Student ID: \rule{0.28\linewidth}{0.4pt}\par\fi
-  \fi
-  \vspace{4pt}}
-%% ---- 题目 ----
-\newcommand{\marksword}[1]{\def\tmpm{#1}\def\tmpone{1}#1~\ifx\tmpm\tmpone mark\else marks\fi}
-%% 题头、题干和第一个小问连同它的作答空间不分页；之后每个小问前才可以换页
-\newif\iffirstpart
-\newcommand{\questionword}{Question}
-\newcommand{\question}[3]{\par\leftskip=0pt\rightskip=0pt\Needspace{8\baselineskip}\vspace{10pt}%
-  \noindent{\large\bfseries\color{teal!80!black}\questionword\ #1\quad #3}%
-  \if\relax\detokenize{#2}\relax\else\hfill{\bfseries[\marksword{#2}]}\fi\par\nobreak
-  \vspace{-5pt}\noindent{\color{teal!40}\rule{\linewidth}{0.6pt}}\par\nobreak\rightskip=2.2em\relax\global\firstparttrue}
-\newcommand{\subq}[2]{\par\iffirstpart\nobreak\global\firstpartfalse\else\Needspace{4\baselineskip}\fi\vspace{3pt}\leftskip=1.8em\relax
-  \noindent\llap{\bfseries(#1)\hspace{0.45em}}%
-  \if\relax\detokenize{#2}\relax\else
-  \rlap{\hspace{\dimexpr\linewidth-\leftskip\relax}\llap{\small\color{notegray}[#2]}}\fi\ignorespaces}
-\newcommand{\papersection}[1]{\par\leftskip=0pt\rightskip=0pt\Needspace{10\baselineskip}\vspace{14pt}%
-  \noindent{\Large\bfseries\color{teal!80!black}#1}\par\nobreak\vspace{2pt}}
-%% ---- 作答空间 ----
-\newcommand{\answerspace}[1]{\par\nobreak\vspace{2pt}\noindent{\color{gray!40}\setlength{\fboxrule}{0.4pt}\setlength{\fboxsep}{0pt}%
-  \fbox{\parbox[b][#1]{\dimexpr\linewidth-\leftskip-\rightskip-0.8pt\relax}{\mbox{}}}}\par}
+\newcommand{\examuser}[3]{\def\ExamUser{#1}\def\ExamFirst{#2}\def\ExamLast{#3}}\examuser{}{}{}
+%% 与其他模板同一对宏：\candidatename[姓][名]{全名}、\candidateid{userid}，覆盖 \examuser 里对应的部分
+\NewDocumentCommand{\candidatename}{o o m}{\IfValueTF{#1}{\def\ExamLast{#1}\IfValueTF{#2}{\def\ExamFirst{#2}}{\def\ExamFirst{#3}}}%
+  {\def\ExamFirst{#3}\def\ExamLast{}}}
+\newcommand{\candidateid}[1]{\def\ExamUser{#1}}
+\candidatename{}\candidateid{}   % 默认空：不知道给谁做就不印名字
+%% 署名行：有什么印什么，空的部分连同分隔点一起省掉
+\newcommand{\examwho}{\ifx\ExamUser\empty\else\ExamUser\ $\cdot$ \fi\edef\ExamWhoName{\ExamFirst\ExamLast}%
+  \ifx\ExamWhoName\empty\else\ExamFirst\ifx\ExamFirst\empty\else\ifx\ExamLast\empty\else\ \fi\fi\ExamLast\ $\cdot$ \fi}
+\newcommand{\examstudentno}[1]{\def\ExamStudentNo{#1}}\examstudentno{}
+\newcommand{\examseat}[1]{\def\ExamSeat{#1}}\examseat{SF1}
+\newcommand{\examroom}[2]{\def\ExamRoom{#1}\def\ExamRoomSub{#2}}\examroom{PRACTICE}{SAMPLE FINAL}
+\newcommand{\examterm}[1]{\def\ExamTerm{#1}}\examterm{Term}
+\newcommand{\examkind}[1]{\def\ExamKind{#1}}\examkind{Sample Final}
+\newcommand{\exambook}[1]{\def\ExamBook{#1}}\exambook{Closed Book}
+\newcommand{\examfulltitle}[1]{\def\ExamFullTitle{#1}}\def\ExamFullTitle{\CourseName: \ExamKind}
+\newcommand{\examid}[1]{\def\ExamID{#1}}\examid{PRACTICE}
+\newcommand{\examsections}[1]{\def\ExamSections{#1}}\examsections{}
+\newcommand{\examinstructors}[1]{\def\ExamInstructors{#1}}\examinstructors{}
+\newcommand{\schoolname}[2]{\def\SchoolTop{#1}\def\SchoolMain{#2}}\schoolname{UNIVERSITY OF}{WATERLOO}
+\newcommand{\examinstructions}[1]{\def\ExamInstructions{#1}}
+\examinstructions{\item Show your work: method marks are given for correct steps.
+  \item Write clearly and neatly. We cannot grade what we cannot read.
+  \item If you need more space, use the Extra Space pages and write ``see Extra Space Page'' at the question.
+  \item This is a practice paper written for review; it is not an official exam and is not from the instructor.}
+\newcommand{\extraspacepages}[1]{\def\ExtraPages{#1}}\extraspacepages{1}
+\newcommand{\designnote}{\ifofficial\else, suggested\fi}
+%% 题号与分值：每个 \question 写进 .aux，第二遍编译时封面表格读出
 \makeatletter
-\newcommand{\answerlines}[1]{\par\nobreak\vspace{2pt}\@tempcnta=#1\relax
-  \loop\ifnum\@tempcnta>0 \noindent\rule{0pt}{0.85cm}{\color{gray!55}\leaders\hrule height 0.4pt\hfill\kern0pt}\par
-  \advance\@tempcnta by -1 \repeat}
+\def\exam@marks{}
+\AtEndDocument{\immediate\write\@auxout{\gdef\string\examMarkList{\unexpanded\expandafter{\exam@marks}}}}
+\providecommand{\examMarkList}{}
+\newcommand{\exam@addmark}[2]{\xdef\exam@marks{\unexpanded\expandafter{\exam@marks}\noexpand\exam@cell{#1}{#2}}}
+\newcommand{\exam@marktable}{%
+  \def\exam@cell##1##2{&##1}\edef\exam@qrow{\examMarkList}%
+  \def\exam@cell##1##2{&##2}\edef\exam@mrow{\examMarkList}%
+  \def\exam@cell##1##2{&}\edef\exam@srow{\examMarkList}%
+  \begingroup\footnotesize\renewcommand{\arraystretch}{1.05}\setlength{\tabcolsep}{5pt}%
+  \def\exam@cell##1##2{>{\centering\arraybackslash}p{0.62cm}|}\edef\exam@cols{\examMarkList}%
+  \edef\exam@begin{\noexpand\begin{tabular}{|l|\exam@cols>{\centering\arraybackslash}p{0.8cm}|}}\exam@begin\hline
+  \textbf{Questions}\exam@qrow & Total\\\hline
+  \textbf{Points}\exam@mrow & \TotalMarks\\\hline
+  \textbf{Score}\exam@srow & \rule{0pt}{13pt}\\\hline
+  \end{tabular}\endgroup}
+%% 封面：照片框 + 圆角信息框 + 二维码 + 校名 + 考试信息（坐标按 Letter 页面）
+\newcommand{\makecover}{%
+  \thispagestyle{coverpage}%
+  \noindent\begin{tikzpicture}[remember picture,overlay,shift={(current page.north west)}]
+    \node[anchor=west,font=\sffamily\fontsize{4.6}{5}\selectfont,text=gray] at (10.9,-0.80)
+      {\CourseName\ \ExamKind\ \ExamTerm\ \ \ifx\ExamUser\empty\else\ExamUser\ $\cdot$ \fi practice copy};
+    \draw[gray!60,fill=gray!12] (2.55,-1.25) rectangle ++(1.20,-1.42);
+    \fill[gray!45] (3.15,-1.80) circle (0.27);
+    \fill[gray!45] (2.75,-2.67) .. controls (2.75,-2.12) and (3.55,-2.12) .. (3.55,-2.67) -- cycle;
+    \draw[line width=1.1pt,rounded corners=6pt] (1.97,-2.71) rectangle ++(7.55,-2.33);
+    \draw[line width=1.1pt] (3.17,-2.71) -- ++(0,-2.33);
+    \node[rotate=90,font=\sffamily\bfseries\fontsize{19}{19}\selectfont] at (2.57,-3.875) {\ExamSeat};
+    \node[anchor=north west,font=\sffamily\fontsize{5.4}{6.6}\selectfont,align=left] at (3.32,-2.85)
+      {\ExamStudentNo\\\ExamFirst\\\ExamLast};
+    \node[anchor=north east,font=\sffamily\bfseries\fontsize{19}{19}\selectfont] at (9.10,-2.80) {\ExamRoom};
+    \node[anchor=north east,font=\sffamily\fontsize{4.8}{5}\selectfont] at (9.10,-3.50) {\ExamRoomSub};
+    \node[anchor=south west,font=\ttfamily\fontsize{20}{20}\selectfont] at (3.40,-4.80)
+      {\ifx\ExamUser\empty\else\expandafter\exam@spaced\ExamUser\relax\fi};
+    \node[anchor=north west,font=\rmfamily\fontsize{7.2}{8.4}\selectfont,align=left] at (2.80,-5.25)
+      {Time: \ifx\ExamTime\empty Practice paper --- sit it in one go\else\ExamTime\fi\\
+       Exam ID: \ExamID\\Sections: \ExamSections\\Instructors: \ExamInstructors};
+    \ifskillqr\node[anchor=north west,inner sep=0pt] at (17.15,-1.20) {\qrcode[height=1.85cm,level=M]{\skillqrurl}};\fi
+    \node[anchor=north west,font=\rmfamily\bfseries,align=left,inner sep=0pt] at (13.30,-1.85)
+      {{\fontsize{7.5}{8}\selectfont\SchoolTop}\\[1pt]{\fontsize{17}{17}\selectfont\SchoolMain}};
+    \node[anchor=north west,font=\rmfamily\fontsize{11.5}{12.4}\selectfont,align=left,text width=8.2cm,inner sep=0pt] at (11.10,-3.15)
+      {Examination\\\ExamKind\\\ExamTerm\\\CourseName\\[5pt]{\fontsize{13}{14}\selectfont\ExamBook}\\[1pt]%
+       {\fontsize{6.6}{7.8}\selectfont\AllowedAids}};
+    \draw[line width=0.6pt] (1.90,-7.15) -- (19.69,-7.15);
+  \end{tikzpicture}%
+  \vspace*{4.6cm}\par
+  {\fontsize{10.5}{14}\selectfont\ExamFullTitle}\par\vspace{9pt}
+  \ifnameline{\fontsize{10.5}{13}\selectfont\hspace*{2.3cm}\textbf{Last Name:}\ \ \rule{7.6cm}{0.5pt}\par\vspace{7pt}
+  \hspace*{2.3cm}\textbf{First Name:}\ \ \rule{7.6cm}{0.5pt}}\par\vspace{12pt}\fi
+  \ifx\TotalMarks\empty\else\begin{center}\exam@marktable\end{center}\fi
+  \vspace{6pt}{\fontsize{10.5}{13}\selectfont\textbf{Instructions}}\par\vspace{2pt}
+  \begin{itemize}[leftmargin=0.95cm,labelsep=0.4cm,itemsep=0pt,topsep=0pt,label={\textbullet}]\fontsize{9.6}{12.2}\selectfont
+  \item Duration: \ifx\ExamTime\empty as set by you\else\ExamTime\designnote\fi.\ Allowed aids: \AllowedAids
+  \ifx\ProvidedValues\relax\else\item Provided values: \ProvidedValues\fi
+  \ExamInstructions
+  \end{itemize}
+  \newpage}
+%% userid 写成等宽、字母间加空格（x 2 d a i）
+\def\exam@spaced#1#2\relax{#1\ifx\relax#2\relax\else\ \exam@spaced#2\relax\fi}
+%% ---- 题目：[分值] 题号. 题干；小问 (a) [分值] 题干；作答处留空白 ----
+\newif\iffirstpart
+\newcommand{\questionword}{}
+\newcommand{\question}[3]{\exam@addmark{#1}{#2}\par\Needspace{9\baselineskip}\vspace{12pt}%
+  \noindent{\fontsize{12}{14}\selectfont\bfseries\if\relax\detokenize{#2}\relax\else[#2]\enspace\fi #1.}\par\nobreak\vspace{2pt}\global\firstparttrue}
+\newcommand{\subq}[2]{\par\iffirstpart\nobreak\global\firstpartfalse\else\Needspace{4\baselineskip}\fi\vspace{4pt}%
+  \noindent(#1)\if\relax\detokenize{#2}\relax\else\ [#2]\fi\ \ignorespaces}
+\newcommand{\papersection}[1]{\par\Needspace{10\baselineskip}\vspace{14pt}\noindent{\Large\bfseries #1}\par\nobreak\vspace{2pt}}
+\makeatother
+%% ---- 作答空间：只留空白（和学校卷一样不画框、不画横线）；\answerlines{n} 留 n 行高的空白 ----
+\newcommand{\answerspace}[1]{\par\nobreak\vspace{#1}\par}
+\makeatletter
+\newcommand{\answerlines}[1]{\par\nobreak\vspace{\dimexpr #1\dimexpr 0.85cm\relax\relax}\par}
 \makeatother
 \newenvironment{choices}[1][1]{\par\ifnum#1>1 \begin{multicols}{#1}\fi\def\choicecols{#1}%
-  \begin{enumerate}[label={$\bigcirc$}\,(\Alph*),leftmargin=3.4em,itemsep=2pt,topsep=2pt]
+  \begin{enumerate}[label=(\Alph*),leftmargin=2.6em,itemsep=2pt,topsep=2pt]
   \let\choice\item}
   {\end{enumerate}\ifnum\choicecols>1 \end{multicols}\fi}
-%% ---- 页眉页脚 ----
-\pagestyle{fancy}\fancyhf{}
-\fancyhead[L]{\small\color{notegray}\CourseName\ --- \SetName}
-\fancyhead[R]{\small\color{notegray}Question paper (no answers)}
-\fancyfoot[C]{\small\color{notegray}Page \thepage\ of \pageref*{LastPage}}
-\renewcommand{\headrulewidth}{0.3pt}
-\AtEndDocument{\par\leftskip=0pt\rightskip=0pt\nopagebreak[4]\vspace{10pt}\nopagebreak[4]%   结束语跟着最后一题，不单独占一页
-  {\centering\small\leavevmode\color{notegray}--- End of paper ---\par}}
+%% ---- 数据表：三线表，单元格左对齐 ----
+\newenvironment{datatable}[1]{\par\smallskip\begin{center}\begin{tabular}{#1}\toprule}{\bottomrule\end{tabular}\end{center}\smallskip}
+%% ---- 页眉页脚：每页右上 userid 圆角框 + 二维码；左下卷名与署名，右下 Page n of N ----
+\newcommand{\examfooter}{\fancyfoot[L]{\fontsize{8.5}{10}\selectfont\CourseName\ \ExamTerm\ \ExamKind\\
+  \examwho practice paper}%
+  \fancyfoot[R]{\fontsize{8.5}{10}\selectfont Page \thepage\ of \pageref*{LastPage}}}
+\pagestyle{fancy}\fancyhf{}\examfooter
+\fancyhead[L]{\sffamily\fontsize{6.5}{8}\selectfont\color{notegray}\CourseName\ \ExamTerm\ \ExamKind}
+\fancyhead[R]{\begin{tikzpicture}[baseline=-3pt]\node[draw,rounded corners=3pt,line width=0.8pt,minimum width=2.45cm,minimum height=0.7cm,
+  font=\ttfamily\bfseries\fontsize{10}{10}\selectfont] {\ExamUser};\end{tikzpicture}%
+  \ifskillqr\hspace{4pt}\raisebox{-0.42cm}{\qrcode[height=1.0cm,level=L]{\skillqrurl}}\fi}
+\renewcommand{\headrulewidth}{0pt}
+\fancypagestyle{coverpage}{\fancyhf{}\examfooter}
+\AtEndDocument{\par\vspace{14pt}%
+  \count255=0 \loop\ifnum\count255<\ExtraPages\relax\advance\count255 by 1 \newpage\textbf{Extra Space Page}\par
+  {\small\color{notegray}If you use this page, write ``see Extra Space Page'' next to the question you are continuing.}\repeat}
 \setlist{itemsep=1pt,topsep=2pt}
 
 %% ---- 本卷设置 ----
@@ -137,7 +184,10 @@
 \examtime{50 minutes}
 \totalmarks{32}
 \allowedaids{One formula sheet (formulas only): \texttt{formula-sheet.pdf} or its by-question-type version. No calculator is needed.}
-\renewcommand{\skillqrlabel}{\skillqren}   % 题目卷是英文；不要二维码写 \skillqrfalse
+\candidatename[Chen][Alex]{Alex Chen}\candidateid{a2chen}   % 示例只用虚构的考生
+\examterm{Demo}\examkind{Mock Test}\exambook{Closed Book}
+\examfulltitle{Linear Algebra: Mock Test}\examsections{MATH LEC 001}\examinstructors{(course)}
+\extraspacepages{1}
 
 \begin{document}
 \makecover

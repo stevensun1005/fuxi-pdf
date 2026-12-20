@@ -192,12 +192,12 @@ class BundledFilesTests(unittest.TestCase):
 
     def test_demo_pdf_is_the_question_paper_only(self):
         reader = PdfReader(DEMO / 'mock-exam.pdf')
-        self.assertEqual(len(reader.pages), 5)
+        self.assertEqual(len(reader.pages), 7)  # cover, five question pages, one Extra Space page
         self.assertEqual(tuple(float(v) for v in reader.pages[0].mediabox), (0, 0, 612, 792))
         text = '\n'.join(page.extract_text() for page in reader.pages)
         for n in range(1, 7):
-            self.assertRegex(text, rf'Question\s*{n}\b')
-        self.assertIn('Page 5 of 5', text)
+            self.assertRegex(text, rf'\[\d+\]\s*{n}\.')  # school-exam heading: [marks] number.
+        self.assertIn('Page 7 of 7', text)
         for marker in ['English answer', '原公式', '代入', '评分', '易错', '答案', 'Answer:', 'Solution:']:
             self.assertNotIn(marker, text)
 
@@ -220,128 +220,35 @@ class BundledFilesTests(unittest.TestCase):
 
 
 
-SCHOOL = DEMO / 'mock-exam-school.tex'
-SCHOOL_PDF = DEMO / 'mock-exam-school.pdf'
 TEMPLATE = ROOT / 'assets/latex/mock-exam.tex'
-QUESTIONS = '%% ───────────────────────────── Q1'
-CANDIDATE, CANDIDATE_ID = 'Alex Chen', 'a2chen'  # fictional placeholders, not a real person
 
 
-def code_only(text):
-    """LaTeX without % comments (an escaped \\% stays)."""
-    return re.sub(r'(?<!\\)%.*', '', text)
+class SchoolLayoutTests(unittest.TestCase):
+    """The question paper is laid out like a school exam paper; names use the macros shared by every template."""
 
+    def test_template_has_the_shared_name_macros(self):
+        text = TEMPLATE.read_text(encoding='utf-8')
+        self.assertIn(r'\NewDocumentCommand{\candidatename}{o o m}', text)
+        self.assertIn(r'\newcommand{\candidateid}[1]{\def\ExamUser{#1}}', text)
 
-class SchoolFormatTests(unittest.TestCase):
-    """The school cover style: a copy of a school's exam format, on the same 6 questions as mock-exam.tex."""
-
-    def test_school_demo_pair_passes(self):
-        result = subprocess.run(
-            [sys.executable, str(ROOT / 'scripts/check_mock_exam.py'), str(SCHOOL), str(DEMO / 'solutions.tex')],
-            capture_output=True, text=True, encoding='utf-8')
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertTrue(result.stdout.startswith('PASS: 6 questions, 32 marks'), result.stdout)
-
-    def test_school_demo_has_the_same_questions_as_the_simple_demo(self):
-        simple = (DEMO / 'mock-exam.tex').read_text(encoding='utf-8')
-        school = SCHOOL.read_text(encoding='utf-8')
-        self.assertEqual(school[school.index(QUESTIONS):], simple[simple.index(QUESTIONS):])
-        settings = code_only(school[:school.index(r'\begin{document}')])
-        self.assertRegex(settings, r'\\coverstyle\{school\}')
-        self.assertRegex(settings, r'\\candidatename\[Chen\]\[Alex\]\{Alex Chen\}')
-        self.assertRegex(settings, r'\\candidateid\{a2chen\}')
-        # no real exam id: the exam-id field is printed blank
-        self.assertEqual(re.findall(r'\\examid\{([^}]*)\}', settings)[-1], r'\blankfield')
-        self.assertNotIn('©', school)
-        self.assertNotIn(r'\copyright', school)
-
-    def test_school_demo_pdf_cover_and_footers(self):
-        reader = PdfReader(SCHOOL_PDF)
-        pages = [page.extract_text() for page in reader.pages]
-        n = len(pages)
-        self.assertEqual(n, 6)
-        self.assertEqual(tuple(float(v) for v in reader.pages[0].mediabox), (0, 0, 612, 792))
-        cover = pages[0]
-        for needle in ['Example University', 'Final Examination', 'Fall 2026', 'MATH 1806', 'Open Book',
-                       'Duration', 'Exam ID', 'Last Name', 'First Name', 'Instructions',
-                       'MATH 1806 (Fall 2026): Linear Algebra: Final Exam', CANDIDATE, CANDIDATE_ID, 'Page 1 of 6']:
-            self.assertIn(needle, cover)
-        # the automatic Question / Points / Score table, with the total
-        self.assertRegex(cover, r'Question\s*1\s*2\s*3\s*4\s*5\s*6\s*T\s*otal')  # pypdf may split the kerned "To"
-        self.assertRegex(cover, r'Points\s*6\s*6\s*7\s*5\s*5\s*3\s*32')
-        self.assertIn('Score', cover)
-        self.assertNotRegex(cover, r'Question\s+1\s+Elimination', 'the questions start on page 2')
-        for k, text in enumerate(pages, 1):
-            with self.subTest(page=k):
-                lines = [line.strip() for line in text.strip().splitlines()]
-                footer = '\n'.join(lines[-3:])
-                self.assertIn('MATH 1806 Fall 2026 Final', footer)
-                self.assertIn(f'{CANDIDATE} ({CANDIDATE_ID})', footer)
-                self.assertIn('Practice exam prepared with fuxi-pdf', footer)
-                self.assertTrue(lines[-1].endswith(f'Page {k} of {n}'), lines[-1])
-        text = '\n'.join(pages)
-        for q in range(1, 7):
-            self.assertRegex(text, rf'Question\s*{q}\b')
-        for marker in ['English answer', '原公式', '代入', '评分', '易错', '答案', 'Answer:', 'Solution:']:
-            self.assertNotIn(marker, text)
-
-    def test_school_demo_qr_only_on_the_cover(self):
-        shown = 'github.com/stevensun1005/fuxi-pdf'
-        texts = [''.join((page.extract_text() or '').split()) for page in PdfReader(SCHOOL_PDF).pages]
-        self.assertIn(shown, texts[0])
-        self.assertIn('Madewithfuxi-pdf', texts[0])
-        self.assertEqual([k for k, t in enumerate(texts[1:], 2) if shown in t], [])
-
-    def test_template_defines_the_school_macros_with_neutral_defaults(self):
-        for relative in (TEMPLATE, SCHOOL):
-            text = code_only(relative.read_text(encoding='utf-8'))
+    def test_answer_space_has_no_lines_and_choices_no_circles(self):
+        for relative in (TEMPLATE, DEMO / 'mock-exam.tex'):
+            text = relative.read_text(encoding='utf-8')
             with self.subTest(file=relative.name):
-                for name in ['coverstyle', 'institution', 'examkind', 'examterm', 'coursecode', 'coursetitle',
-                             'covertitle', 'exammode', 'examdate', 'examid', 'examsections', 'instructors',
-                             'practicenote', 'instructions', 'candidateid', 'schoolhead', 'schoolfoot',
-                             'pointsperrow', 'pointstable', 'schoolcover', 'blankfield']:
-                    self.assertRegex(text, r'\\newcommand\{\\' + name + r'\}', name)
-                self.assertIn(r'\NewDocumentCommand{\candidatename}{o o m}', text)
-                self.assertIn(r'\newif\iflabelbox \labelboxtrue', text)
-                self.assertIn(r'\newif\ifpointstable \pointstabletrue', text)
-                # table labels are settings, a row never runs past the margin, long values shrink to fit
-                self.assertIn(r'\pointstablelabels{\questionword}{Points}{Score}{Total}', text)
-                self.assertIn(r'\exam@fitrow', text[text.index(r'\newcommand{\pointstable}'):])
-                self.assertIn(r'\ifnum\exam@n=\exam@perrow', text)
-                self.assertNotIn(r'&Total}', text)
-                self.assertIn(r'\fitwidth{\linewidth-\wd\fieldlabelbox-0.3em}{\ #2}', text)
-                self.assertIn(r'\fitwidth{\headwidth-7em}{', text)
-                # overflow is detected where the cover really ends (at shipout), not guessed from \pagetotal
-                cover = text[text.index(r'\newcommand{\schoolcover}'):text.index(r'\newcommand{\makecover}')]
-                self.assertIn(r'\write-1{\ifnum\value{page}>1 fuxi-pdf warning: the school cover runs onto page', cover)
-                self.assertNotIn(r'\pagetotal', cover)
-                defaults = text[:text.index(r'\newcommand{\makecover}')]
-                for empty in [r'\candidatename{}', r'\candidateid{}', r'\examid{}', r'\examdate{}',
-                              r'\examsections{}', r'\instructors{}', r'\exammode{}', r'\coverstyle{simple}']:
-                    self.assertIn(empty, defaults)
-                # the points table is fed by every \question through the .aux file
-                self.assertIn(r'\newcommand{\question}[3]{\exam@record{#1}{#2}', text)
-                self.assertIn(r'\immediate\write\@auxout{\gdef\string\exam@saved', text)
-                # one fuxi-pdf QR call, inside \makecover, used by both cover styles
-                start = text.index(r'\newcommand{\makecover}')
-                definition = text[start:text.index(r'\newcommand', start + 1)]
-                self.assertEqual(len(re.findall(r'\\skillqr(?![A-Za-z])', definition)), 1)
-                self.assertEqual(len(re.findall(r'\\skillqr(?![A-Za-z])', text[text.index(r'\begin{document}'):])), 0)
-                self.assertIn(r'\ifx\CoverStyle\CoverStyleSchool\schoolcover\else', definition)
-        template = code_only(TEMPLATE.read_text(encoding='utf-8'))
-        settings = template[template.index('\\coursename{COURSE}\n\\setname'):template.index(r'\begin{document}')]
-        self.assertNotIn(r'\coverstyle{school}', settings, 'the simple cover stays the default')
-        self.assertNotIn(r'\candidatename{', settings, 'no name unless the user gives one')
+                answerlines = text[text.index(r'\newcommand{\answerlines}'):]
+                answerlines = answerlines[:answerlines.index('\n')]
+                self.assertNotIn('rule', answerlines)
+                self.assertNotIn('leaders', answerlines)
+                self.assertNotIn('bigcirc', text)
+                self.assertIn(r'label=(\Alph*)', text)
 
-    def test_qr_block_matches_the_other_templates(self):
-        start, end = '%% ── fuxi-pdf 二维码 开始', '%% ── fuxi-pdf 二维码 结束 ──'
-
-        def block(text):
-            i = text.index(start)
-            return text[i:text.index(end, i) + len(end)]
-        reference = block((ROOT / 'assets/latex/template.tex').read_text(encoding='utf-8'))
-        self.assertEqual(block(SCHOOL.read_text(encoding='utf-8')), reference)
-        self.assertNotIn(r'\skillqrfalse', code_only(SCHOOL.read_text(encoding='utf-8')))
+    def test_no_crest_or_school_copyright(self):
+        for relative in (TEMPLATE, DEMO / 'mock-exam.tex'):
+            text = relative.read_text(encoding='utf-8')
+            with self.subTest(file=relative.name):
+                self.assertNotIn('©', text)
+                self.assertNotIn(r'\copyright', text)
+                self.assertNotIn(r'\includegraphics', text)
 
 
 if __name__ == '__main__':

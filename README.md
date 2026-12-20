@@ -33,7 +33,7 @@
 
 只要一种就只做一种，也可以一起做。还能做完整复习包（三册 + 课程图）、章节笔记（概念、公式、方法、例题、练习、复盘）、练习卷，以及模拟卷：无答案的题目卷加独立详解，题量、时长、总分可以指定；手上有老师发的样卷或往年卷，也可以只让它写逐题详解。有公式纸时，详解每一步先抄公式纸上的原公式并标出位置，再代数字。
 
-交来你学校考卷的封面或几页（照片、PDF、往年卷），模拟卷会逐项照它的格式排封面、页眉页脚和页码（`\coverstyle{school}`，示例 [mock-exam-school.pdf](examples/formula-sheet/mock-exam-school.pdf)），不放校徽和真实考试编号，原卷官方二维码的位置换成本 skill 的二维码（扫出来是本仓库），并留一个练习标记。封面和页脚印谁的名字只按顺序取：你明说的名字 > 你交来的本人考卷或样卷上印的姓名与 user id > 留空；不会从账号、路径或以前的对话里猜，公开仓库里也不写真实姓名。所有公式、符号和变量（包括 CS 公式纸里的复杂度、概率和集合）都用 LaTeX 数学排版，例如 $O(n\log n)$、$\sum_i x_i$、$x\le y$，不写 `O(n log n)`、`x^2`、`<=` 这类纯文本。
+模拟卷题目卷默认就是学校考卷版式（照片框与 userid 信息框、题号分值表、每页 userid 与 Page n of N、作答处只留空白，示例 [mock-exam.pdf](examples/formula-sheet/mock-exam.pdf)）；交来你学校考卷的封面或几页（照片、PDF、往年卷），会再逐项对照它调整封面、页眉页脚和页码，不放校徽和真实考试编号，原卷官方二维码的位置换成本 skill 的二维码（扫出来是本仓库），并留一个练习标记。封面和页脚印谁的名字只按顺序取：你明说的名字 > 你交来的本人考卷或样卷上印的姓名与 user id > 留空；不会从账号、路径或以前的对话里猜，公开仓库里也不写真实姓名。所有公式、符号和变量（包括 CS 公式纸里的复杂度、概率和集合）都用 LaTeX 数学排版，例如 $O(n\log n)$、$\sum_i x_i$、$x\le y$，不写 `O(n log n)`、`x^2`、`<=` 这类纯文本。
 
 不带进考场的成品（精讲、复习包、笔记、练习卷、模拟卷与详解）封面会印一个指向本仓库的小二维码；公式纸和详细参考册不印。不想要可以让它去掉，见[常见问题](#常见问题)。
 
@@ -59,7 +59,7 @@
 ![英文为主的单页线性代数 cheatsheet](examples/compact-math/preview-english.png)
 
 **只准带公式的考场公式纸**：同一批内容排成按主题版（15 个主题）和题型版（13 个题型块，块里按解题顺序放齐公式），各有普通版和高亮版；配一套 6 题、32 分的模拟卷：题目卷不带答案，详解每步原公式与公式纸逐字相同，并标出在两张纸上的位置；同一套题还有一份照学校期末卷格式排的题目卷（虚构的 Example University 与考生 Alex Chen）。
-[按主题版](examples/formula-sheet/formula-sheet.pdf) · [题型版](examples/formula-sheet/formula-sheet-bytype.pdf) · [题目卷](examples/formula-sheet/mock-exam.pdf) · [学校格式题目卷](examples/formula-sheet/mock-exam-school.pdf) · [详解](examples/formula-sheet/solutions.pdf) · [高亮版与源稿](examples/formula-sheet/README.md)
+[按主题版](examples/formula-sheet/formula-sheet.pdf) · [题型版](examples/formula-sheet/formula-sheet-bytype.pdf) · [题目卷](examples/formula-sheet/mock-exam.pdf) · [详解](examples/formula-sheet/solutions.pdf) · [高亮版与源稿](examples/formula-sheet/README.md)
 
 ![按主题版（左）与题型版（右）公式纸的高亮版](examples/formula-sheet/preview-sheets.png)
 

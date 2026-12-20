@@ -57,13 +57,13 @@ class SlidePointTests(unittest.TestCase):
 
     def test_overlong_point_fails_even_across_continuation_sections(self):
         item = slide()
-        item['walkthrough'].insert(2, ['1（续）', LONG * 3, ['p1-1']])
+        item['walkthrough'].insert(2, ['1（续）', LONG * 10, ['p1-1']])
         errors, _ = inspect([item])
-        self.assertTrue(any('p1-1 gets' in e and '<= 300' in e for e in errors))
+        self.assertTrue(any('p1-1 gets' in e and '<= 700' in e for e in errors))
 
     def test_long_opening_or_closing_fails(self):
         item = slide()
-        item['walkthrough'][0] = ['这页在讲什么', LONG * 3]
+        item['walkthrough'][0] = ['这页在讲什么', LONG * 6]
         errors, _ = inspect([item])
         self.assertTrue(any('claims no substantive point' in e for e in errors))
 

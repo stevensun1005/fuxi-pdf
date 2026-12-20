@@ -24,6 +24,8 @@ question text, optional ``\qpart{a}{title}``). The check fails when:
    ``\textbf{3.}`` are ignored, as are spacing and the difference between ``\frac12`` and ``\frac{1}{2}``.
    This catches a number changed in one file but not the other. Keep a source tag such as
    ``[Sample Test p.2, Q3]`` out of the qbox (put it in the ``\qhead`` title): its numbers would count.
+   Cover settings (``\coursecode{MATH 1806}``, ``\examdate{..}``, ``\examid{..}``, ``\instructions{..}`` and the
+   other macros of the school cover style) are not question text either, wherever they stand.
 
 Unmarked papers: when no ``\question`` has marks, the paper has no ``\totalmarks`` and no ``\qhead`` carries a
 number in its marks argument (e.g. ``{分值未给出}``), rules 2-4 are skipped and the PASS line says so. This is
@@ -62,6 +64,12 @@ LAYOUT_CALLS = {"subq": 2, "answerspace": 1, "answerlines": 1, "vspace": 1, "hsp
                 "Needspace": 1, "includegraphics": 1, "label": 1, "ref": 1, "eqref": 1, "cite": 1, "color": 1,
                 "rule": 2, "setlength": 2, "enlargethispage": 1, "pagebreak": 0, "newpage": 0, "parbox": 1,
                 "raisebox": 1, "makebox": 0, "framebox": 0, "papersection": 1}
+# cover settings of mock-exam.tex (simple and school cover styles): their numbers are not question numbers
+LAYOUT_CALLS.update({name: 1 for name in (
+    "coursename", "setname", "examtime", "allowedaids", "providedvalues", "coverstyle", "institution", "examkind",
+    "examterm", "coursecode", "coursetitle", "covertitle", "exammode", "examdate", "examid", "examsections",
+    "instructors", "practicenote", "instructions", "candidatename", "candidateid", "pointsperrow")})
+LAYOUT_CALLS.update({"schoolhead": 3, "schoolfoot": 3, "pointstablelabels": 4})
 # environments whose first brace argument is layout
 LAYOUT_ENVS = ("minipage", "multicols", "multicols*", "tabular", "tabular*", "tabularx", "array", "wrapfigure")
 
@@ -122,10 +130,10 @@ def group(text, pos):
 
 
 def calls(text, name, nargs):
-    """Yield (start, end, [args]) for every \\name[opt]{..}{..} with balanced braces."""
+    """Yield (start, end, [args]) for every \\name[opt][opt]{..}{..} with balanced braces."""
     for match in re.finditer(r"\\" + re.escape(name) + r"(?![A-Za-z@])\*?", text):
         pos, args = match.end(), []
-        opt = re.match(r"\s*\[[^\]]*\]", text[pos:])
+        opt = re.match(r"(?:\s*\[[^\]]*\])*", text[pos:])  # any number of optional arguments
         if opt:
             pos += opt.end()
         for _ in range(nargs):

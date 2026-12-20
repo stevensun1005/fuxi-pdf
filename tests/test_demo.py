@@ -52,7 +52,7 @@ def block_strings(block, cells_are_latex=False):
     if kind == 'code':
         return [line for line in block['text'].split('\n') if line.strip()]
     if kind == 'board':
-        out = [block.get('title', '板书')]
+        out = expected_strings(block.get('title', '板书'))
         for formula, note in block['lines']:
             out.extend(math_tokens(formula))
             out.extend(expected_strings(note))
@@ -63,6 +63,11 @@ def block_strings(block, cells_are_latex=False):
     if kind == 'para':
         return expected_strings(block['text'])
     raise ValueError(kind)
+
+
+def plain_title(title):
+    """A title as it reads in bookmarks and the coverage ledger: inline math without the $ signs."""
+    return title.replace('$', '')
 
 
 def page_numbers_of(location):
@@ -99,8 +104,9 @@ class DemoTests(unittest.TestCase):
         boards = 0
         for number, (item, page) in enumerate(zip(items, reader.pages), 1):
             actual = compact(page.extract_text())
-            expected = [item['title'], item['takeaway']]
-            expected.extend(section[1] for section in item['walkthrough'])
+            expected = [plain_title(item['title']), *expected_strings(item['takeaway'])]
+            for section in item['walkthrough']:
+                expected.extend(expected_strings(section[1]))
             for block in item['walkthrough_insertions']:
                 boards += block['type'] == 'board'
                 expected.extend(block_strings(block))
@@ -151,7 +157,7 @@ class DemoTests(unittest.TestCase):
         items = json.loads((ROOT/'examples/demo-content.json').read_text(encoding='utf-8'))
         for number, (entry, item) in enumerate(zip(walk.outline, items), 1):
             self.assertEqual(walk.get_destination_page_number(entry), number - 1)
-            self.assertIn(item['title'], entry.title)
+            self.assertIn(plain_title(item['title']), entry.title)
 
     def test_excluded_vendor_image_is_replaced_explicitly(self):
         reader = PdfReader(ROOT/'examples/input/demo-slides.pdf')
@@ -177,15 +183,17 @@ class DemoTests(unittest.TestCase):
         actual = compact(''.join(page.extract_text() for page in reader.pages))
         self.assertEqual(len(data['concepts']), 7)
         for item in data['concepts']:
-            expected = [item['title'], item['gist'], item['english'], item['takeaway']]
+            expected = [item['title']]
+            for text in [item['gist'], item['english'], item['takeaway']]:  # prose verbatim, $...$ as math tokens
+                expected.extend(expected_strings(text))
             for _, body in item['walkthrough']:
                 expected.extend(expected_strings(body))
-            expected.extend(value for pair in item['questions'] for value in pair)
+            expected.extend(s for pair in item['questions'] for value in pair for s in expected_strings(value))
             for block in item['walkthrough_insertions']:
                 expected.extend(block_strings(block))
             self.assertEqual([t for t in expected if compact(t) not in actual], [], item['id'])
-            self.assertLess(actual.index(compact(item['walkthrough'][0][1].split('\n')[0])),
-                            actual.index(compact(item['english'])))
+            self.assertLess(actual.index(compact(expected_strings(item['walkthrough'][0][1].split('\n')[0])[0])),
+                            actual.index(compact(expected_strings(item['english'])[0])))
         for appendix in data['appendices']:
             self.assertIn(compact(appendix['title_en']), actual)
             for block in appendix['blocks']:
@@ -229,8 +237,8 @@ class DemoTests(unittest.TestCase):
         walk = PdfReader(WALK)
         for row, item in zip(rows, items):
             page = int(row['page_or_slide'])
-            self.assertEqual(row['topic'], item['title'])
-            self.assertIn(compact(item['title']), compact(walk.pages[page - 1].extract_text()))
+            self.assertEqual(row['topic'], plain_title(item['title']))
+            self.assertIn(compact(plain_title(item['title'])), compact(walk.pages[page - 1].extract_text()))
             self.assertIn(f'slide-walkthrough.pdf p.{page};', row['summary_location'])
             locations = page_numbers_of(row['summary_location'])
             self.assertTrue(locations, row['summary_location'])

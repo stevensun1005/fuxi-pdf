@@ -50,6 +50,24 @@
     {\scriptsize\fontfamily{lmtt}\selectfont\ifdefined\href\href{\skillqrurl}{github.com/stevensun1005/fuxi-pdf}%
       \else github.com/stevensun1005/fuxi-pdf\fi}\end{tabular}}}$}\fi}
 %% ── fuxi-pdf 二维码 结束 ──
+%% ── fuxi-pdf 姓名 开始（template / sheet-solutions / formula-sheet / formula-sheet-bytype / preamble 同一段；宏与 mock-exam 的考生宏相同）──
+%%  做给谁就印谁：\candidatename{Alex Chen}（或 \candidatename[姓][名]{全名}）、\candidateid{a2chen}，默认都空
+%%  来源顺序：用户明说的名字（“做给朋友 …”“put NAME on it”）> 用户交来的本人考卷 / 样卷上印的姓名与 user id > 留空
+%%  不从账号邮箱、git 配置、文件路径或以前的会话里猜；真实姓名不写进公开仓库和示例
+%%  空着时什么都不印；设了就印在封面和页脚（公式纸印在页顶 Name / ID# 线上）。\withcandidate{..} 只在设了时排出 ..
+\NewDocumentCommand{\candidatename}{o o m}{\def\CandidateName{#3}%
+  \IfValueTF{#1}{\def\CandidateLast{#1}}{\def\CandidateLast{}}\IfValueTF{#2}{\def\CandidateFirst{#2}}{\def\CandidateFirst{}}}
+\candidatename{}
+\newcommand{\candidateid}[1]{\def\CandidateID{#1}}\candidateid{}
+\newcommand{\candidatefoot}{\ifx\CandidateName\empty\CandidateID\else
+  \CandidateName\ifx\CandidateID\empty\else\ (\CandidateID)\fi\fi}
+\newcommand{\withcandidate}[1]{\ifx\CandidateName\empty\ifx\CandidateID\empty\else#1\fi\else#1\fi}
+%%  封面上名字前的标签按成品语言（同二维码标签）：默认 \candidatelabelzh；英文成品 \renewcommand{\candidatelabel}{\candidatelabelen}
+\newcommand{\candidatelabelzh}{姓名：}
+\newcommand{\candidatelabelen}{Prepared for:\ }
+\newcommand{\candidatelabel}{\candidatelabelzh}
+%% \candidatename{Alex Chen}\candidateid{a2chen}   % 只用上面允许的来源；不知道就不写
+%% ── fuxi-pdf 姓名 结束 ──
 \definecolor{teal}{HTML}{146B72}
 \definecolor{ink}{HTML}{20262D}
 \definecolor{notegray}{HTML}{5A6B70}
@@ -59,6 +77,7 @@
 \setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
 %% ---- 与公式纸相同的记号宏：公式纸用了什么宏，这里就照抄什么宏 ----
 \newcommand{\tl}{\widetilde}\newcommand{\h}{\widehat}
+\DeclareMathOperator{\Var}{Var}\DeclareMathOperator{\Cov}{Cov}\DeclareMathOperator{\bias}{bias}\DeclareMathOperator{\MSE}{MSE}\DeclareMathOperator{\se}{s.e.}\DeclareMathOperator{\SD}{sd}\newcommand{\E}{\mathbb{E}}   % 统计记号用直立算子，不写斜体 $Var$、$s.e.$
 %% ---- 版式 ----
 \newcommand{\qhead}[2]{\par\needspace{12\baselineskip}\vspace{8pt}{\large\bfseries\color{teal!80!black}#1}\hfill{\small\color{notegray}#2}\par\vspace{-4pt}{\color{teal!40}\rule{\linewidth}{0.6pt}}\par}
 \newcommand{\qpart}[2]{\par\needspace{8\baselineskip}\vspace{6pt}{\bfseries\color{teal!85!black}(#1)\ #2}\par}
@@ -75,7 +94,7 @@
 \newcommand{\trap}[1]{{\small\color{warn}\textbf{易错：}}{\small #1}\par}
 %% \fstep{公式纸位置}{原公式}：黄底框写原公式，右下角标位置
 %% 同时用两张公式纸（如按主题版 + 题型版）时加第三个参数写第二张的位置，两个都标：
-%%   \fstep{Side 1 / 第 1 栏 / SRSWOR: mean, total}{$s.e.(\h\mu)=...$}{第 1 面 / S1. SRSWOR: CI}
+%%   \fstep{Side 1 / 第 1 栏 / SRSWOR: mean, total}{$\se(\h\mu)=...$}{第 1 面 / S1. SRSWOR: CI}
 %% 第二张若是题型版，位置可只写“第 N 面 / 块编号. 块标题”；原公式须在两张纸上都一字不差
 \usepackage{xparse}
 \newcommand{\sheetone}{原版公式纸}\newcommand{\sheettwo}{题型版公式纸}
@@ -91,12 +110,14 @@
 \fancyhead[L]{\small\color{notegray}COURSE / Mock Test / 详解（公式全部取自公式纸）}
 \fancyhead[R]{\small\color{notegray}先闭卷做题卷，再对答案}
 \fancyfoot[C]{\small\color{notegray}\thepage}
+\fancyfoot[L]{\small\color{notegray}\candidatefoot}   % 设了 \candidatename / \candidateid 才有字
 \renewcommand{\headrulewidth}{0.3pt}
 \begin{document}
 
 \begin{center}
 {\LARGE\bfseries\color{teal!80!black} COURSE Mock Test --- 详解}\\[4pt]
 {\small 自编练习卷，不是官方试题；分值、时长和评分建议都是练习设计。}% 样卷详解：换成“<样卷名> 详解；题目、分值、时长按原卷，详解与评分建议不是官方答案。”
+\withcandidate{\\[2pt]{\small \candidatelabel\candidatefoot}}%   做给谁：见“fuxi-pdf 姓名”
 \ifskillqr\\[8pt]\skillqr\fi   % fuxi-pdf 二维码，只在第一页放一次
 \end{center}
 
@@ -107,9 +128,9 @@
 \begin{tabular}{@{}p{0.08\linewidth}p{0.42\linewidth}p{0.42\linewidth}@{}}
 \toprule
 题 & 主要公式 & 公式纸位置 \\\midrule
-1 & $s.e.(\h\mu)$、CI & Side 1 / 第 1 栏 / SRSWOR: mean, total；Tests / CI \\
-2 & $s.e.(\h\mu)$ 随 $n$ 的变化 & Side 1 / 第 1 栏 / SRSWOR: mean, total \\
-3 & $\h\tau$、$s.e.(\h\tau)$、CI & Side 1 / 第 1 栏 / SRSWOR: mean, total；Tests / CI \\\bottomrule
+1 & $\se(\h\mu)$、CI & Side 1 / 第 1 栏 / SRSWOR: mean, total；Tests / CI \\
+2 & $\se(\h\mu)$ 随 $n$ 的变化 & Side 1 / 第 1 栏 / SRSWOR: mean, total \\
+3 & $\h\tau$、$\se(\h\tau)$、CI & Side 1 / 第 1 栏 / SRSWOR: mean, total；Tests / CI \\\bottomrule
 \end{tabular}
 \end{tcolorbox}
 
@@ -118,41 +139,41 @@
 \textbf{1.} An SRSWOR of $n=100$ from $N=2000$ gives $\bar y=52.0$ and $\h\sigma=8.0$. Give a 95\% CI for $\mu$.
 \end{qbox}
 \kd{SRSWOR 的标准误与 fpc；正态近似 CI。}
-\how{先算 $f$，再算 $s.e.$，最后“估计 $\pm\ c\cdot s.e.$”，结论回到题目情景。}
+\how{先算 $f$，再算 $\se $，最后“估计 $\pm\ c\cdot \se $”，结论回到题目情景。}
 \begin{board}[板书]
-\fstep{Side 1 / 第 1 栏 / SRSWOR: mean, total（第 2 行）}{$s.e.(\h\mu)=\h\sigma\sqrt{\tfrac{1-f}{n}}$}
+\fstep{Side 1 / 第 1 栏 / SRSWOR: mean, total（第 2 行）}{$\se(\h\mu)=\h\sigma\sqrt{\tfrac{1-f}{n}}$}
 \vals{$\h\sigma=8.0$（样本标准差），$n=100$，$f=n/N=100/2000=0.05$}
 \calc
 \begin{align*}
-s.e.(\h\mu)&=8.0\sqrt{\tfrac{1-0.05}{100}}=8.0\times0.09747=0.7797
+\se(\h\mu)&=8.0\sqrt{\tfrac{1-0.05}{100}}=8.0\times0.09747=0.7797
 \end{align*}
-\fstep{Side 1 / 第 1 栏 / Tests / CI (general)}{CI: $\h\theta\pm c\cdot \h{sd}(\tl\theta)$}
-\vals{$\h\theta=\bar y=52.0$，$\h{sd}(\tl\theta)=s.e.(\h\mu)=0.7797$；$c=1.960$（查表：$1-\alpha=0.95$ 那一列对应 $c=1.960$）}
+\fstep{Side 1 / 第 1 栏 / Tests / CI (general)}{CI: $\h\theta\pm c\cdot \h{\SD}(\tl\theta)$}
+\vals{$\h\theta=\bar y=52.0$，$\h{\SD}(\tl\theta)=\se(\h\mu)=0.7797$；$c=1.960$（查表：$1-\alpha=0.95$ 那一列对应 $c=1.960$）}
 \calc
 \begin{align*}
 52.0\pm1.960(0.7797)&=52.0\pm1.528=(50.47,\ 53.53)
 \end{align*}
 \end{board}
-\begin{eng}$s.e.(\h\mu)=\h\sigma\sqrt{(1-f)/n}=8.0\sqrt{0.95/100}=0.780$, so the 95\% CI is $52.0\pm1.960(0.780)=(50.47,\,53.53)$. We are 95\% confident that the population mean lies between 50.47 and 53.53.\end{eng}
-\trap{忘记 fpc $(1-f)$；或把 $\h\sigma$ 当成 $s.e.$ 直接乘 $c$。}
-\rub{$s.e.$ 含 fpc 1 分；CI 数值 1 分；情景结论 1 分。}
+\begin{eng}$\se(\h\mu)=\h\sigma\sqrt{(1-f)/n}=8.0\sqrt{0.95/100}=0.780$, so the 95\% CI is $52.0\pm1.960(0.780)=(50.47,\,53.53)$. We are 95\% confident that the population mean lies between 50.47 and 53.53.\end{eng}
+\trap{忘记 fpc $(1-f)$；或把 $\h\sigma$ 当成 $\se $ 直接乘 $c$。}
+\rub{$\se $ 含 fpc 1 分；CI 数值 1 分；情景结论 1 分。}
 
 \qhead{Question 2　选择题：样本量翻倍}{2 marks}
 \begin{qbox}
 \textbf{2.} Doubling the sample size of an SRSWOR (with $f$ small) multiplies the standard error of $\bar y$ by about (choose one)\quad (A) $1/4$\quad (B) $1/2$\quad (C) $1/\sqrt2$\quad (D) $2$
 \end{qbox}
-\kd{$s.e.$ 与 $\sqrt n$ 成反比；$f$ 很小时 fpc 约等于 1。}
-\how{写出 $s.e.$ 公式，只让 $n$ 变，求新旧之比；逐个排除选项。}
+\kd{$\se $ 与 $\sqrt n$ 成反比；$f$ 很小时 fpc 约等于 1。}
+\how{写出 $\se $ 公式，只让 $n$ 变，求新旧之比；逐个排除选项。}
 \begin{board}[板书]
-\fstep{Side 1 / 第 1 栏 / SRSWOR: mean, total（第 2 行）}{$s.e.(\h\mu)=\h\sigma\sqrt{\tfrac{1-f}{n}}$}
+\fstep{Side 1 / 第 1 栏 / SRSWOR: mean, total（第 2 行）}{$\se(\h\mu)=\h\sigma\sqrt{\tfrac{1-f}{n}}$}
 \vals{$n\to2n$；$f$ 很小，$1-f\approx1$；$\h\sigma$ 不变}
 \calc
 \begin{align*}
-\frac{s.e.(2n)}{s.e.(n)}&\approx\frac{\h\sigma/\sqrt{2n}}{\h\sigma/\sqrt{n}}=\frac{1}{\sqrt2}\approx0.707
+\frac{\se(2n)}{\se(n)}&\approx\frac{\h\sigma/\sqrt{2n}}{\h\sigma/\sqrt{n}}=\frac{1}{\sqrt2}\approx0.707
 \end{align*}
 \end{board}
 \begin{eng}(C) $1/\sqrt2$: the standard error is proportional to $1/\sqrt n$, so doubling $n$ multiplies it by $1/\sqrt2\approx0.71$.\end{eng}
-\trap{选 (B)：把 $s.e.$ 当成与 $n$ 成反比；选 (A)：把方差的变化当成标准误的变化。}
+\trap{选 (B)：把 $\se $ 当成与 $n$ 成反比；选 (A)：把方差的变化当成标准误的变化。}
 \rub{选对 2 分；不要求写理由。}
 
 \qhead{Question 3　SRSWOR：估计总体总数}{5 marks}
@@ -161,8 +182,8 @@ s.e.(\h\mu)&=8.0\sqrt{\tfrac{1-0.05}{100}}=8.0\times0.09747=0.7797
 (a) Estimate the total number of children $\tau$ and give its standard error.
 (b) Give a 95\% CI for $\tau$ and state what it means in one sentence.
 \end{qbox}
-\kd{总数估计 $\h\tau=N\h\mu$；$s.e.(\h\tau)=N\,s.e.(\h\mu)$；正态近似 CI。}
-\how{先按均值算 $s.e.(\h\mu)$，再整体乘 $N$；CI 仍是“估计 $\pm\ c\cdot s.e.$”。}
+\kd{总数估计 $\h\tau=N\h\mu$；$\se(\h\tau)=N\,\se(\h\mu)$；正态近似 CI。}
+\how{先按均值算 $\se(\h\mu)$，再整体乘 $N$；CI 仍是“估计 $\pm\ c\cdot \se $”。}
 \qpart{a}{总数与标准误}
 \begin{board}[板书]
 \fstep{Side 1 / 第 1 栏 / SRSWOR: mean, total（第 2 行）}{$\h\tau=N\h\mu$}
@@ -171,25 +192,25 @@ s.e.(\h\mu)&=8.0\sqrt{\tfrac{1-0.05}{100}}=8.0\times0.09747=0.7797
 \begin{align*}
 \h\tau&=1000\times3.2=3200
 \end{align*}
-\fstep{Side 1 / 第 1 栏 / SRSWOR: mean, total（第 2 行）}{$s.e.(\h\tau)=N\,s.e.(\h\mu)$}
+\fstep{Side 1 / 第 1 栏 / SRSWOR: mean, total（第 2 行）}{$\se(\h\tau)=N\,\se(\h\mu)$}
 \vals{$\h\sigma=1.5$，$n=50$，$f=n/N=50/1000=0.05$}
 \calc
 \begin{align*}
-s.e.(\h\mu)&=1.5\sqrt{\tfrac{1-0.05}{50}}=1.5\times0.13784=0.20676\\
-s.e.(\h\tau)&=1000\times0.20676=206.76
+\se(\h\mu)&=1.5\sqrt{\tfrac{1-0.05}{50}}=1.5\times0.13784=0.20676\\
+\se(\h\tau)&=1000\times0.20676=206.76
 \end{align*}
 \end{board}
 \qpart{b}{置信区间}
 \begin{board}[板书]
-\fstep{Side 1 / 第 1 栏 / Tests / CI (general)}{CI: $\h\theta\pm c\cdot \h{sd}(\tl\theta)$}
-\vals{$\h\theta=\h\tau=3200$，$\h{sd}(\tl\theta)=s.e.(\h\tau)=206.76$；$c=1.960$}
+\fstep{Side 1 / 第 1 栏 / Tests / CI (general)}{CI: $\h\theta\pm c\cdot \h{\SD}(\tl\theta)$}
+\vals{$\h\theta=\h\tau=3200$，$\h{\SD}(\tl\theta)=\se(\h\tau)=206.76$；$c=1.960$}
 \calc
 \begin{align*}
 3200\pm1.960(206.76)&=3200\pm405.25=(2794.75,\ 3605.25)
 \end{align*}
 \end{board}
-\begin{eng}(a) $\h\tau=N\bar y=1000(3.2)=3200$ children, with $s.e.(\h\tau)=1000\times1.5\sqrt{0.95/50}=206.8$. (b) $3200\pm1.960(206.8)=(2795,\,3605)$: we are 95\% confident that the population has between about 2795 and 3605 children in total.\end{eng}
-\trap{只算 $s.e.(\h\mu)$ 忘了乘 $N$；或把 $N$ 乘进 $\h\sigma$ 之后又乘一次。}
-\rub{(a) $\h\tau$ 1 分、$s.e.(\h\tau)$ 1 分；(b) CI 数值 2 分，情景结论 1 分。}
+\begin{eng}(a) $\h\tau=N\bar y=1000(3.2)=3200$ children, with $\se(\h\tau)=1000\times1.5\sqrt{0.95/50}=206.8$. (b) $3200\pm1.960(206.8)=(2795,\,3605)$: we are 95\% confident that the population has between about 2795 and 3605 children in total.\end{eng}
+\trap{只算 $\se(\h\mu)$ 忘了乘 $N$；或把 $N$ 乘进 $\h\sigma$ 之后又乘一次。}
+\rub{(a) $\h\tau$ 1 分、$\se(\h\tau)$ 1 分；(b) CI 数值 2 分，情景结论 1 分。}
 
 \end{document}

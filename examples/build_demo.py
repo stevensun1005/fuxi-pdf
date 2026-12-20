@@ -32,8 +32,10 @@ CONTENT = json.loads((ROOT/'examples/demo-content.json').read_text(encoding='utf
 EXAM = json.loads((ROOT/'examples/exam-content.json').read_text(encoding='utf-8'))
 PREVIEW_WALKTHROUGH_PAGE = 12
 
-REVIEW_DATE = '2026-12-08'
-REVIEW_SCOPE = 'XeLaTeX rebuild rendered and inspected (walkthrough page at 60 dpi or more, every exam page at 80-90 dpi)'
+REVIEW_DATE = '2026-12-16'
+REVIEW_SCOPE = ('rebuild compared pixel by pixel with the build reviewed on 2026-12-08 (inline math for N, 2N, N+1, A, p and '
+                'the block labels) and every changed region inspected at 80-95 dpi; the 2026-12-08 review rendered and '
+                'inspected the whole XeLaTeX rebuild (walkthrough page at 60 dpi or more, every exam page at 80-90 dpi)')
 REVIEW = {  # page -> what that review checked beyond the common scope
     1: ('walkthrough page also viewed at 200 dpi; replication board (authored numbers) and road-map table checked; '
         'fuxi-pdf QR after the takeaway box (first page only) decodes at 300 and 150 dpi'),
@@ -121,7 +123,7 @@ def write_ledger(walk, walk_report, exam_report, exam_preview):
             locations = '; '.join(key+' / p.'+str(pages[key]) for key in ids)
             points = len(item['slide_points'])
             writer.writerow(dict(
-                source_id=source_id, lecture_id='MIT6.033-L14', page_or_slide=page, topic=item['title'],
+                source_id=source_id, lecture_id='MIT6.033-L14', page_or_slide=page, topic=item['title'].replace('$', ''),
                 disposition='administrative' if page == 15 else 'covered', concept_id=item['concept'],
                 importance='Full lecture, not an exam prediction',
                 summary_location=f'slide-walkthrough.pdf p.{page}; exam-reference.pdf '+locations,

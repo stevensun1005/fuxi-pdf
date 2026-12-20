@@ -11,6 +11,7 @@
 %%                    左侧 Time / Duration / Exam ID / Sections / Instructors；横线下是课程全名、Last/First Name 填写线、
 %%                    题号—分值—得分表（由各题 \question 自动汇总，需编译两遍）和 Instructions
 %%    \examuser{userid}{名}{姓}   考生信息（给谁做就写谁；不知道的留空）；\examstudentno{..}
+%%    也可用其他模板同一对宏 \candidatename[姓][名]{全名}、\candidateid{userid}
 %%    \examseat{SF1} \examroom{PRACTICE}{SAMPLE FINAL}   座位码、考场（练习卷用占位，不编造真实考场）
 %%    \examterm{Fall 2026} \examkind{Sample Final 1} \exambook{Closed Book} \examfulltitle{..}
 %%    \examid{..} \examsections{..} \examinstructors{..} \examinstructions{\item .. \item ..}
@@ -75,7 +76,15 @@
 \newcommand{\totalmarks}[1]{\def\TotalMarks{#1}}\totalmarks{}
 \newcommand{\allowedaids}[1]{\def\AllowedAids{#1}}\allowedaids{None.}
 \newcommand{\providedvalues}[1]{\def\ProvidedValues{#1}}\let\ProvidedValues\relax
-\newcommand{\examuser}[3]{\def\ExamUser{#1}\def\ExamFirst{#2}\def\ExamLast{#3}}\examuser{userid}{First}{Last}
+\newcommand{\examuser}[3]{\def\ExamUser{#1}\def\ExamFirst{#2}\def\ExamLast{#3}}\examuser{}{}{}
+%% 与其他模板同一对宏：\candidatename[姓][名]{全名}、\candidateid{userid}，覆盖 \examuser 里对应的部分
+\NewDocumentCommand{\candidatename}{o o m}{\IfValueTF{#1}{\def\ExamLast{#1}\IfValueTF{#2}{\def\ExamFirst{#2}}{\def\ExamFirst{#3}}}%
+  {\def\ExamFirst{#3}\def\ExamLast{}}}
+\newcommand{\candidateid}[1]{\def\ExamUser{#1}}
+\candidatename{}\candidateid{}   % 默认空：不知道给谁做就不印名字
+%% 署名行：有什么印什么，空的部分连同分隔点一起省掉
+\newcommand{\examwho}{\ifx\ExamUser\empty\else\ExamUser\ $\cdot$ \fi\edef\ExamWhoName{\ExamFirst\ExamLast}%
+  \ifx\ExamWhoName\empty\else\ExamFirst\ifx\ExamFirst\empty\else\ifx\ExamLast\empty\else\ \fi\fi\ExamLast\ $\cdot$ \fi}
 \newcommand{\examstudentno}[1]{\def\ExamStudentNo{#1}}\examstudentno{}
 \newcommand{\examseat}[1]{\def\ExamSeat{#1}}\examseat{SF1}
 \newcommand{\examroom}[2]{\def\ExamRoom{#1}\def\ExamRoomSub{#2}}\examroom{PRACTICE}{SAMPLE FINAL}
@@ -116,7 +125,7 @@
   \thispagestyle{coverpage}%
   \noindent\begin{tikzpicture}[remember picture,overlay,shift={(current page.north west)}]
     \node[anchor=west,font=\sffamily\fontsize{4.6}{5}\selectfont,text=gray] at (10.9,-0.80)
-      {\CourseName\ \ExamKind\ \ExamTerm\ \ \ExamUser\ $\cdot$ practice copy};
+      {\CourseName\ \ExamKind\ \ExamTerm\ \ \ifx\ExamUser\empty\else\ExamUser\ $\cdot$ \fi practice copy};
     \draw[gray!60,fill=gray!12] (2.55,-1.25) rectangle ++(1.20,-1.42);
     \fill[gray!45] (3.15,-1.80) circle (0.27);
     \fill[gray!45] (2.75,-2.67) .. controls (2.75,-2.12) and (3.55,-2.12) .. (3.55,-2.67) -- cycle;
@@ -128,7 +137,7 @@
     \node[anchor=north east,font=\sffamily\bfseries\fontsize{19}{19}\selectfont] at (9.10,-2.80) {\ExamRoom};
     \node[anchor=north east,font=\sffamily\fontsize{4.8}{5}\selectfont] at (9.10,-3.50) {\ExamRoomSub};
     \node[anchor=south west,font=\ttfamily\fontsize{20}{20}\selectfont] at (3.40,-4.80)
-      {\expandafter\exam@spaced\ExamUser\relax};
+      {\ifx\ExamUser\empty\else\expandafter\exam@spaced\ExamUser\relax\fi};
     \node[anchor=north west,font=\rmfamily\fontsize{7.2}{8.4}\selectfont,align=left] at (2.80,-5.25)
       {Time: \ifx\ExamTime\empty Practice paper --- sit it in one go\else\ExamTime\fi\\
        Exam ID: \ExamID\\Sections: \ExamSections\\Instructors: \ExamInstructors};
@@ -176,7 +185,7 @@
 \newenvironment{datatable}[1]{\par\smallskip\begin{center}\begin{tabular}{#1}\toprule}{\bottomrule\end{tabular}\end{center}\smallskip}
 %% ---- 页眉页脚：每页右上 userid 圆角框 + 二维码；左下卷名与署名，右下 Page n of N ----
 \newcommand{\examfooter}{\fancyfoot[L]{\fontsize{8.5}{10}\selectfont\CourseName\ \ExamTerm\ \ExamKind\\
-  \ExamUser\ $\cdot$ \ExamFirst\ \ExamLast\ $\cdot$ practice paper}%
+  \examwho practice paper}%
   \fancyfoot[R]{\fontsize{8.5}{10}\selectfont Page \thepage\ of \pageref*{LastPage}}}
 \pagestyle{fancy}\fancyhf{}\examfooter
 \fancyhead[L]{\sffamily\fontsize{6.5}{8}\selectfont\color{notegray}\CourseName\ \ExamTerm\ \ExamKind}
@@ -197,7 +206,7 @@
 \totalmarks{10}
 \allowedaids{One formula sheet (formulas only). A basic calculator.}
 \providedvalues{Standard normal quantiles:\quad $z_{0.95}=1.645$,\quad $z_{0.975}=1.960$,\quad $z_{0.995}=2.576$.}
-\examuser{userid}{First}{Last}   % 给谁做就写谁
+% \examuser{userid}{First}{Last}   % 给谁做就写谁（用户明说的名字或其本人考卷上印的）；不知道就不写，封面和页脚留空
 \examterm{Term 2026}\examkind{Mock Test --- Set A}\exambook{Closed Book}
 \examfulltitle{COURSE: Mock Test --- Set A}\examsections{COURSE LEC 001}\examinstructors{(course)}
 \extraspacepages{1}

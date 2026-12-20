@@ -69,8 +69,28 @@
 \fancyhead[L]{\small\color{gray}<左页眉>}
 \fancyhead[R]{\small\color{gray}<右页眉>}
 \fancyfoot[C]{\small\color{gray}\thepage}
+\fancyfoot[L]{\small\color{gray}\candidatefoot}   % 设了 \candidatename / \candidateid 才有字
 \renewcommand{\headrulewidth}{0.4pt}
 \setlength{\headheight}{14pt}
+
+%% ── fuxi-pdf 姓名 开始（template / sheet-solutions / formula-sheet / formula-sheet-bytype / preamble 同一段；宏与 mock-exam 的考生宏相同）──
+%%  做给谁就印谁：\candidatename{Alex Chen}（或 \candidatename[姓][名]{全名}）、\candidateid{a2chen}，默认都空
+%%  来源顺序：用户明说的名字（“做给朋友 …”“put NAME on it”）> 用户交来的本人考卷 / 样卷上印的姓名与 user id > 留空
+%%  不从账号邮箱、git 配置、文件路径或以前的会话里猜；真实姓名不写进公开仓库和示例
+%%  空着时什么都不印；设了就印在封面和页脚（公式纸印在页顶 Name / ID# 线上）。\withcandidate{..} 只在设了时排出 ..
+\NewDocumentCommand{\candidatename}{o o m}{\def\CandidateName{#3}%
+  \IfValueTF{#1}{\def\CandidateLast{#1}}{\def\CandidateLast{}}\IfValueTF{#2}{\def\CandidateFirst{#2}}{\def\CandidateFirst{}}}
+\candidatename{}
+\newcommand{\candidateid}[1]{\def\CandidateID{#1}}\candidateid{}
+\newcommand{\candidatefoot}{\ifx\CandidateName\empty\CandidateID\else
+  \CandidateName\ifx\CandidateID\empty\else\ (\CandidateID)\fi\fi}
+\newcommand{\withcandidate}[1]{\ifx\CandidateName\empty\ifx\CandidateID\empty\else#1\fi\else#1\fi}
+%%  封面上名字前的标签按成品语言（同二维码标签）：默认 \candidatelabelzh；英文成品 \renewcommand{\candidatelabel}{\candidatelabelen}
+\newcommand{\candidatelabelzh}{姓名：}
+\newcommand{\candidatelabelen}{Prepared for:\ }
+\newcommand{\candidatelabel}{\candidatelabelzh}
+%% \candidatename{Alex Chen}\candidateid{a2chen}   % 只用上面允许的来源；不知道就不写
+%% ── fuxi-pdf 姓名 结束 ──
 
 %% ── 自定义命令 ──
 \newcommand{\key}[1]{\textcolor{emphcolor}{\textbf{#1}}}

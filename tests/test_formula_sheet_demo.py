@@ -25,11 +25,15 @@ class FormulaSheetDemoTests(unittest.TestCase):
         def chars(path):
             page = pdfium.PdfDocument(str(path))[0]
             text = page.get_textpage()
-            return [(text.get_text_range(i, 1), tuple(round(v, 1) for v in text.get_charbox(i)[:2]))
+            return [(text.get_text_range(i, 1), text.get_charbox(i)[:2])
                     for i in range(text.count_chars()) if text.get_text_range(i, 1).strip()]
 
         for name in ('formula-sheet', 'formula-sheet-bytype'):
-            self.assertEqual(chars(ROOT / f'{name}.pdf'), chars(ROOT / f'{name}_HL.pdf'), name)
+            plain, highlighted = chars(ROOT / f'{name}.pdf'), chars(ROOT / f'{name}_HL.pdf')
+            self.assertEqual([c for c, _ in plain], [c for c, _ in highlighted], name)
+            # same layout: every character within 0.05 pt (the two box types round differently)
+            shift = max(abs(p - h) for (_, a), (_, b) in zip(plain, highlighted) for p, h in zip(a, b))
+            self.assertLess(shift, 0.05, name)
 
     def test_solutions_quote_both_sheets_at_the_printed_places(self):
         # Plain and highlighted builds share one layout, so every location must hold for both.

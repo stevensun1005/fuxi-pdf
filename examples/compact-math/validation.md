@@ -32,12 +32,13 @@
 - 文本提取：20 个标题均按 `^NN 标题` 出现；整串 `MIT OCW · Gilbert Strang · 2011 · Adapted by fuxi-pdf · CC BY-NC-SA 4.0` 可提取；英文字母 4140 个、汉字 147 个，`中文提示` 恰好 4 处；无 U+FFFD、无连字字符。PDF 里印出的 20 个来源标记与源稿、台账逐一一致（测试核对）。
 - 目视：300 dpi 渲染后把每栏分成上、中、下三段放大逐段查看，另看了页眉左右两半、整页 110 dpi 与 2 倍预览、整页灰度图。未见相撞、截断、溢出、跨栏小节或缺字；§19 顶点面积式另以 600 dpi 放大查看。复审指出原配色 #0B3D91 / #B0001E 的灰度亮度几乎相同（约 56 / 56），黑白打印时蓝色核心公式与黑色正文只差深灰与黑。现改为蓝 #1F5FBF、红 #9A0018（仅本页，formula-sheet 不变）：300 dpi 渲染转灰度后实测黑色笔画亮度 p25 = 0、红色 49、蓝色 88，看灰度裁图时蓝色核心公式明显浅于正文；红色条件仍接近黑色，要靠 “条件: 公式” 的冒号结构和粗体 `Watch:` 标签识别。实际字号以 100% Letter 计算（正文 8.3 pt），未做实体打印。
 - 打印设置：Letter 横向、100% 实际大小、每面一页。
+- 正文数学：`python scripts/check_inline_math.py cheatsheet.tex` 通过。曾在正文里写的 `2×2`、`column × row`、`rows = edges`、`$C$ = cofactors` 等改成真正的数学（`$2\times2$`、`${}=\ell$`）或文字后重编：仍恰好一页，分栏位置与小节归属不变，测试通过，四栏放大复查无相撞。标题 04 里的 $2\times2$ 用粗体数学（`\boldmath`，Termes Math 没有粗体，另设 `version=bold,FakeBold=2`；`\topic` 改用自己的盒子寄存器，因为 `\boldmath` 会占用 0 号与 2 号临时盒子），与粗体标题同重；重编后与上一版逐像素比较只有这一行变化。
 
 ## 版本绑定
 
-- cheatsheet.tex SHA-256: `d158b4e2536ba5de56ecd75e3e273e1abd17680763e56b0e44fbc846336cf1f3`
-- cheatsheet.pdf SHA-256: `ae626b520f841875f3b3dabeab18cbf7cd34918c62a89bd23f62cb2339d38868`
-- preview.png SHA-256: `304b5804a5b8491ba10969983c9a3f7a90b3052d42adf69c3add7a5dceca2735`
-- preview-english.png SHA-256: `304b5804a5b8491ba10969983c9a3f7a90b3052d42adf69c3add7a5dceca2735`；由当前 PDF 用 pypdfium2 以 2 倍缩放渲染（1584×1224），preview.png 是逐字节相同的副本，保留旧路径兼容历史链接。
+- cheatsheet.tex SHA-256: `e9d17e6ee5dd9cc61f758067c2251399a9c7363a4aaa43f520f33d369d78c408`
+- cheatsheet.pdf SHA-256: `04fe8e85e0ead42fbfa16b230d4469140fdc32c3c9c2668be98e588940ac9b23`
+- preview.png SHA-256: `5655120cfc9b5f7066088e19b96614b72220efbe4cbfbc9a0d8a1427850b776f`
+- preview-english.png SHA-256: `5655120cfc9b5f7066088e19b96614b72220efbe4cbfbc9a0d8a1427850b776f`；由当前 PDF 用 pypdfium2 以 2 倍缩放渲染（1584×1224），preview.png 是逐字节相同的副本，保留旧路径兼容历史链接。
 
 XeLaTeX 每次编译写入新的创建时间，重编后 PDF 哈希会变；任何源稿或字体变动后须重新编译、渲染、查看并更新本记录。`python -m unittest tests.test_compact_math` 保护页数与纸张、20 个标题、英文优先与 4 处中文提示、署名许可串、字体嵌入、来源页码边界、台账与印出标记一致、例子精确值、跨行字形不相撞与栏底留白；测试通过不能替代数学与视觉复核。

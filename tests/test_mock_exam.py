@@ -1,6 +1,7 @@
 """A mock-test question paper and its solutions booklet must describe the same test, and the paper must hold no answers."""
 from contextlib import redirect_stdout
 import io
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -159,6 +160,21 @@ class MockExamCheckerTests(unittest.TestCase):
         self.assertFails(paper, sols.replace('n = 100', 'n = 120'), 'only in solutions: 120')
         self.assertFails(paper.replace(r'\question{2}{}', r'\question{2}{2}'), sols, 'not a number')
 
+    def test_cover_settings_are_not_question_numbers(self):
+        # school-cover settings carry numbers (course code, date, sections); they never count as question data
+        cover = (r'\coursecode{MATH 1806}\examdate{December 18, 2026}\examsections{001, 002}\examid{\blankfield}'
+                 r'\candidatename[Chen][Alex]{Alex Chen}\candidateid{a2chen}\examtime{50 minutes}'
+                 r'\instructions{\item Answer every question; 6 questions.}')
+        paper = PAPER.replace(r'\subq{a}{1}', cover + '\n' + r'\subq{a}{1}')
+        self.assertEqual(check(paper, SOLUTIONS)[0], 0, check(paper, SOLUTIONS)[1])
+
+    def test_cover_settings_with_two_optional_arguments_are_skipped_anywhere(self):
+        # \candidatename[Last][First]{Full} has two optional arguments; its digits are never question numbers,
+        # even when the line stands inside a question
+        paper = PAPER.replace(r'\subq{a}{1}', r'\candidatename[Chen2][Alex]{Alex Chen 3}\pointstablelabels{Q1}{P2}{S3}{T4}'
+                              + '\n' + r'\subq{a}{1}')
+        self.assertEqual(check(paper, SOLUTIONS)[0], 0, check(paper, SOLUTIONS)[1])
+
     def test_missing_qbox(self):
         sols = SOLUTIONS.replace(r'\begin{qbox}' + '\n' + r'\textbf{2.}', r'\textbf{2.}')
         sols = sols.replace(r'(B) $2$' + '\n' + r'\end{qbox}', r'(B) $2$')
@@ -201,6 +217,38 @@ class BundledFilesTests(unittest.TestCase):
             template, (ROOT / 'assets/latex/sheet-solutions.tex').read_text(encoding='utf-8'))
         self.assertEqual(errors, [])
         self.assertEqual(summary['questions'], 3)
+
+
+
+TEMPLATE = ROOT / 'assets/latex/mock-exam.tex'
+
+
+class SchoolLayoutTests(unittest.TestCase):
+    """The question paper is laid out like a school exam paper; names use the macros shared by every template."""
+
+    def test_template_has_the_shared_name_macros(self):
+        text = TEMPLATE.read_text(encoding='utf-8')
+        self.assertIn(r'\NewDocumentCommand{\candidatename}{o o m}', text)
+        self.assertIn(r'\newcommand{\candidateid}[1]{\def\ExamUser{#1}}', text)
+
+    def test_answer_space_has_no_lines_and_choices_no_circles(self):
+        for relative in (TEMPLATE, DEMO / 'mock-exam.tex'):
+            text = relative.read_text(encoding='utf-8')
+            with self.subTest(file=relative.name):
+                answerlines = text[text.index(r'\newcommand{\answerlines}'):]
+                answerlines = answerlines[:answerlines.index('\n')]
+                self.assertNotIn('rule', answerlines)
+                self.assertNotIn('leaders', answerlines)
+                self.assertNotIn('bigcirc', text)
+                self.assertIn(r'label=(\Alph*)', text)
+
+    def test_no_crest_or_school_copyright(self):
+        for relative in (TEMPLATE, DEMO / 'mock-exam.tex'):
+            text = relative.read_text(encoding='utf-8')
+            with self.subTest(file=relative.name):
+                self.assertNotIn('©', text)
+                self.assertNotIn(r'\copyright', text)
+                self.assertNotIn(r'\includegraphics', text)
 
 
 if __name__ == '__main__':

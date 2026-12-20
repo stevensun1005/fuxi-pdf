@@ -37,6 +37,8 @@ PREAMBLE = r"""% !TEX program = xelatex
 %%  手动编译：把归一化后的 slides-upright.pdf 放在本文件旁边，xelatex 运行两遍。
 %%  原课件：Katrina LaCurts, MIT 6.033 Spring 2018, Lecture 14, MIT OpenCourseWare,
 %%  CC BY-NC-SA 4.0；第 9 页厂商图片不在许可内，已换成公开适配页。
+%%  板书 board 是数学环境（flalign*），正文里的公式写成 $...$；核对：python scripts/check_inline_math.py
+%% check_inline_math: math-env=board
 %% ══════════════════════════════════════════════════════════════════
 \documentclass[11pt]{article}
 \usepackage[paperwidth=595.276bp,paperheight=841.89bp,margin=34bp]{geometry}
@@ -44,6 +46,7 @@ PREAMBLE = r"""% !TEX program = xelatex
 \usepackage{amsmath}
 \usepackage[math-style=ISO,bold-style=ISO]{unicode-math}
 \setmathfont{Latin Modern Math}
+\setmathfont{Latin Modern Math}[version=bold,FakeBold=4] % \boldmath: math in a bold heading is bold too
 \setmathrm{Latin Modern Roman} % \mathrm{MTTF}, units: same serif as the math, not the sans body font
 % Latin text uses YaHei's own (Segoe-style) Latin glyphs so both scripts match. Not Segoe UI
 % itself: its hyphen glyph extracts as U+2010, which breaks copy/paste and text checks.
@@ -85,9 +88,9 @@ __SKILLQR__
 \newcommand\body{\fontsize{11}{18}\selectfont}
 \newcommand\lic[1]{{\addfontfeature{Kerning=Off}\mbox{#1}}}
 %% ---- 讲解元素 ----
-\newcommand\wptitle[1]{{\fontsize{16}{23}\selectfont\bfseries\color{teal}#1\par}\vskip 6bp}
-\newcommand\wpsec[1]{\par\vskip 9bp{\fontsize{12}{18}\selectfont\bfseries\color{teal!75!black}#1\par}\nobreak\vskip 3bp}
-\newcommand\wpclose[1]{\par\vskip 9bp{\fontsize{10.5}{16}\selectfont\bfseries\color{notegray}#1\par}\nobreak\vskip 2bp}
+\newcommand\wptitle[1]{{\fontsize{16}{23}\selectfont\bfseries\boldmath\color{teal}#1\par}\vskip 6bp}
+\newcommand\wpsec[1]{\par\vskip 9bp{\fontsize{12}{18}\selectfont\bfseries\boldmath\color{teal!75!black}#1\par}\nobreak\vskip 3bp}
+\newcommand\wpclose[1]{\par\vskip 9bp{\fontsize{10.5}{16}\selectfont\bfseries\boldmath\color{notegray}#1\par}\nobreak\vskip 2bp}
 \newenvironment{wptable}{\par\vskip 7bp\fontsize{10}{15}\selectfont\renewcommand\arraystretch{1.12}%
   \arrayrulecolor{notegray!70}\setlength\tabcolsep{5bp}\noindent\ignorespaces}{\unskip\par\vskip 7bp}
 \newtcolorbox{wpcode}{enhanced,colback=codebg,colframe=line,boxrule=.5bp,arc=1.5bp,
@@ -98,7 +101,7 @@ __SKILLQR__
 % (+\jot inside the display) gives them about the same clearance as plain rows. amsmath starts the
 % alignment with \vskip-\lineskiplimit, so the title skip below is tuned with that: a tall first row
 % sits 12bp under the title's baseline, a plain one a little lower.
-\tcbset{board title/.style={before upper*={{\fontsize{9.5}{13}\selectfont\bfseries\color{teal}#1\par}%
+\tcbset{board title/.style={before upper*={{\fontsize{9.5}{13}\selectfont\bfseries\boldmath\color{teal}#1\par}%
   \lineskiplimit=7bp \lineskip=7bp \vskip\dimexpr12bp-\baselineskip\relax
   \tcb@hack@amsmath\csname flalign*\endcsname},after upper*=\csname endflalign*\endcsname}}
 \makeatother
@@ -106,7 +109,7 @@ __SKILLQR__
   left=10bp,right=10bp,top=6bp,bottom=4bp,before skip=8bp,after skip=8bp,board title={#1}}
 \newtcolorbox{takeaway}{enhanced,colback=tipbg,colframe=tipbg,boxrule=0bp,arc=1.5bp,
   left=11bp,right=11bp,top=9bp,bottom=9bp,before skip=12bp,after skip=0bp,
-  fontupper=\bfseries\color{teal}}
+  fontupper=\bfseries\boldmath\color{teal}}
 \newcommand\note[1]{\text{\fontsize{9.5}{13}\selectfont\color{notegray}#1}}
 \setlength{\jot}{5bp}
 \DefineVerbatimEnvironment{code}{Verbatim}{formatcom=\xeCJKVerbAddon,fontsize=\fontsize{10}{15}\selectfont}
@@ -166,11 +169,14 @@ def plain(text: str) -> str:
 
 
 def prose(text: str) -> str:
-    """Escape lecture prose: `inline code` -> \\texttt, URLs -> \\url, the rest literal."""
+    """Escape lecture prose: `inline code` -> \\texttt, $math$ unchanged, URLs -> \\url, the rest literal."""
     out = []
-    for piece in re.split(r'(`[^`]+`)', text):
+    for piece in re.split(r'(`[^`]+`|\$[^$]+\$)', text):
         if piece.startswith('`') and piece.endswith('`') and len(piece) > 1:
             out.append(r'\texttt{' + plain(piece[1:-1]) + '}')
+            continue
+        if piece.startswith('$') and piece.endswith('$') and len(piece) > 2:
+            out.append(piece)  # inline math such as $N+1$ is LaTeX already
             continue
         last = 0
         for match in URL.finditer(piece):
@@ -268,7 +274,7 @@ def page_tex(item: dict, source: dict, number: int, total: int, links=()) -> str
     extra = ''
     if number == total:
         extra = r' | 使用条款：\url{https://ocw.mit.edu/terms}'
-    bookmark = f"原页 {original}：{item['title']}"
+    bookmark = f"原页 {original}：{item['title'].replace('$', '')}"  # a bookmark is plain text: $2N$ -> 2N
     overlay = ''.join(r'\wplink{%.4f}{%.4f}{%.4f}{%.4f}{%s}' % (x, y, w, h, url.replace('%', r'\%').replace('#', r'\#'))
                       for x, y, w, h, url in links)
     parts = ['%% ' + '-' * 66, f'%% 原课件第 {original} 页',

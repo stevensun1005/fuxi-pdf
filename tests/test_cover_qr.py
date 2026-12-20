@@ -156,7 +156,7 @@ class TemplateTests(unittest.TestCase):
         self.assertEqual(root.tag, '{http://www.w3.org/2000/svg}svg')
         self.assertEqual((root.get('width'), root.get('height')), ('20mm', '20mm'))
         size = int(root.get('viewBox').split()[2])
-        qr = qrcode.QRCode(error_correction=ERROR_CORRECT_M, border=0)
+        qr = qrcode.QRCode(error_correction=ERROR_CORRECT_M, border=0, mask_pattern=load_make_qr().MASK)
         qr.add_data(URL)
         qr.make(fit=True)
         expected = [[int(cell) for cell in row] for row in qr.get_matrix()]

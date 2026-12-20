@@ -22,13 +22,14 @@
 \ifdefined\HLON
   \newcommand{\HL}[1]{{\setlength{\fboxsep}{0.5pt}\colorbox{hly}{#1}}}
 \else
-  %% 普通版也放进同样大小的白底盒子：高亮盒子不能断行，两版必须在同一处换行，版面才完全相同
-  \newcommand{\HL}[1]{{\setlength{\fboxsep}{0.5pt}\colorbox{white}{#1}}}
+  %% 普通版放进同样大小的透明盒子（无边框的 \fbox，不涂底色）：高亮盒子不能断行，两版必须在同一处换行，版面才完全相同；
+  %% 不用 \colorbox{white}，否则公式在浅蓝等有底色的框里会露出一块白底
+  \newcommand{\HL}[1]{{\setlength{\fboxsep}{0.5pt}\setlength{\fboxrule}{0pt}\fbox{#1}}}
 \fi
 \newcommand{\sd}[1]{\par\needspace{4\baselineskip}\penalty-500\vspace{2pt}\noindent{\color{fb}\rule[0.6ex]{\linewidth}{0.8pt}}\par\nobreak
-  \noindent{\bfseries\color{fb}\fontsize{10.5pt}{12pt}\selectfont #1}\par\nobreak}
+  \noindent{\bfseries\boldmath\color{fb}\fontsize{10.5pt}{12pt}\selectfont #1}\par\nobreak}
 \newcommand{\blk}[1]{\par\needspace{3\baselineskip}\penalty-200\vspace{1.6pt}\noindent\colorbox{tb}{\parbox{\dimexpr\linewidth-2\fboxsep}{%
-  \raggedright\bfseries\fontsize{10.5pt}{12pt}\selectfont #1}}\par\nobreak\vspace{0.3pt}}
+  \raggedright\bfseries\boldmath\fontsize{10.5pt}{12pt}\selectfont #1}}\par\nobreak\vspace{0.3pt}}
 \newcommand{\rulesep}{\par\vspace{1.5pt}\noindent\rule{\linewidth}{0.5pt}\par\nobreak\vspace{0.5pt}}
 \setlength{\columnsep}{7pt}\setlength{\columnseprule}{0.3pt}
 \setlength{\parindent}{0pt}\setlength{\parskip}{0.5pt}
@@ -89,7 +90,7 @@ $B$: $e\times v$;\ $i\to j$: $-1$ at $i$, $+1$ at $j$\\
 \R{connected}:\ $r(B)=v-1$\\
 \R{connected}:\ $N(B)=\mathrm{span}\{\mathbf 1\}$\\
 \R{connected}:\ \HL{\B{$\dim N(B^T)=e-v+1$}}\\
-\R{connected}:\ $v-e+\ell=1$\ \ ($\ell$ = \#loops)\\
+\R{connected}:\ $v-e+\ell=1$\ \ ($\ell=\#\text{loops}$)\\
 $d=Bx$,\ $y=Dd$,\ \B{$B^TDBx=f$};\ \ $B^Ty=f$
 
 %==================== 正交 ====================

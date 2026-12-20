@@ -59,6 +59,25 @@
       \else github.com/stevensun1005/fuxi-pdf\fi}\end{tabular}}}$}\fi}
 %% ── fuxi-pdf 二维码 结束 ──
 
+%% ── fuxi-pdf 姓名 开始（template / sheet-solutions / formula-sheet / formula-sheet-bytype / preamble 同一段；宏与 mock-exam 的考生宏相同）──
+%%  做给谁就印谁：\candidatename{Alex Chen}（或 \candidatename[姓][名]{全名}）、\candidateid{a2chen}，默认都空
+%%  来源顺序：用户明说的名字（“做给朋友 …”“put NAME on it”）> 用户交来的本人考卷 / 样卷上印的姓名与 user id > 留空
+%%  不从账号邮箱、git 配置、文件路径或以前的会话里猜；真实姓名不写进公开仓库和示例
+%%  空着时什么都不印；设了就印在封面和页脚（公式纸印在页顶 Name / ID# 线上）。\withcandidate{..} 只在设了时排出 ..
+\NewDocumentCommand{\candidatename}{o o m}{\def\CandidateName{#3}%
+  \IfValueTF{#1}{\def\CandidateLast{#1}}{\def\CandidateLast{}}\IfValueTF{#2}{\def\CandidateFirst{#2}}{\def\CandidateFirst{}}}
+\candidatename{}
+\newcommand{\candidateid}[1]{\def\CandidateID{#1}}\candidateid{}
+\newcommand{\candidatefoot}{\ifx\CandidateName\empty\CandidateID\else
+  \CandidateName\ifx\CandidateID\empty\else\ (\CandidateID)\fi\fi}
+\newcommand{\withcandidate}[1]{\ifx\CandidateName\empty\ifx\CandidateID\empty\else#1\fi\else#1\fi}
+%%  封面上名字前的标签按成品语言（同二维码标签）：默认 \candidatelabelzh；英文成品 \renewcommand{\candidatelabel}{\candidatelabelen}
+\newcommand{\candidatelabelzh}{姓名：}
+\newcommand{\candidatelabelen}{Prepared for:\ }
+\newcommand{\candidatelabel}{\candidatelabelzh}
+%% \candidatename{Alex Chen}\candidateid{a2chen}   % 只用上面允许的来源；不知道就不写
+%% ── fuxi-pdf 姓名 结束 ──
+
 %% ── 颜色系统（可按学科自定义） ──
 %%  理科风（深蓝） | 文科风（暗红） | 清新风（墨绿）
 \definecolor{titlecolor}{HTML}{1a237e}    % 主标题 ← 从这里换色
@@ -88,6 +107,7 @@
 \fancyhead[L]{\small\color{gray}<项目/考试说明>}
 \fancyhead[R]{\small\color{gray}<模块名> · <作者>}
 \fancyfoot[C]{\small\color{gray}\thepage}
+\fancyfoot[L]{\small\color{gray}\candidatefoot}   % 设了 \candidatename / \candidateid 才有字
 \renewcommand{\headrulewidth}{0.4pt}
 \setlength{\headheight}{14pt}
 
@@ -157,6 +177,7 @@
   \vspace{0.3em}
   {\small\color{gray} 参考：<教材/资料1> \;$\vert$\; <教材/资料2>} \\[0.3em]
   {\small\color{gray} <作者> \quad <机构/方向> \;$\vert$\; <模块名>} \\[0.6em]
+  \withcandidate{{\normalsize\color{titlecolor!80!black}\candidatelabel\candidatefoot} \\[0.3em]}   % 做给谁：见“fuxi-pdf 姓名”
   {\normalsize\color{titlecolor!80!black}\textbf{版本：<版本号/年份>}} \\[0.1em]
   {\footnotesize\color{gray} 最后修订：<日期>}
   \ifskillqr\\[1.2em]\skillqr\fi   % fuxi-pdf 二维码，只在封面放一次

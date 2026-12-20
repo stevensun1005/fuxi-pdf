@@ -7,6 +7,23 @@
 
 #import "preamble.typ": *
 
+// ── fuxi-pdf 姓名：做给谁就印谁（封面一行 + 每页页脚左侧），默认 none 什么都不印 ──
+// 来源顺序：用户明说的名字（“做给朋友 …”“put NAME on it”）> 用户交来的本人考卷 / 样卷上印的姓名与 user id > none。
+// 不从账号邮箱、git 配置、文件路径或以前的会话里猜；真实姓名不写进公开仓库和示例。
+#let candidate-name = none   // 例："Alex Chen"
+#let candidate-id = none     // 例："a2chen"
+#let candidate-prefix = "姓名："  // 封面名字前的标签按成品语言；英文成品写 "Prepared for: "
+#let candidate-label = {
+  let parts = ()
+  if candidate-name != none { parts.push(candidate-name) }
+  if candidate-id != none { parts.push("(" + candidate-id + ")") }
+  if parts.len() > 0 { parts.join(" ") } else { none }
+}
+#set page(footer: context {
+  set text(size: 8pt, fill: gray)
+  grid(columns: (1fr, auto, 1fr), align(left)[#candidate-label], counter(page).display(), [])
+})
+
 // ══════════════════════════════════════════════════════════════════
 //  封面
 // ══════════════════════════════════════════════════════════════════
@@ -22,6 +39,11 @@
   version: "1.0",
   date: "<日期>",
 )
+
+#if candidate-label != none {
+  align(center, text(size: 0.95em, fill: title-color)[#candidate-prefix#candidate-label])
+  v(0.6em)
+}
 
 // ── fuxi-pdf 二维码：只在封面放一次，约 2 cm，指向本 skill 的仓库 ──
 // 用户说不要二维码（“不要二维码”“remove the QR code”）就把 skill-qr 改成 false，整块连同留白一起去掉。

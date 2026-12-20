@@ -99,6 +99,9 @@ PREAMBLE = r"""% !TEX program = xelatex
 %% digits and letters in formulas use the body font, so boards match the text
 \setmathfont{texgyreheros-regular.otf}[range={up/num,up/{latin,Latin}}]
 \setmathfont{texgyreheros-italic.otf}[range={it/{latin,Latin}}]
+%% No \boldmath here: unicode-math cannot switch math versions when ranges are set (the range math
+%% codes are global), so a bold version would turn the body math after a heading bold or serif.
+%% Math inside bold headings and box titles stays regular weight in this booklet.
 \usepackage[table]{xcolor}
 \usepackage{fancyhdr,enumitem,array,booktabs,longtable,multicol,fancyvrb}
 \usepackage[most]{tcolorbox}
@@ -184,8 +187,9 @@ PREAMBLE = r"""% !TEX program = xelatex
   fonttitle=\small\bfseries,coltitle=teal!80!black,colbacktitle=boardbg,title={#1},
   titlerule=0pt,toptitle=3pt,bottomtitle=0pt,lefttitle=8pt}
 %% board rows: right-aligned left side, aligned relation, short note flush right
+%% (the generator writes the two formula cells as $\displaystyle ...$, so the source shows what is math)
 \newenvironment{boardrows}{\renewcommand{\arraystretch}{1.4}\setlength{\extrarowheight}{0pt}%
-  \begin{tabular*}{\linewidth}{@{\hspace{1.2em}}>{$\displaystyle}r<{$}@{}>{$\displaystyle{}}l<{$}@{\extracolsep{\fill}}>{\small\color{notegray}}r@{}}}%
+  \begin{tabular*}{\linewidth}{@{\hspace{1.2em}}r@{}l@{\extracolsep{\fill}}>{\small\color{notegray}}r@{}}}%
   {\end{tabular*}}
 \newcommand\fracstrut{\vrule height 3.1ex depth 1.9ex width 0pt}
 \newtcolorbox{codebox}[1]{enhanced,colback=codebg,colframe=gray!35,boxrule=0.4pt,arc=2pt,left=8pt,right=8pt,top=3pt,bottom=3pt,
@@ -275,7 +279,7 @@ def board_block(block) -> str:
         assert expr.count('&') == 1, expr
         lhs, rhs = expr.split('&')
         strut = r'\fracstrut' if r'\frac' in expr else ''
-        rows.append(f'  {lhs.strip()} & {rhs.strip()}{strut} & {tex(note)}')
+        rows.append(f'  $\\displaystyle {lhs.strip()}$ & $\\displaystyle{{}}{rhs.strip()}{strut}$ & {tex(note)}')
     return '\n'.join([r'\begin{board}{' + tex(block.get('title', '板书')) + '}', r'\begin{boardrows}',
                       ' \\\\\n'.join(rows), r'\end{boardrows}', r'\end{board}'])
 

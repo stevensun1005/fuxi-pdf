@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="450" viewBox="0 0 1240 450" role="img" aria-labelledby="title desc">
+  <title id="title">fuxi-pdf · I built an AI tutor for finals</title>
+  <desc id="desc">Learn slide by slide · Make a cheat sheet · Practise on a new test</desc>
+  <defs>
+    <pattern id="dots" width="23" height="23" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="1.35" fill="#404263"/>
+    </pattern>
+  </defs>
+  <rect width="1240" height="450" rx="24" fill="#14162e"/>
+  <rect width="1240" height="450" rx="24" fill="url(#dots)"/>
+  <g font-family="Arial, Helvetica, Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-weight="700">
+    <text x="44" y="64" font-size="42" font-style="italic" fill="#daff55">fuxi-pdf</text>
+    <text x="1195" y="61" text-anchor="end" font-size="24" fill="#fffaf1">Codex  +  Claude Code</text>
+    <path d="M45 89H1195" stroke="#73759a" stroke-width="2"/>
+    <text x="42" y="176" font-size="76" fill="#fffaf1">I built an <tspan fill="#daff55">AI tutor</tspan> for finals</text>
+    <path d="M366 196Q490 185 623 197" stroke="#ff734b" stroke-width="8" fill="none" stroke-linecap="round"/>
+    <g transform="translate(44 230)" fill="#14162e">
+      <rect width="372" height="182" rx="18" fill="#fffaf1"/>
+      <text x="23" y="49" font-size="23" fill="#4330bd" letter-spacing="1">01 / SLIDES</text>
+      <g transform="translate(304 21) scale(.82)" stroke="#14162e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"><rect x="0" y="2" width="53" height="35" rx="4"/><path d="M12 26l11-11 7 7 10-11M26 37v9m-12 1h24"/></g>
+      <text x="22" y="107" font-size="30">Learn slide by slide</text>
+      <text x="23" y="151" font-size="24" font-weight="400">Follow each diagram</text>
+    </g>
+    <g transform="translate(434 230)" fill="#14162e">
+      <rect width="372" height="182" rx="18" fill="#daff55"/>
+      <text x="23" y="49" font-size="23" fill="#4330bd" letter-spacing="1">02 / CHEAT SHEET</text>
+      <g transform="translate(304 21) scale(.82)" stroke="#14162e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"><rect x="4" y="0" width="44" height="49" rx="4"/><path d="M14 11h24M14 21h6m11 0h7m-24 9h6m11 0h7m-24 9h6m11 0h7"/></g>
+      <text x="22" y="107" font-size="30">Make a cheat sheet</text>
+      <text x="23" y="151" font-size="24" font-weight="400">Fit the page limit</text>
+    </g>
+    <g transform="translate(824 230)" fill="#14162e">
+      <rect width="372" height="182" rx="18" fill="#bbaeff"/>
+      <text x="23" y="49" font-size="23" fill="#4330bd" letter-spacing="1">03 / SAMPLE TEST</text>
+      <g transform="translate(304 21) scale(.82)" stroke="#14162e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="26" cy="27" r="21"/><path d="M20 0h12m-6 0v6m16 6 5-5M26 15v13l10 5"/></g>
+      <text x="22" y="107" font-size="30">Practise on a new test</text>
+      <text x="23" y="151" font-size="24" font-weight="400">Based on past papers</text>
+    </g>
+  </g>
+</svg>

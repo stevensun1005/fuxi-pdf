@@ -1,18 +1,39 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360" role="img" aria-labelledby="title desc">
-  <title id="title">复习pdf · fuxi-pdf</title>
-  <desc id="desc">逐页精讲、紧凑公式纸与详细考场资料；页数和语言由你选择。</desc>
-  <rect width="1280" height="360" rx="20" fill="#f6f5f0"/>
-  <circle cx="1200" cy="-80" r="300" fill="#dfece5"/>
-  <rect x="48" y="45" width="76" height="6" rx="3" fill="#26705d"/>
-  <g font-family="Arial,Microsoft YaHei,Noto Sans CJK SC,sans-serif">
-    <text x="48" y="126" font-size="62" font-weight="700" fill="#173e36">复习pdf</text>
-    <text x="296" y="124" font-size="30" fill="#26705d">fuxi-pdf</text>
-    <text x="48" y="185" font-size="27" fill="#203e35">把课件讲清楚，把重点带在纸上。</text>
-    <text x="48" y="222" font-size="20" fill="#52665f">Study deeply. Reference quickly. Choose your language.</text>
-    <g fill="#fff" stroke="#c9d9d0"><rect x="48" y="262" width="132" height="38" rx="19"/><rect x="194" y="262" width="152" height="38" rx="19"/><rect x="360" y="262" width="152" height="38" rx="19"/></g>
-    <g font-size="15" fill="#26705d"><text x="72" y="287">来源可查</text><text x="240" y="287">页数可选</text><text x="406" y="287">语言可选</text></g>
-    <g fill="#fff" stroke="#ccdcd3"><rect x="736" y="30" width="466" height="92" rx="14"/><rect x="736" y="134" width="466" height="92" rx="14"/><rect x="736" y="238" width="466" height="92" rx="14"/></g>
-    <g font-size="15" font-weight="700" fill="#26705d"><text x="762" y="61">01 / STUDY GUIDE</text><text x="762" y="165">02 / COMPACT CHEATSHEET</text><text x="762" y="269">03 / EXAM REFERENCE</text></g>
-    <g font-size="23" fill="#173e36"><text x="762" y="98">原页在上，逐页精讲在下</text><text x="762" y="202">多栏公式纸，按页数精简</text><text x="762" y="306">详细参考册，按偏好选语言</text></g>
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="450" viewBox="0 0 1240 450" role="img" aria-labelledby="title desc">
+  <title id="title">fuxi-pdf · 为了期末复习，我做了个 AI 助教</title>
+  <desc id="desc">像上课一样逐页讲 · 快速做 Cheat Sheet · 按老师的习惯出题</desc>
+  <defs>
+    <pattern id="dots" width="23" height="23" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="1.35" fill="#404263"/>
+    </pattern>
+  </defs>
+  <rect width="1240" height="450" rx="24" fill="#14162e"/>
+  <rect width="1240" height="450" rx="24" fill="url(#dots)"/>
+  <g font-family="Arial, Helvetica, Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-weight="700">
+    <text x="44" y="64" font-size="42" font-style="italic" fill="#daff55">fuxi-pdf</text>
+    <text x="1195" y="61" text-anchor="end" font-size="24" fill="#fffaf1">Codex  +  Claude Code</text>
+    <path d="M45 89H1195" stroke="#73759a" stroke-width="2"/>
+    <text x="42" y="176" font-size="72" fill="#fffaf1">为了期末复习，<tspan fill="#daff55">我做了个 AI 助教</tspan></text>
+    <path d="M902 198Q1018 184 1130 195" stroke="#ff734b" stroke-width="8" fill="none" stroke-linecap="round"/>
+    <g transform="translate(44 230)" fill="#14162e">
+      <rect width="372" height="182" rx="18" fill="#fffaf1"/>
+      <text x="23" y="49" font-size="23" fill="#4330bd" letter-spacing="1">01 / SLIDES</text>
+      <g transform="translate(304 21) scale(.82)" stroke="#14162e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"><rect x="0" y="2" width="53" height="35" rx="4"/><path d="M12 26l11-11 7 7 10-11M26 37v9m-12 1h24"/></g>
+      <text x="22" y="107" font-size="35">像上课一样逐页讲</text>
+      <text x="23" y="151" font-size="24" font-weight="400">原图在上，讲解在下</text>
+    </g>
+    <g transform="translate(434 230)" fill="#14162e">
+      <rect width="372" height="182" rx="18" fill="#daff55"/>
+      <text x="23" y="49" font-size="23" fill="#4330bd" letter-spacing="1">02 / CHEAT SHEET</text>
+      <g transform="translate(304 21) scale(.82)" stroke="#14162e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"><rect x="4" y="0" width="44" height="49" rx="4"/><path d="M14 11h24M14 21h6m11 0h7m-24 9h6m11 0h7m-24 9h6m11 0h7"/></g>
+      <text x="22" y="107" font-size="35">快速做 Cheat Sheet</text>
+      <text x="23" y="151" font-size="24" font-weight="400">按题型排，少花时间调格式</text>
+    </g>
+    <g transform="translate(824 230)" fill="#14162e">
+      <rect width="372" height="182" rx="18" fill="#bbaeff"/>
+      <text x="23" y="49" font-size="23" fill="#4330bd" letter-spacing="1">03 / SAMPLE TEST</text>
+      <g transform="translate(304 21) scale(.82)" stroke="#14162e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="26" cy="27" r="21"/><path d="M20 0h12m-6 0v6m16 6 5-5M26 15v13l10 5"/></g>
+      <text x="22" y="107" font-size="35">按老师的习惯出题</text>
+      <text x="23" y="151" font-size="24" font-weight="400">参考样卷，试题与详解分开</text>
+    </g>
   </g>
 </svg>

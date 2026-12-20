@@ -1,62 +1,67 @@
 <p align="center">
-  <img src="docs/assets/banner.svg" alt="复习pdf：逐页精讲、紧凑公式纸与详细考场资料" width="100%">
+  <img src="docs/assets/banner.svg" alt="为了期末复习，我做了个 AI 助教。逐页精讲、快速做公式纸、参考样卷出新题。" width="100%">
 </p>
-
-<h1 align="center">fuxi-pdf · 复习pdf</h1>
-
-<p align="center"><strong>把课件讲清楚，把重点整理成能打印的参考资料，再出几套像真考卷的模拟卷。</strong></p>
 
 <p align="center">
   <a href="https://github.com/stevensun1005/fuxi-pdf/actions/workflows/validate.yml"><img src="https://github.com/stevensun1005/fuxi-pdf/actions/workflows/validate.yml/badge.svg" alt="Validate skill"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/skill_%26_code-MIT-26705d" alt="Skill and code: MIT"></a>
-  <a href="references/sources.md"><img src="https://img.shields.io/badge/course_demos-CC_BY--NC--SA_4.0-26705d" alt="Course demos: CC BY-NC-SA 4.0"></a>
-  <img src="https://img.shields.io/badge/for-Codex_%C2%B7_Claude_Code-173e36" alt="For Codex and Claude Code">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/skill_%26_code-MIT-5240d8" alt="Skill and code: MIT"></a>
+  <a href="references/sources.md"><img src="https://img.shields.io/badge/course_demos-CC_BY--NC--SA_4.0-5240d8" alt="Course demos: CC BY-NC-SA 4.0"></a>
+  <img src="https://img.shields.io/badge/for-Codex_%C2%B7_Claude_Code-14162e" alt="For Codex and Claude Code">
 </p>
 
 <p align="center">
   <a href="README.en.md">English</a> ·
-  <a href="#四种成品">成品</a> ·
-  <a href="#示例">示例</a> ·
   <a href="#安装">安装</a> ·
+  <a href="#期末复习的三步">复习三步</a> ·
+  <a href="#示例">示例</a> ·
   <a href="#使用">使用</a> ·
   <a href="#常见问题">常见问题</a> ·
   <a href="#许可与署名">许可</a>
 </p>
 
-**fuxi-pdf 是一个 AI 编程助手的 skill**（Codex、Claude Code 均可用）。把 PDF/PPTX 课件、教材、往年卷或考试说明交给它，得到带原页码的复习 PDF，外加可编辑的 `.tex` / `.typ` 源稿和来源台账，方便继续修改。它不是独立软件：读懂材料、写讲解、出题由助手完成，仓库提供做法、模板和检查脚本。
+**fuxi-pdf 是一个帮你准备考试的开源 Skill，可以在 Codex 和 Claude Code 里用。**
 
-## 四种成品
+老师花了十分钟讲一张图，课件上却只留下几个箭头。到了考试周，我盯着那张图，怎么也想不起来中间那一步是怎么推出来的。好不容易看懂了，又花了一晚上抄公式、调边距，连一道题都还没练。
 
-| 成品 | 适合 | 样子 | 示例 |
-| --- | --- | --- | --- |
-| **逐页精讲** | 想弄懂每页课件讲了什么 | 原页在上，下面像老师讲课一样逐个知识点讲透；图、公式、例子都讲到，公式写成一步一行的板书。默认是适合屏幕阅读的长页，要打印可指定 A4 / Letter | [15 页 PDF](examples/output/slide-walkthrough.pdf) |
-| **公式纸** | 考场只准带一两页 | 一页或正反两面，多栏三色密排，**只放公式**；按主题或按题型排，出普通版和高亮版；深蓝深红、笔画加粗，黑白打印也清楚 | [单页](examples/compact-math/cheatsheet.pdf) · [考场公式纸](examples/formula-sheet/formula-sheet.pdf) |
-| **详细参考册（考点册）** | 系统复习、开卷查阅 | 按考点组织，保留推理、对比、例子和答题句；可带目录和索引 | [18 页 PDF](examples/output/exam-reference.pdf) |
-| **模拟卷 + 详解** | 考前练手 | 学校考卷版式的题目卷（不带答案）+ 独立详解；每题写明公式在公式纸哪一面哪一节、讲解在考点册哪一页 | [题目卷](examples/formula-sheet/mock-exam.pdf) · [详解](examples/formula-sheet/solutions.pdf) |
+这就是我做 fuxi-pdf 的原因。你可以单独用它讲一页课件，也可以把同一门课的讲义、作业和样卷交给它，做一整套复习资料。
 
-只要一种就只做一种，也可以一次做一整套（例如公式纸 + 考点册 + 两套模拟卷）。另外还能做完整复习包（三册 + 课程图）、章节笔记（概念、公式、方法、例题、练习、复盘）和按题型整理的练习卷；手上有老师发的样卷或往年卷，也可以只让它写逐题详解。
+## 期末复习的三步
 
-### 公式纸
+### 01　像上课一样，逐页讲明白
 
-- **只放公式**：能写成公式、不等式、箭头关系或小对照表的都不写句子，必须有的文字是几个词的短语。不放例题、算例区和代入数字的计算，考试会给的临界值表也不放（你要就放）。空间有余就补公式（SE / CI、检验统计量、换算、恒等式、适用条件），不靠放大字号填满。
-- **条件跟着公式**：适用条件用红色写在公式前面，符号、分母、自由度不省。
-- **两种排法**：按课程主题排；或按题型排，每种题型一个块，块里按解题顺序放齐要用的公式。两种可以都做，公式逐字相同。
-- **黑白打印够深够粗**：蓝用深海军蓝、红用深酒红、正文纯黑，蓝红公式另描一圈同色细边加粗；字宽不变，所以页数和详解里标的位置都不变。
-- **高亮版**：同一份源稿加荧光底色，和普通版逐字同位。
-- 考试规定公式纸要手写时，这份 PDF 是照抄的底稿。
+把 PDF 或 PPTX 课件交给助手。**每页上半部分放原课件，下半部分接着讲**，图里的箭头逐个解释，公式中间跳过的步骤逐行补齐，抽象的地方用数字算一遍。
 
-### 模拟卷与详解
+比如 [MIT 6.033 第 14 讲的第 12 页](examples/input/demo-slides.pdf#page=12) 里，为什么写入不同的数据盘也会排队？顺着图上的箭头看，两次写入都要更新**同一块校验盘**。这就是 RAID 4 的写入瓶颈。
 
-- **题目卷就是学校考卷版式**：照片框和 userid 信息框、Examination / 卷名 / 学期 / 课号、开闭卷与允许携带、题号分值表、Instructions；每页页眉印 userid，页脚印课程、卷名和 Page n of N；卷末留 Extra Space 页。作答处只留空白，不画横线；选择题印 (A) (B) (C) (D)，前面不带圆圈。
-- **照你学校的卷子排**：交来本校考卷的封面或几页（照片、PDF、往年卷），会逐项对照调整封面、页眉页脚和页码。不放校徽和真实考试编号，原卷官方二维码的位置换成本 skill 的二维码（扫出来是本仓库），并留一个练习标记。
-- **印谁的名字**：只按顺序取：你明说的名字和 userid > 你交来的本人考卷或样卷上印的 > 留空。不会从账号、路径或以前的对话里猜，公开仓库里也不写真实姓名。
-- **详解告诉你去哪里找**：每题开头写“公式在：公式纸 正面/反面 §节；讲解在：考点册 第几条（p.页码）”。有公式纸时每一步先抄纸上的原公式、标出位置，再代数字；接着是考试语言的答题句、易错点和评分建议（非官方）。
-- 题量、时长、总分、题型、范围、出几套都可以指定；没有官方数据时标为“练习设计”。
+[看逐页精讲](examples/output/slide-walkthrough.pdf#page=12) · [看中文解释和英文答题句](examples/output/exam-reference.pdf)
 
-### 所有成品
+### 02　快速做一页 Cheat Sheet，把时间留给刷题
 
-- **公式一律真数学排版**：正文里的变量也写成 $O(n\log n)$、$\sum_i x_i$、$x\le y$ 这样的数学，不写 `O(n log n)`、`x^2`、`<=` 这类纯文本；CS 课的复杂度、概率、集合同样如此。公式的底色和所在框一致，不露白块。
-- **二维码**：不带进考场的成品（精讲、复习包、笔记、练习卷、模拟卷与详解）封面印一个指向本仓库的小二维码；公式纸和详细参考册不印。不想要可以让它去掉，见[常见问题](#常见问题)。
+如果考试只让带一页纸，告诉助手「一页、英文为主、按题型排」就行。分栏、字号和边距交给它。复习时按**主题**看知识点，做题时按**题型**查公式。比如看到 `A = LU`，翻到题型版的 **L1**，就能找到第一步用的消元公式。
+
+[看单页 Cheat Sheet](examples/compact-math/cheatsheet.pdf) · [按主题排](examples/formula-sheet/formula-sheet.pdf) · [按题型排](examples/formula-sheet/formula-sheet-bytype.pdf)
+
+### 03　参考老师的出题习惯，再做一套 Sample Test
+
+把**考试范围、老师的样卷或往年卷、平时作业**一起附上。先看老师偏重解释还是计算、一道大题通常拆几问、每问占几分，再按这些特点设计新题。只有讲义时，就按讲义出自编练习，明确标出哪些题型和分值是练习设定。
+
+先打开不带答案的试卷，计时做完再看独立详解。线代示例的第一题共 6 分，分成三问，分别是 LU 分解（2 分）、解方程（3 分）和求行列式（1 分）。卡在第一步？详解会指回刚才那张公式纸的 **第 1 面 / L1**。
+
+[打开自编试卷](examples/formula-sheet/mock-exam.pdf) · [对答案，查公式位置](examples/formula-sheet/solutions.pdf)
+
+### 复制这段，试一次完整复习
+
+[安装](#安装)后，附上课件和样卷，把下面这段发给 Codex 或 Claude Code。按你的考试规定修改纸张和语言要求。
+
+```text
+用 fuxi-pdf 帮我准备期末考试。请按这次考试范围做三件事。
+1. 假设我没上过这门课。每页保留原课件，下面用中文讲清图、公式和例子，保留英文术语。
+2. 做一页 Letter 横向 Cheat Sheet，英文为主，按题型编号。每块按解题顺序排公式，标出适用条件。
+3. 参考老师的样卷和作业，按相近的题型、难度和分值出一套新的英文模拟卷。
+   题目和详解分成两份 PDF。详解用中文推导，给出英文答题句，并标出每步公式在纸上的编号。
+```
+
+[查看其他用法](#使用) · [对比四种 PDF](#四种成品) · [了解如何检查漏页和公式](#质量怎么保证)
 
 ## 示例
 
@@ -79,10 +84,17 @@
 
 ![英文为主的单页线性代数 cheatsheet](examples/compact-math/preview-english.png)
 
-**只准带公式的考场公式纸**：同一批内容排成按主题版（15 个主题）和题型版（13 个题型块），各有普通版和高亮版。配一套 6 题、32 分的模拟卷：题目卷是学校考卷版式（虚构的考生 Alex Chen / a2chen），不带答案；详解每步的原公式与公式纸逐字相同，并标出在两张纸上的位置。
-[按主题版](examples/formula-sheet/formula-sheet.pdf) · [题型版](examples/formula-sheet/formula-sheet-bytype.pdf) · [题目卷](examples/formula-sheet/mock-exam.pdf) · [详解](examples/formula-sheet/solutions.pdf) · [高亮版与源稿](examples/formula-sheet/README.md)
+**只能带公式进考场时**，同一组公式可以按 15 个主题排，也可以按 13 个题型排。两版各占一面，高亮版和普通版的公式位置相同。
+
+[按主题版](examples/formula-sheet/formula-sheet.pdf) · [题型版](examples/formula-sheet/formula-sheet-bytype.pdf) · [高亮版与源稿](examples/formula-sheet/README.md)
 
 ![按主题版（左）与题型版（右）公式纸的高亮版](examples/formula-sheet/preview-sheets.png)
+
+### 做完模拟卷，怎么回到公式纸上查漏补缺？
+
+[这套自编练习卷](examples/formula-sheet/mock-exam.pdf)有 6 道大题，共 32 分，封面考生 Alex Chen 为虚构人物。计时做完，再打开[独立详解](examples/formula-sheet/solutions.pdf)。以第 3 题第 (b) 问的最小二乘拟合为例，黄色框中先写原公式，下方再代入数值。看框的右下角，同一个公式在主题版的**第 3 栏**，也在题型版的 **P3**。
+
+[![最小二乘拟合的详解，标有主题版第 3 栏和题型版 P3 的位置](examples/formula-sheet/preview-solutions.png)](examples/formula-sheet/solutions.pdf)
 
 ## 安装
 
@@ -171,6 +183,41 @@
 | 模拟卷 | 题量 / 时长 / 总分 / 题型与范围 / 出几套 / 能否带公式纸 / 题目卷 + 详解，或只要详解；有学校考卷就照它的格式；封面印谁的名字 |
 
 默认交付到当前目录的 `outputs/复习pdf-<课程名>/`（中间文件在 `work/`，也可以指定位置）：PDF、对应的 `.tex` 或 `.typ` 源稿、`coverage.csv`（每张源页去了哪里）和 `coverage-report.md`（压缩、省略和核对情况）。
+
+## 四种成品
+
+助手负责读材料、写讲解和出题，Skill 提供模板和检查脚本。除 PDF 外，还可以保留可编辑的 `.tex` 或 `.typ` 源稿，以及记录原始页码的来源台账。
+
+| 成品 | 适合 | 样子 | 示例 |
+| --- | --- | --- | --- |
+| **逐页精讲** | 想弄懂每页课件讲了什么 | 原页在上，下面像老师讲课一样逐个知识点讲透；图、公式、例子都讲到，公式写成一步一行的板书。默认是适合屏幕阅读的长页，要打印可指定 A4 / Letter | [15 页 PDF](examples/output/slide-walkthrough.pdf) |
+| **公式纸** | 考场只准带一两页 | 一页或正反两面，多栏三色密排，可按考试规定**只放公式**；按主题或按题型排，出普通版和高亮版；深蓝深红、笔画加粗，黑白打印也清楚 | [单页](examples/compact-math/cheatsheet.pdf) · [考场公式纸](examples/formula-sheet/formula-sheet.pdf) |
+| **详细参考册（考点册）** | 系统复习、开卷查阅 | 按考点组织，保留推理、对比、例子和答题句；可带目录和索引 | [18 页 PDF](examples/output/exam-reference.pdf) |
+| **模拟卷 + 详解** | 考前练手 | 学校考卷版式的题目卷（不带答案）+ 独立详解；每题写明公式在公式纸哪一面哪一节、讲解在考点册哪一页 | [题目卷](examples/formula-sheet/mock-exam.pdf) · [详解](examples/formula-sheet/solutions.pdf) |
+
+只要一种就只做一种，也可以一次做一整套（例如公式纸 + 考点册 + 两套模拟卷）。另外还能做完整复习包（三册 + 课程图）、章节笔记（概念、公式、方法、例题、练习、复盘）和按题型整理的练习卷；手上有老师发的样卷或往年卷，也可以只让它写逐题详解。
+
+### 考试只准带公式时
+
+- **只放公式**：能写成公式、不等式、箭头关系或小对照表的都不写句子，必须有的文字是几个词的短语。不放例题、算例区和代入数字的计算，考试会给的临界值表也不放（你要就放）。空间有余就补公式（SE / CI、检验统计量、换算、恒等式、适用条件），不靠放大字号填满。
+- **条件跟着公式**：适用条件用红色写在公式前面，符号、分母、自由度不省。
+- **两种排法**：按课程主题排；或按题型排，每种题型一个块，块里按解题顺序放齐要用的公式。两种可以都做，公式逐字相同。
+- **黑白打印够深够粗**：蓝用深海军蓝、红用深酒红、正文纯黑，蓝红公式另描一圈同色细边加粗；字宽不变，所以页数和详解里标的位置都不变。
+- **高亮版**：同一份源稿加荧光底色，和普通版逐字同位。
+- 考试规定公式纸要手写时，这份 PDF 是照抄的底稿。
+
+### 模拟卷与详解
+
+- **题目卷就是学校考卷版式**：照片框和 userid 信息框、Examination / 卷名 / 学期 / 课号、开闭卷与允许携带、题号分值表、Instructions；每页页眉印 userid，页脚印课程、卷名和 Page n of N；卷末留 Extra Space 页。作答处只留空白，不画横线；选择题印 (A) (B) (C) (D)，前面不带圆圈。
+- **照你学校的卷子排**：交来本校考卷的封面或几页（照片、PDF、往年卷），会逐项对照调整封面、页眉页脚和页码。不放校徽和真实考试编号，原卷官方二维码的位置换成本 skill 的二维码（扫出来是本仓库），并留一个练习标记。
+- **印谁的名字**：只按顺序取：你明说的名字和 userid > 你交来的本人考卷或样卷上印的 > 留空。不会从账号、路径或以前的对话里猜，公开仓库里也不写真实姓名。
+- **详解告诉你去哪里找**：每题开头写“公式在：公式纸 正面/反面 §节；讲解在：考点册 第几条（p.页码）”。有公式纸时每一步先抄纸上的原公式、标出位置，再代数字；接着是考试语言的答题句、易错点和评分建议（非官方）。
+- 题量、时长、总分、题型、范围、出几套都可以指定；没有官方数据时标为“练习设计”。
+
+### 所有成品
+
+- **公式一律真数学排版**：正文里的变量也写成 $O(n\log n)$、$\sum_i x_i$、$x\le y$ 这样的数学，不写 `O(n log n)`、`x^2`、`<=` 这类纯文本；CS 课的复杂度、概率、集合同样如此。公式的底色和所在框一致，不露白块。
+- **二维码**：不带进考场的成品（精讲、复习包、笔记、练习卷、模拟卷与详解）封面印一个指向本仓库的小二维码；公式纸和详细参考册不印。不想要可以让它去掉，见[常见问题](#常见问题)。
 
 ## 质量怎么保证
 

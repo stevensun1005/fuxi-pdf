@@ -143,4 +143,4 @@
 
 ## 示例
 
-[题目卷](../examples/formula-sheet/mock-exam.pdf) 与 [详解](../examples/formula-sheet/solutions.pdf)：线性代数自编 6 题、共 32 分，时长是练习设计，可带一张只写公式的公式纸；详解每一步对照两张公式纸。 同一套题照学校考卷格式排的版本是 [mock-exam-school.pdf](../examples/formula-sheet/mock-exam-school.pdf)（`\coverstyle{school}`，虚构的 Example University，考生 Alex Chen / a2chen）。模板 [mock-exam.tex](../assets/latex/mock-exam.tex) 与 [sheet-solutions.tex](../assets/latex/sheet-solutions.tex) 是一对 3 题的小例子，含选择题和 `\qpart` 写法。
+[题目卷](../examples/formula-sheet/mock-exam.pdf) 与 [详解](../examples/formula-sheet/solutions.pdf)：线性代数自编 6 题、共 32 分，时长是练习设计，可带一张只写公式的公式纸；详解每一步对照两张公式纸。题目卷是学校考卷版式，考生用虚构的 Alex Chen / a2chen。模板 [mock-exam.tex](../assets/latex/mock-exam.tex) 与 [sheet-solutions.tex](../assets/latex/sheet-solutions.tex) 是一对 3 题的小例子，含选择题和 `\qpart` 写法。

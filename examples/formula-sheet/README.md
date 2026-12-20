@@ -1,6 +1,6 @@
 # 考场公式纸两种排法 + 模拟卷与对照详解：线性代数
 
-[按主题版](formula-sheet.pdf) · [按主题版·高亮](formula-sheet_HL.pdf) · [题型版](formula-sheet-bytype.pdf) · [题型版·高亮](formula-sheet-bytype_HL.pdf) · [模拟卷题目卷](mock-exam.pdf) · [学校格式题目卷](mock-exam-school.pdf) · [对照详解（7 页）](solutions.pdf)
+[按主题版](formula-sheet.pdf) · [按主题版·高亮](formula-sheet_HL.pdf) · [题型版](formula-sheet-bytype.pdf) · [题型版·高亮](formula-sheet-bytype_HL.pdf) · [模拟卷题目卷](mock-exam.pdf) · [对照详解（7 页）](solutions.pdf)
 
 这份示例展示考试只准带“公式”（formulas only）时的一整套做法：同一批内容排成两张公式纸，每张出普通版和高亮版，再配一套模拟卷：不带答案的题目卷和独立详解，详解每一步都写明这条公式在两张纸上的位置。
 
@@ -25,7 +25,6 @@
 - **每面排满、主题不拆栏**：按主题版内容较少，正文放大到 12 pt，并在主题之间固定分栏（`\columnbreak`），四栏各放 3–4 个主题；题型版公式有重复，11 pt 已排满（模板默认 8.7 / 9.2 pt，是内容多到正反两面时的字号）。
 - **普通版与高亮版逐字同位**：普通版里 `\HL{}` 也是同样大小的白底盒子，所以两版在同一处换行。逐字比对两版 PDF 每个字符的位置，差异为 0（模板 `assets/latex/formula-sheet*.tex` 同样改了）。
 - **二维码只放练习用的两份**：题目卷和详解是考前练习，封面或第一页放一次指向本 skill 的小二维码（与模板同一段 `\skillqr` 代码，不要时写 `\skillqrfalse`）；会带进考场的四张公式纸不放。题目卷为放下它，Q1 (a)(b) 的作答框各缩 0.6 cm，仍是 5 页、分页不变。
-- **学校格式版只换外壳**：`mock-exam-school.tex` 演示用户交来本校考卷时怎么照搬格式（见 [mock-exam.md](../../references/mock-exam.md)“照学校考卷的格式”）。照搬的元素：考生标签框、右上信息块、考试形式行、时间各行、横线、标题行、姓名栏、分值表、说明列表、页脚两行和 “Page x of N”，全卷黑白；没照搬的：校徽（用文字校名）、考试编号和座位号（留空线）、条形码和官方二维码；另加的：标题下与页脚的练习标记、Duration 后的 practice design；官方二维码的位置换成 fuxi-pdf 二维码（右上角，大小相当）。封面独占第 1 页，所以比简单版多一页（6 页）。
 - **详解位置写法**：按主题版写“Side 1 / 第 $k$ 栏 / 标题（第 $n$ 行）”，行号按印出来的行数（含折行）；题型版只写“第 1 面 / 块编号”，补充行写“X1 下方横线后”。
 
 ## 来源与许可
@@ -44,7 +43,6 @@ pdflatex -jobname=formula-sheet_HL "\def\HLON{}\input{formula-sheet}"
 pdflatex formula-sheet-bytype.tex
 pdflatex -jobname=formula-sheet-bytype_HL "\def\HLON{}\input{formula-sheet-bytype}"
 xelatex mock-exam.tex && xelatex mock-exam.tex
-xelatex mock-exam-school.tex && xelatex mock-exam-school.tex && xelatex mock-exam-school.tex   # 编到 log 里没有 Rerun 为止
 xelatex solutions.tex && xelatex solutions.tex
 ```
 
@@ -60,7 +58,6 @@ python scripts/check_sheet_formulas.py examples/formula-sheet/formula-sheet.tex 
 
 ```sh
 python scripts/check_mock_exam.py examples/formula-sheet/mock-exam.tex examples/formula-sheet/solutions.tex
-python scripts/check_mock_exam.py examples/formula-sheet/mock-exam-school.tex examples/formula-sheet/solutions.tex
 ```
 
 两个脚本只保证“原公式与纸上逐字相同、位置的面和栏对得上”“题目卷与详解对得上”；公式选得对不对、计算对不对另行人工复核，见 [validation.md](validation.md)。公式纸打印选 Letter、横向、100% 实际大小。

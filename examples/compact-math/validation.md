@@ -36,9 +36,9 @@
 
 ## 版本绑定
 
-- cheatsheet.tex SHA-256: `e9d17e6ee5dd9cc61f758067c2251399a9c7363a4aaa43f520f33d369d78c408`
-- cheatsheet.pdf SHA-256: `04fe8e85e0ead42fbfa16b230d4469140fdc32c3c9c2668be98e588940ac9b23`
-- preview.png SHA-256: `5655120cfc9b5f7066088e19b96614b72220efbe4cbfbc9a0d8a1427850b776f`
-- preview-english.png SHA-256: `5655120cfc9b5f7066088e19b96614b72220efbe4cbfbc9a0d8a1427850b776f`；由当前 PDF 用 pypdfium2 以 2 倍缩放渲染（1584×1224），preview.png 是逐字节相同的副本，保留旧路径兼容历史链接。
+- cheatsheet.tex SHA-256: `a12d096c7bc91a9782603e91196845877695cda2d5714e6ccb2eab1869f30b06`
+- cheatsheet.pdf SHA-256: `1d5f6d577b49152a3a3b164609db363c381b2cc74cbc6a12f17c46eeaff24ebe`
+- preview.png SHA-256: `1eafc38433eff5bdf03125547e2c38d6f79c98cff5f8c025b0f2e820e404200a`
+- preview-english.png SHA-256: `1eafc38433eff5bdf03125547e2c38d6f79c98cff5f8c025b0f2e820e404200a`；由当前 PDF 用 pypdfium2 以 2 倍缩放渲染（1584×1224），preview.png 是逐字节相同的副本，保留旧路径兼容历史链接。
 
 XeLaTeX 每次编译写入新的创建时间，重编后 PDF 哈希会变；任何源稿或字体变动后须重新编译、渲染、查看并更新本记录。`python -m unittest tests.test_compact_math` 保护页数与纸张、20 个标题、英文优先与 4 处中文提示、署名许可串、字体嵌入、来源页码边界、台账与印出标记一致、例子精确值、跨行字形不相撞与栏底留白；测试通过不能替代数学与视觉复核。

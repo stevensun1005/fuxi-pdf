@@ -14,12 +14,15 @@
 \usepackage{amsmath,amssymb,mathtools,multicol,xcolor,needspace}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
-\definecolor{fb}{HTML}{0B3D91}   % 蓝：核心公式
-\definecolor{fr}{HTML}{B0001E}   % 红：关键因子 / 易错条件
+\usepackage{pdfrender}
+\definecolor{fb}{HTML}{072A6C}   % 蓝：核心公式
+\definecolor{fr}{HTML}{8A0016}   % 红：关键因子 / 易错条件
 \definecolor{tb}{HTML}{DCE6F2}   % 块标题底色
 \definecolor{hly}{HTML}{FFF176}  % 荧光黄：高亮版重点
-\newcommand{\B}[1]{{\color{fb}#1}}
-\newcommand{\R}[1]{{\color{fr}#1}}
+%% 黑白打印也要清楚：蓝、红用深色，并给字形描一圈同色细边加粗（字宽不变，版面和位置标签不动）
+\newcommand{\thick}[1]{\pdfrender{TextRenderingMode=FillStroke,LineWidth=0.22pt}#1}
+\newcommand{\B}[1]{{\color{fb}\thick{#1}}}
+\newcommand{\R}[1]{{\color{fr}\thick{#1}}}
 \ifdefined\HLON
   \newcommand{\HL}[1]{{\setlength{\fboxsep}{0.5pt}\colorbox{hly}{#1}}}
 \else

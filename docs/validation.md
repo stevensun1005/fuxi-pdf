@@ -1,5 +1,9 @@
 # 发布版验证记录
 
+## 2026-12-20：公式纸黑白打印要够深够粗
+
+用户反馈公式纸大多黑白打印，蓝、红打出来太浅。两份公式纸模板与三份示例（`formula-sheet`、`formula-sheet-bytype`、`compact-math/cheatsheet`）的蓝改为 `072A6C`、红改为 `8A0016`（compact 的灰 `5A5A5A` → `3A3A3A`）；`\B`、`\R` 给字形描 0.22 pt 同色边加粗：pdfLaTeX 用 `pdfrender`，XeLaTeX 用 `\special{pdf:literal direct 2 Tr 0.22 w}`。描边不改字宽：在测试文档里同一段的盒子宽度相同（76.5089 pt），四张公式纸与单页示例重编后仍各 1 页，换行与分栏不变。`references/compact-cheatsheet.md` 写进这条规则。`preview-sheets.png` 按原构图重生成（用旧 PDF 按同法重建与旧图逐像素相同），compact 两张预览重生成、`validation.md` 哈希更新。灰度渲染对比：旧版蓝色公式呈浅灰，新版明显更深更粗。
+
 ## 2026-12-20：公式纸只放公式
 
 用户在 STAT 337 公式纸上看到 W1–W8 算例区和各节里代入数字的计算后，要求公式纸只放公式。`SKILL.md` 与 `references/compact-cheatsheet.md` 改为：公式纸不放例题、算例区或代入数字的计算，考试会给的临界值表也不放（用户要时除外）；空余空间补公式（SE/CI、检验统计量、换算、恒等式、适用条件），不补例题、不放大字号；模拟卷详解引用公式纸时只指向公式节。仓库自带的示例公式纸里没有算例，无需改动。

@@ -1,6 +1,6 @@
 # fuxi-pdf in English
 
-[English home](../../README.en.md) · [中文示例](../README.md) · [Watch the 37-second demo](https://github.com/stevensun1005/fuxi-pdf/raw/refs/heads/main/examples/english/demo.mp4)
+[English home](../../README.md) · [中文示例](../README.zh-CN.md) · [Watch the 37-second demo](https://github.com/stevensun1005/fuxi-pdf/raw/refs/heads/main/examples/english/demo.mp4)
 
 Start with a slide you find hard to explain, or take the practice paper and see how the solutions point back to your formula sheet. The two examples use different courses.
 

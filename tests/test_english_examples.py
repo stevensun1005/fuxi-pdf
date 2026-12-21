@@ -11,8 +11,16 @@ DEMO = ROOT / "examples" / "english"
 
 
 class EnglishExamples(unittest.TestCase):
+    def test_language_switches(self):
+        for directory in (ROOT, ROOT / "examples"):
+            with self.subTest(directory=directory):
+                english = (directory / "README.md").read_text(encoding="utf-8")
+                chinese = (directory / "README.zh-CN.md").read_text(encoding="utf-8")
+                self.assertIn("README.zh-CN.md", english[:300])
+                self.assertIn("README.md", chinese[:300])
+
     def test_downloads(self):
-        readme = (ROOT / "README.en.md").read_text(encoding="utf-8")
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
         for stem, count in [
             ("slide-walkthrough", 15),
             ("exam-reference", 8),

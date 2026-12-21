@@ -11,6 +11,7 @@
 
 <p align="center">
   <a href="README.md">中文</a> ·
+  <a href="https://github.com/stevensun1005/fuxi-pdf/raw/refs/heads/main/examples/english/demo.mp4"><strong>Watch the 37s demo</strong></a> ·
   <a href="#install">Install</a> ·
   <a href="#studying-for-finals">Study guide</a> ·
   <a href="#examples">Examples</a> ·
@@ -33,13 +34,13 @@ Attach a PDF or PPTX. **Each page keeps the original slide on top and the explan
 
 Take [slide 12 of MIT 6.033 Lecture 14](examples/input/demo-slides.pdf#page=12). Why can two writes to different data disks still end up waiting for each other? Follow the arrows. Both writes update **the same parity disk**. That’s the write bottleneck in RAID 4.
 
-[Read the walkthrough in Chinese](examples/output/slide-walkthrough.pdf#page=12) · [See the bilingual exam reference](examples/output/exam-reference.pdf)
+[Read the walkthrough](examples/english/slide-walkthrough.pdf#page=12) · [Try the RAID 4 questions on page 6](examples/english/exam-reference.pdf#page=6)
 
 ### 02  Make a cheat sheet and get back to practice
 
 Tell the assistant the page limit, language and layout. It handles the columns, font sizes and margins. Organise formulas **by topic** to review a chapter or **by question type** to find the next step during a timed test. When a question asks for `A = LU`, block **L1** on the question-type sheet gives the elimination rule you need first.
 
-[One-page cheat sheet](examples/compact-math/cheatsheet.pdf) · [By topic](examples/formula-sheet/formula-sheet.pdf) · [By question type](examples/formula-sheet/formula-sheet-bytype.pdf)
+[One-page cheat sheet](examples/english/cheatsheet.pdf) · [By topic](examples/formula-sheet/formula-sheet.pdf) · [By question type](examples/formula-sheet/formula-sheet-bytype.pdf)
 
 ### 03  Practise with a new test in your instructor’s style
 
@@ -47,7 +48,7 @@ Attach **the exam scope, a sample test or past papers, and assignments**. Does y
 
 Time yourself on the question paper, then open the separate solutions. In the linear algebra example, Question 1 gives 2 marks for LU factorisation, 3 for solving a system and 1 for the determinant. Stuck on the first step? The solution points back to **side 1, block L1** on your sheet.
 
-[Try the practice paper](examples/formula-sheet/mock-exam.pdf) · [Check your work against the sheet](examples/formula-sheet/solutions.pdf)
+[Try the practice paper](examples/formula-sheet/mock-exam.pdf) · [Check your work against the sheet](examples/english/solutions.pdf)
 
 ### Try all three in one prompt
 
@@ -70,36 +71,40 @@ Use fuxi-pdf to help me prepare for finals. Stay within the attached exam scope.
 
 ## Examples
 
-All examples come from public MIT OpenCourseWare courses. They are independently written study material, not official answers. The example guides they link to are in Chinese.
+[Watch the 37-second demo](https://github.com/stevensun1005/fuxi-pdf/raw/refs/heads/main/examples/english/demo.mp4) · [Browse the English PDFs and sources](examples/english/README.md) · [中文与双语示例](examples/README.md)
+
+[![English demo of the three study tools](examples/english/demo-preview.jpg)](https://github.com/stevensun1005/fuxi-pdf/raw/refs/heads/main/examples/english/demo.mp4)
+
+These English study materials draw on two MIT OpenCourseWare courses. The practice questions and solutions are independent work by fuxi-pdf.
 
 ### Walkthrough + detailed reference · MIT 6.033 Lecture 14 (fault tolerance and RAID)
 
-15 slides → a 15-page Chinese walkthrough (all 116 slide points covered) and an 18-page Chinese–English reference (7 concepts, 14 original short-answer questions, 5 appendices, contents and index).
+The [15-page walkthrough](examples/english/slide-walkthrough.pdf) pairs every slide with an English explanation. The [8-page exam reference](examples/english/exam-reference.pdf) groups the same material into seven topics with worked examples and 14 practice questions.
 
-| Walkthrough · slide 12: RAID 4 | Reference · page 4: availability arithmetic |
+| Walkthrough · slide 12: RAID 4 | Reference · page 3: availability arithmetic |
 | --- | --- |
-| ![Walkthrough preview](docs/assets/walkthrough.png) | ![Bilingual reference preview](docs/assets/exam-reference.png) |
+| ![Walkthrough preview](examples/english/walkthrough.png) | ![Availability calculation and two practice questions](examples/english/exam-reference.png) |
 
-[Slides](examples/input/demo-slides.pdf) · [Walkthrough](examples/output/slide-walkthrough.pdf) · [Reference](examples/output/exam-reference.pdf) · [Example guide](examples/README.md)
+[Slides](examples/input/demo-slides.pdf) · [Walkthrough](examples/english/slide-walkthrough.pdf) · [Reference](examples/english/exam-reference.pdf) · [English guide](examples/english/README.md)
 
 ### Formula sheets + mock exam · MIT 18.06SC Linear Algebra
 
-**One-page cheatsheet**: 21 lecture summaries on one landscape Letter page, 20 topics, English-first with Chinese on 4 hard points.
-[PDF](examples/compact-math/cheatsheet.pdf) · [Sources and what was cut](examples/compact-math/README.md)
+**One-page cheat sheet.** Review 20 topics from 21 lecture summaries on one landscape Letter page. Four short checks flag common mistakes.
+[PDF](examples/english/cheatsheet.pdf) · [Editable source](examples/english/cheatsheet.tex) · [Lecture sources](examples/compact-math/sources.json)
 
-![English-first one-page linear algebra cheatsheet](examples/compact-math/preview-english.png)
+[![One-page linear algebra cheat sheet in English](examples/english/cheatsheet.png)](examples/english/cheatsheet.pdf)
 
 **Two layouts for a formulas-only exam.** The same formulas fit on one side of a sheet, organised into 15 topics or 13 question types. The highlighted editions keep each formula in the same place.
 
-[By topic](examples/formula-sheet/formula-sheet.pdf) · [By question type](examples/formula-sheet/formula-sheet-bytype.pdf) · [Highlighted editions and sources](examples/formula-sheet/README.md)
+[By topic](examples/formula-sheet/formula-sheet.pdf) · [By question type](examples/formula-sheet/formula-sheet-bytype.pdf) · [Highlighted topics](examples/formula-sheet/formula-sheet_HL.pdf) · [Highlighted question types](examples/formula-sheet/formula-sheet-bytype_HL.pdf)
 
 ![Highlighted sheets by topic on the left and by question type on the right](examples/formula-sheet/preview-sheets.png)
 
 ### From the practice test back to the sheet
 
-The [practice paper](examples/formula-sheet/mock-exam.pdf) has 6 questions worth 32 marks. The candidate Alex Chen is fictional. Open the [solutions](examples/formula-sheet/solutions.pdf) after your timed attempt. In Question 3(b), the highlighted box shows the least-squares formula **before** any numbers go in. Its two labels point to **column 3** on the topic sheet and **P3** on the question-type sheet.
+The [practice paper](examples/formula-sheet/mock-exam.pdf) has 6 questions worth 32 marks. The candidate Alex Chen is fictional. Open the [solutions](examples/english/solutions.pdf) after your timed attempt. In Question 3(b), the highlighted box shows the least-squares formula **before** any numbers go in. Its two labels point to **column 3** on the topic sheet and **P3** on the question-type sheet.
 
-[![Worked example with references to column 3 and block P3](examples/formula-sheet/preview-solutions.png)](examples/formula-sheet/solutions.pdf)
+[![Worked example with references to column 3 and block P3](examples/english/solutions.png)](examples/english/solutions.pdf#page=5)
 
 ## Install
 
@@ -137,7 +142,7 @@ Use the fuxi-pdf skill to turn <slides.pdf> into a slide walkthrough: the origin
 **One-page formula sheet**
 
 ```text
-Use the fuxi-pdf skill to make a one-page landscape Letter formula sheet from <these notes>. English-first, with Chinese only where things are easy to mix up; multi-column, narrow margins, black/blue/red, no footer.
+Use the fuxi-pdf skill to make a one-page landscape Letter formula sheet from <these notes>. Write everything in English. Use narrow margins, multiple columns and black, blue and red ink. Leave out the footer.
 ```
 
 **Formulas-only exam sheet**
@@ -175,7 +180,7 @@ Use the fuxi-pdf skill. <sample-test.pdf> is my professor's sample test; write w
 **Learning a course from zero**
 
 ```text
-Use the fuxi-pdf skill. I am starting this course from zero. Study guide: original slide on top, explanation below, every slide explained with concrete examples. Reference: unlimited length, full Chinese–English.
+Use the fuxi-pdf skill. I am starting this course from zero. Study guide: original slide on top, explanation below, every slide explained with concrete examples. Use English for both the walkthrough and the detailed reference. There is no page limit.
 ```
 
 Before it starts, it asks about anything you left open, all in one go, and does not ask again about what you already said:
@@ -183,7 +188,7 @@ Before it starts, it asks about anything you left open, all in one go, and does 
 | Choice | Options |
 | --- | --- |
 | Formula-sheet length | one page / two pages (both sides) / unlimited (that is, the detailed reference) |
-| Language | English-first / more Chinese explanation / full Chinese–English; each output can differ |
+| Language | English only / English-first / more Chinese explanation / full Chinese–English; each output can differ |
 | Formula-sheet layout (one or two pages) | by topic / by question type / both |
 | Mock exam | number of questions / time / total marks / question types and scope / how many papers / formula sheet allowed or not / paper + solutions, or solutions only; your school's exam format if you have one; whose name goes on the cover |
 
@@ -195,10 +200,10 @@ The assistant reads the materials and writes the explanations and questions. The
 
 | Output | For when you need | What it looks like | Example |
 | --- | --- | --- | --- |
-| **Slide walkthrough** | to know what every slide is really saying | the original slide on top, a point-by-point lecture below; every figure, formula and example is covered, and maths is written as blackboard steps, one per line. Tall pages for screen reading by default; ask for A4 or Letter to print | [15-page PDF](examples/output/slide-walkthrough.pdf) |
-| **Formula sheet** | a one- or two-page exam aid | one page or both sides, dense multi-column, three colours, with a **formulas-only** option; by topic or by question type, in plain and highlighted versions; deep navy and deep red with thickened strokes, so it stays clear in black-and-white print | [one page](examples/compact-math/cheatsheet.pdf) · [exam sheet](examples/formula-sheet/formula-sheet.pdf) |
-| **Detailed reference (topic book)** | systematic review or an open-book exam | organised by concept, keeping reasoning, comparisons, examples and answer phrasing; optional contents and index | [18-page PDF](examples/output/exam-reference.pdf) |
-| **Mock exam + solutions** | practice before the exam | a question paper in school exam layout (no answers) plus separate solutions; each question says which side and section of the formula sheet holds the formula, and which page of the topic book explains it | [question paper](examples/formula-sheet/mock-exam.pdf) · [solutions](examples/formula-sheet/solutions.pdf) |
+| **Slide walkthrough** | to know what every slide is really saying | the original slide on top, a point-by-point lecture below; every figure, formula and example is covered, and maths is written as blackboard steps, one per line. Tall pages for screen reading by default; ask for A4 or Letter to print | [15-page PDF](examples/english/slide-walkthrough.pdf) |
+| **Formula sheet** | a one- or two-page exam aid | one page or both sides, dense multi-column, three colours, with a **formulas-only** option; by topic or by question type, in plain and highlighted versions; deep navy and deep red with thickened strokes, so it stays clear in black-and-white print | [one page](examples/english/cheatsheet.pdf) · [exam sheet](examples/formula-sheet/formula-sheet.pdf) |
+| **Detailed reference (topic book)** | systematic review or an open-book exam | organised by concept, keeping reasoning, comparisons, examples and answer phrasing; optional contents and index | [8-page PDF](examples/english/exam-reference.pdf) |
+| **Mock exam + solutions** | practice before the exam | a question paper in school exam layout (no answers) plus separate solutions; each question says which side and section of the formula sheet holds the formula, and which page of the topic book explains it | [question paper](examples/formula-sheet/mock-exam.pdf) · [solutions](examples/english/solutions.pdf) |
 
 Ask for one and you get only that one, or ask for a whole set at once (for example a formula sheet, a topic book and two mock exams). It can also make a full review pack (three booklets plus a course map), chapter notes (concepts, formulas, methods, worked examples, practice, review) and practice sets by question type. If you already have a sample test or past paper from your instructor, it can just write worked solutions for it.
 
@@ -233,7 +238,7 @@ Ask for one and you get only that one, or ask for a whole set at once (for examp
 - **The PDFs are actually looked at**: every page is rendered after compiling and checked for missing glyphs, broken formulas, tables, overlaps and print size; formula sheets are also viewed in greyscale to check black-and-white printing.
 - **Priorities have a basis**: what the instructor said, what past questions show and what is inferred are kept apart; original practice questions are never passed off as real exam questions.
 
-The checks behind each example are in the [validation log](docs/validation.md) (Chinese).
+See the [English demo checks](examples/english/README.md#rebuild-and-check) or the [original validation log in Chinese](docs/validation.md).
 
 ## FAQ
 
@@ -295,7 +300,7 @@ On Python 3.11 and 3.13, CI checks the metadata and links, the unit tests, the c
 | [references/](references/) | How each output is made (slide lectures, formula sheets, mock exams, quality gates and more) |
 | [assets/](assets/) | LaTeX / Typst / Markdown templates (handouts, both formula-sheet layouts, mock-exam paper, keyed solutions, notes) |
 | [scripts/](scripts/) | Checks to run before delivery |
-| [examples/](examples/) | Sources, PDFs and previews of the three public examples |
+| [examples/](examples/english/README.md) | Sources, PDFs and previews of the three public examples |
 
 Keep the Chinese and English READMEs in step; when you change an example, update its sources, PDFs, previews and license notes together.
 
@@ -304,6 +309,7 @@ Keep the Chinese and English READMEs in step; when you change an example, update
 | Content | License |
 | --- | --- |
 | Skill instructions, templates and code | [MIT](LICENSE) |
+| [English PDFs, sources, previews and video](examples/english/README.md) | [CC BY-NC-SA 4.0](examples/english/README.md#demo-and-credits) |
 | MIT 6.033 Lecture 14 example: adapted public slides, explanations, PDFs and previews | [CC BY-NC-SA 4.0](licenses/MIT-OCW-demo-LICENSE.md) |
 | MIT 18.06SC examples: sources, PDFs and previews of the one-page cheatsheet, exam formula sheets, mock-exam paper and solutions | [CC BY-NC-SA 4.0](licenses/MIT-OCW-math-LICENSE.md) |
 

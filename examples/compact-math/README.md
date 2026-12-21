@@ -1,5 +1,7 @@
 # 紧凑型数学 Cheatsheet：线性代数前半段
 
+[English guide](../english/README.md) · [English-only cheat sheet](../english/cheatsheet.pdf)
+
 [单页 PDF](cheatsheet.pdf) · [可编辑 XeLaTeX 源稿](cheatsheet.tex) · [英文为主预览](preview-english.png) · [来源清单](sources.json) · [逐页覆盖台账](coverage.csv) · [核验记录](validation.md)
 
 此示例已明确选择一页、英文为主；新的制作任务若未明确语言偏好，skill 会先问，不直接照搬此示例。与仓库中多页的计算机系统详细考场册分开，这份示例展示真正的**一页紧凑公式纸**：Letter 横向、四栏、四周 3.75 mm 边距、黑蓝红三色、20 个检索小节。英文标题、定义、条件、步骤与答题提示优先，仅在相容性、选基、最小二乘几何和 Gram–Schmidt 处补 4 段中文短注。没有底部页脚、封面、独立目录或额外背面；必要署名与许可压成页顶一行，打印说明放在本文件。

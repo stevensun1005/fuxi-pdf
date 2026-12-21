@@ -1,0 +1,129 @@
+\documentclass[11pt]{article}
+\usepackage[paperwidth=8.5in,paperheight=11in,margin=.67in,top=.57in,bottom=.62in]{geometry}
+\usepackage{graphicx,amsmath,amssymb,xcolor,tcolorbox,qrcode}
+\usepackage[hidelinks]{hyperref}
+\definecolor{ink}{HTML}{14233A}
+\definecolor{sea}{HTML}{006F70}
+\definecolor{note}{HTML}{526475}
+\pagestyle{empty}
+\setlength\parindent{0pt}
+\setlength\parskip{4pt}
+\renewcommand{\familydefault}{\sfdefault}
+\linespread{1.10}
+\newcommand{\step}[2]{\par\smallskip{\bfseries #1}\par\nobreak #2\par}
+\newenvironment{worked}{\begin{tcolorbox}[colback=ink!4,colframe=ink!15,arc=2pt,boxrule=.5pt,left=8pt,right=8pt,top=6pt,bottom=6pt]\small}{\end{tcolorbox}}
+\newcommand{\key}[1]{\begin{tcolorbox}[colback=sea!7,colframe=sea!7,arc=0pt,boxrule=0pt,left=8pt,right=8pt,top=5pt,bottom=5pt]\color{sea}\bfseries #1\end{tcolorbox}}
+\newcommand{\credit}{\vfill{\footnotesize\color{note}Katrina LaCurts / MIT OpenCourseWare / Spring 2018 \hfill Adapted by fuxi-pdf / CC BY-NC-SA 4.0}}
+\hypersetup{pdftitle={Fault tolerance | A walkthrough of all 15 slides},pdfauthor={fuxi-pdf}}
+\newcommand{\slide}[2]{\ifnum#1>1\clearpage\fi
+\pdfbookmark[0]{#2}{slide#1}
+\color{ink}{\small\bfseries\color{sea}MIT 6.033 \quad / \quad LECTURE 14\hfill WALKTHROUGH \quad #1 / 15}\par
+{\centering\setlength{\fboxsep}{0pt}\fcolorbox{note!35}{white}{\includegraphics[page=#1,width=.875\linewidth]{../input/demo-slides.pdf}}\par}
+\vspace{5pt}{\Large\bfseries\color{sea}#2}\par}
+\begin{document}
+\slide{1}{What should keep working when a component fails?}
+Suppose the only disk in a file server dies during finals week. A replacement lets the server start again. Where will it get your files?
+\step{1. State the promise}{The first bullet asks a general design question. Which service must continue? What faults must it survive? A service can answer quickly and still return the wrong document.}
+\step{2. Follow one failure}{The second bullet narrows the problem to a single disk. Replication keeps another copy. Parity stores enough extra information to reconstruct missing blocks. Both require planning before a failure.}
+\begin{worked}\begin{minipage}{.82\linewidth}\textbf{Reading route}\par Slides 2--6 introduce fault handling. Slide 7 measures downtime. Slides 8--14 compare storage designs. Slide 15 records the sources.\par\href{https://github.com/stevensun1005/fuxi-pdf}{github.com/stevensun1005/fuxi-pdf}\end{minipage}\hfill\qrcode[height=1.5cm]{https://github.com/stevensun1005/fuxi-pdf}\end{worked}
+\key{Name one failure and trace where the correct data will come from.}\credit
+
+\slide{2}{First, decide which faults count}
+The heading promises three steps. Only the first appears here. Before choosing a recovery mechanism, ask what can go wrong.
+\step{1. Draw a boundary}{A fault model describes the failures a system is expected to survive. Consider hardware, software, design, operators and the environment. Make clear whether multiple faults can occur together.}
+\step{2. Try to break a proposed fix}{Imagine a second disk in the same machine. One failed drive leaves a copy. A failed power supply may take both drives offline. A valid delete command can reach both copies.}
+\begin{worked}\textbf{Test case}\par Promise: a saved file remains readable after one reported drive failure.\par Test: disconnect one drive and retrieve a file written before the failure.\par Outside this model: two failed drives or an accidental deletion.\end{worked}
+\key{Specify what can fail, how many failures may occur and what must survive.}\credit
+
+\slide{3}{Can we safely stop just one application?}
+The old Windows screen reports a fatal exception, identifies an address and offers a choice. Read the options as two possible boundaries for the damage.
+\step{1. Terminate the current application}{If the error affects only one process, discarding that process can preserve other applications and their unsaved work. The exception code and address are diagnostic clues. They cannot establish that shared state is safe.}
+\step{2. Restart the computer}{The keyboard shortcut restarts the whole machine. The warning about unsaved information tells us what that decision can cost. An error in shared operating-system code can justify this broader boundary.}
+\begin{worked}\textbf{Which option would you trust?}\par A failed text editor with isolated memory suggests a process restart. If shared kernel memory may be corrupt, continuing other applications could spread the damage.\end{worked}
+\key{Choose the smallest boundary that can actually contain the fault.}\credit
+
+\slide{4}{Reading a crash screen as a recovery plan}
+The sad face introduces the failure to the user. The small print tells the engineer what the system has detected and what it plans to do next.
+\step{1. Preserve evidence}{The progress indicator measures diagnostic collection. At 25 percent, the machine has not established that a quarter of the problem is fixed. The stop code \texttt{CRITICAL\_PROCESS\_DIED} identifies a symptom.}
+\step{2. Restore service}{An automatic restart sacrifices work in memory to avoid continuing in a potentially unsafe state. The QR code and support address direct users to help if the failure recurs.}
+\begin{worked}\textbf{Trace the sequence}\par Detect a critical failure $\longrightarrow$ stop normal execution $\longrightarrow$ record evidence $\longrightarrow$ restart. A recurring crash after restart calls for investigation.\end{worked}
+\key{Recovery can restore service before anyone knows the root cause.}\credit
+
+\slide{5}{What changes when recovery needs a person?}
+Each language on the screen gives the same operational instruction. The user must restart the machine by holding the power button or pressing restart.
+\step{1. Compare with slide 4}{Both screens ask the user to give up the current session. Here a person must trigger the reboot. On an unattended machine, the outage includes time spent waiting for someone to notice.}
+\step{2. Count the whole outage}{Start the clock when service becomes unavailable. Stop it when service is usable again. A quick boot does little for users who have already waited an hour for an operator.}
+\begin{worked}\textbf{Illustrative timings}\par Manual recovery: 18 minutes waiting $+$ 2 minutes rebooting $=20$ minutes.\par Automatic recovery: 2 minutes if the same reboot succeeds without intervention.\end{worked}
+\key{A safe halt can still mean a long outage. Include human response time.}\credit
+
+\slide{6}{Identify, detect and contain, then handle}
+Follow a single disk read through the three steps. Suppose the drive could stop responding or silently return damaged bytes. The first step is listing these two possibilities.
+\step{1. Detect and contain}{A timeout signals a late response. A checksum mismatch can flag corruption. Keep suspect data away from the application while deciding what to do next.}
+\step{2. Handle the fault}{Return a clear error, stop the affected component safely, or serve a verified replica. The last choice can mask the fault from the user. If the fault escapes the boundary, revisit the model.}
+\begin{worked}\textbf{Does a timeout prove the disk is dead?}\par No. The request may have stalled elsewhere. A timeout tells you when to start recovery. Retrying a read can help if the original delay was temporary.\end{worked}
+\key{Detection raises the alarm. Containment limits damage. Handling decides what happens next.}\credit
+
+\slide{7}{How much time is the service actually available?}
+This divider introduces a measurement problem. Following the lecture outline, model a service as repeated periods of operation and repair.
+\step{1. Put the times in the same unit}{Mean time to failure (MTTF) measures average uptime in this model. Mean time to repair (MTTR) measures the average outage. One cycle includes both.}
+\begin{worked}\textbf{Worked example}\quad 30 days up and 10 minutes down on average.\[\begin{aligned}\mathrm{MTTF}&=30\times24\times60=43{,}200\text{ minutes}\\ A&=\frac{\mathrm{MTTF}}{\mathrm{MTTF}+\mathrm{MTTR}}=\frac{43{,}200}{43{,}210}\approx99.977\%\\\text{Downtime per year}&\approx(1-A)\times525{,}600\approx122\text{ minutes.}\end{aligned}\]\end{worked}
+\step{2. Change one variable}{At the same failure frequency, cutting repair time to one minute reduces expected downtime to about 12 minutes per year. Use the unrounded availability for that calculation.}
+\key{Availability measures uptime. To assess durability, ask separately whether saved bytes survive.}\credit
+
+\slide{8}{What is special about a failed disk?}
+A process crash can lose in-memory work. A disk failure can remove the persistent state you expected to reload after a restart. This divider shifts the question from uptime to recovery.
+\step{1. Trace a saved block}{Suppose block 17 holds a student's final draft. Once the only copy becomes unreadable, buying a replacement disk merely gives the system somewhere to put the missing block.}
+\step{2. Ask what survives elsewhere}{A mirror can supply a second copy. A parity group can combine surviving blocks to calculate the missing one. Either approach needs extra information stored before the failure.}
+\begin{worked}\textbf{Two tests for the same service}\par Can the service accept a new document? This tests availability.\par Can it return an old document intact? This tests durability.\end{worked}
+\key{Before replacing a failed component, locate the information needed to reconstruct its state.}\credit
+
+\slide{9}{Why 700,000 hours is a fleet statistic}
+This public slide replaces an excluded vendor image with its central claim. Dividing 700,000 hours by 8,760 gives nearly 80 years. What did the measurement actually observe?
+\step{1. Pool observations}{In the companion outline's illustration, 1,000 drives each contribute 3,000 hours. Four failures yield a similar estimate. Each drive was observed for only 125 days.}
+\begin{worked}\[\begin{aligned}\text{Device-hours}&=1{,}000\times3{,}000=3{,}000{,}000\\\text{Estimated MTBF}&=3{,}000{,}000/4=750{,}000\text{ hours}\\\text{Fleet interval at the quoted rate}&=700{,}000/10{,}000=70\text{ hours.}\end{aligned}\]\end{worked}
+\step{2. State the assumption}{The last line assumes 10,000 active drives with a common constant rate. Drives can fail early or wear out with age. Four observed failures also leave substantial uncertainty.}
+\key{Use device-hours to plan for fleet failures. They cannot guarantee one drive's lifetime.}\credit
+
+\slide{10}{Which disk failure can parity repair?}
+Slide 8 returns after the digression into failure rates. What assumptions make the next three diagrams work?
+\step{1. Identify the missing input}{Assume one drive has failed, its identity is known and every other block in the stripe is readable and correct. A stripe is the set of related blocks across the drives.}
+\step{2. Count the unknowns}{One parity relation can recover one missing value. If a bit changes silently, a parity mismatch alone generally cannot tell you which block to replace.}
+\begin{worked}\textbf{A one-bit example}\quad $P=A\oplus B$.\par If $P=1$ and $A=0$, the missing $B$ must be 1.\par If only $P=1$ survives, both $(A,B)=(0,1)$ and $(1,0)$ fit the evidence.\end{worked}
+\key{Count missing blocks in a stripe, then count independent recovery equations.}\credit
+
+\slide{11}{RAID 1 keeps a second copy}
+Read the two red stacks as drives. Matching positions hold the same data. If the left drive disappears, the right one still has every block, provided the copies were in sync.
+\step{1. Trace a write and a failure}{Each protected write must reach both copies. After one drive fails, serve reads from its partner. Copy that partner onto the replacement to regain protection.}
+\begin{worked}\textbf{Capacity check}\par Four drives' worth of data require four mirrored pairs.\par Physical drives $=2N=8$. Usable fraction $=4/8=50\%$.\par With 2 TB per drive, 16 TB of raw storage holds 8 TB of logical data.\end{worked}
+\step{2. Follow an accidental deletion}{A valid delete reaches both copies. Recovering an earlier version requires separate history. During a rebuild, losing the surviving partner also destroys that pair's data.}
+\key{Mirroring makes one failure easy to handle. A usable block costs two physical blocks.}\credit
+
+\slide{12}{RAID 4 and the busy parity disk}
+Follow the arrow across one horizontal row. Each coloured stack stores data. The last disk stores the bitwise XOR of matching blocks in the row. Each row forms a stripe.
+\step{1. Recover one missing block}{XOR cancels equal values. If the blue block disappears, combine the parity block with every surviving data block in its stripe.}
+\begin{worked}\textbf{Three data blocks and one parity block}\[\begin{aligned}P&=1011\oplus0110\oplus1100=0001\\\text{Missing blue block}&=0001\oplus1011\oplus1100=0110.\end{aligned}\]\end{worked}
+\step{2. Trace two writes}{Striping lets a large read use several drives. Even writes to different data disks must update the same parity disk. A small uncached update reads old data and parity, then writes new data and parity. Every such update reaches that shared disk.}
+\key{RAID 4 needs $N+1$ disks for $N$ disks of data. The shared parity disk can limit write throughput.}\credit
+
+\slide{13}{RAID 5 moves the parity block}
+Find the patterned block in each row. On slide 12 they formed one column. Here the positions rotate across drives. The XOR rule within each stripe stays the same.
+\begin{worked}\textbf{One possible layout}\quad Each row has three data blocks and one parity block.\begin{center}\begin{tabular}{lcccc}& Drive 1 & Drive 2 & Drive 3 & Drive 4\\\hline Stripe A & \textbf{Parity A} & A1 & A2 & A3\\ Stripe B & B1 & \textbf{Parity B} & B2 & B3\\ Stripe C & C1 & C2 & \textbf{Parity C} & C3\end{tabular}\end{center}\end{worked}
+\step{1. Compare updates to A3 and B2}{The first changes drives 4 and 1. The second changes drives 3 and 2. These updates can proceed in parallel. Other pairs may still share drives.}
+\step{2. Count the parity blocks}{Each row still has one equation. Distributing those equations across drives adds no new information within a single stripe.}
+\key{Rotating parity spreads the load. One parity block per stripe still covers one missing drive.}\credit
+
+\slide{14}{Pick a design by naming the trade-off}
+Start with the failure to survive, then check capacity, write cost and the remaining risks. The slide brings the disk example back to the first design step.
+\begin{worked}\textbf{Four drives' worth of data, one failed disk.}\begin{center}\begin{tabular}{lccp{2.7in}}Layout & Drives & Usable & Small uncached write\\\hline RAID 1 & 8 & $50\%$ & Write both copies.\\ RAID 4 & 5 & $80\%$ & Update shared parity.\\ RAID 5 & 5 & $80\%$ & Update rotating parity.\end{tabular}\end{center}\end{worked}
+\step{1. Explain the choice}{For frequent small writes, mirroring avoids the parity read-modify-write cycle. For capacity, RAID 5 uses fewer drives and avoids the dedicated parity hotspot.}
+\step{2. Test the assumption}{A shared power supply or software bug can affect multiple drives together. Independent failure probabilities would understate that risk.}
+\key{Give the requirement, the mechanism, its cost and one fault outside the model.}\credit
+
+\slide{15}{What came from the lecture?}
+The final slide credits MIT OpenCourseWare. Use it to distinguish the lecture from the teaching examples in this booklet.
+\step{1. Course source}{Katrina LaCurts, MIT 6.033 Computer System Engineering, Spring 2018. Lecture 14, \emph{Fault Tolerance: Reliability via Replication}. The original slide order is preserved. Slide 9 replaces an excluded vendor image with a text summary.}
+\step{2. Additional teaching material}{The companion outline informs the divider pages. File-server scenarios, arithmetic and drive traces are independent teaching examples by fuxi-pdf.}
+\begin{worked}\textbf{Sources}\par\href{https://ocw.mit.edu/courses/6-033-computer-system-engineering-spring-2018/resources/mit6_033s18lec14/}{Original slides}\quad / \quad\href{https://ocw.mit.edu/courses/6-033-computer-system-engineering-spring-2018/pages/week-8/lecture-14-outline/}{Lecture outline}\quad / \quad\href{https://creativecommons.org/licenses/by-nc-sa/4.0/}{CC BY-NC-SA 4.0}\par This adaptation is independent of MIT and the course staff.\end{worked}
+\key{Final check: why does rotating parity help throughput without adding another recovery equation?}\credit
+
+\end{document}

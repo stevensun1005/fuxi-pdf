@@ -21,3 +21,8 @@ Chinese explanations, worked examples, English answer formulations and the compa
 The public source adaptation, `examples/demo-content.json`, `examples/exam-content.json`, `examples/output/*.pdf`, `docs/assets/walkthrough.png` and `docs/assets/exam-reference.png` are distributed under **CC BY-NC-SA 4.0**, including the adaptation contributions. The lecture's [official companion outline](https://ocw.mit.edu/courses/6-033-computer-system-engineering-spring-2018/pages/week-8/lecture-14-outline/) supplies details that are absent from title-only slides; those supplements are identified in the teaching notes. The license requires attribution, noncommercial use, sharing adaptations under the same license, and indicating changes. Follow the linked license for the full terms.
 
 The repository's MIT license continues to apply to the skill instructions and build/test code; it does not relicense these demonstration materials.
+
+
+## English edition
+
+The English walkthrough and reference include original teaching examples and an abridged topic guide. The relevant TeX sources, PDFs, previews and excerpts in the [English demo and video](../examples/english/README.md#demo-and-credits) are also shared under CC BY-NC-SA 4.0.

@@ -1,0 +1,109 @@
+\documentclass[12pt]{article}
+\usepackage[paperwidth=8.5in,paperheight=11in,margin=.67in,top=.57in,bottom=.62in]{geometry}
+\usepackage{graphicx,amsmath,amssymb,xcolor,tcolorbox,qrcode}
+\usepackage[hidelinks]{hyperref}
+\definecolor{ink}{HTML}{14233A}
+\definecolor{sea}{HTML}{006F70}
+\definecolor{note}{HTML}{526475}
+\pagestyle{empty}
+\setlength\parindent{0pt}
+\setlength\parskip{4pt}
+\renewcommand{\familydefault}{\sfdefault}
+\linespread{1.18}
+\newcommand{\step}[2]{\par\smallskip{\bfseries #1}\par\nobreak #2\par}
+\newenvironment{worked}{\begin{tcolorbox}[colback=ink!4,colframe=ink!15,arc=2pt,boxrule=.5pt,left=8pt,right=8pt,top=6pt,bottom=6pt]\small}{\end{tcolorbox}}
+\newcommand{\key}[1]{\begin{tcolorbox}[colback=sea!7,colframe=sea!7,arc=0pt,boxrule=0pt,left=8pt,right=8pt,top=5pt,bottom=5pt]\color{sea}\bfseries #1\end{tcolorbox}}
+\newcommand{\credit}{\vfill{\footnotesize\color{note}Katrina LaCurts / MIT OpenCourseWare / Spring 2018 \hfill Adapted by fuxi-pdf / CC BY-NC-SA 4.0}}
+\hypersetup{pdftitle={Reliability via replication | Exam reference},pdfauthor={fuxi-pdf}}
+\newcommand{\head}[2]{\color{ink}\pdfbookmark[0]{#2}{page#1}
+{\small\bfseries\color{sea}MIT 6.033 \quad / \quad EXAM REFERENCE \hfill LECTURE 14 \quad / \quad #1}\par
+{\color{sea}\rule{\linewidth}{1pt}}\par\medskip
+{\LARGE\bfseries #2}\par}
+\newcommand{\qa}[3]{\par\medskip{\color{sea}\bfseries #1 \quad #2}\par #3\par}
+\begin{document}
+\head{1}{Reliability via replication}
+{\large Seven concepts and fourteen practice questions}\par
+Read the question first and cover the answer. Then check your reasoning against the worked example. The slide numbers refer to the public adaptation of Lecture 14.
+\begin{worked}
+\renewcommand{\arraystretch}{1.55}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllr}
+\textbf{ID} & \textbf{Concept} & \textbf{Slides} & \textbf{Page}\\\hline
+C01 & Designing for failure & 2, 3, 4, 5, 6 & 2\\
+C02 & Availability and downtime & 7 & 3\\
+C03 & Disk failures at scale & 8, 9, 10 & 4\\
+C04 & RAID 1 and mirroring & 11 & 5\\
+C05 & RAID 4 and dedicated parity & 12 & 6\\
+C06 & RAID 5 and distributed parity & 13 & 7\\
+C07 & Choosing a design & 1, 14 & 8\\
+\end{tabular*}
+\end{worked}
+\step{Which layout fits the workload?}{Assume $N$ equal drives of usable data and one known drive failure. The counts below describe an uncached small update without batching.}
+\begin{worked}
+\renewcommand{\arraystretch}{1.55}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llll}
+\textbf{Array} & \textbf{Drives} & \textbf{Update} & \textbf{Main cost}\\\hline
+RAID 1 & $2N$ & 2 writes & Half the raw capacity\\
+RAID 4 & $N+1$ & 2 reads, 2 writes & One busy parity disk\\
+RAID 5 & $N+1$ & 2 reads, 2 writes & Parity work on each update
+\end{tabular*}
+\end{worked}
+\key{For a short answer, name the fault, follow one operation and state the trade-off.}
+\step{Sources and scope}{Katrina LaCurts, \href{https://ocw.mit.edu/courses/6-033-computer-system-engineering-spring-2018/resources/mit6_033s18lec14/}{MIT 6.033, Spring 2018, Lecture 14} and its \href{https://ocw.mit.edu/courses/6-033-computer-system-engineering-spring-2018/pages/week-8/lecture-14-outline/}{companion outline}. Slide 9 uses a text adaptation. The worked examples and practice questions are independent study materials by fuxi-pdf, shared under \href{https://creativecommons.org/licenses/by-nc-sa/4.0/}{CC BY-NC-SA 4.0}.}
+\credit
+\clearpage\head{2}{Designing for failure}
+{\small\color{note}C01 \quad / \quad Source slides: 2, 3, 4, 5, 6}\par\medskip
+A fault model specifies what the system must withstand. Define the required behaviour, identify faults, detect and contain their effects, then handle them. For instance, isolate a failing process and serve a request from a replica. Revisit the model if tests expose a way for damage to spread.\par\medskip
+\begin{worked}\textbf{Start with the failure boundary}\par One unresponsive drive $\to$ read deadline $\to$ reject suspect data $\to$ serve a checked replica.\par A timeout can also indicate congestion. Confirm a drive failure before rebuilding the array.\end{worked}
+\qa{01}{What are the three steps for designing a fault-tolerant system, and why does their order matter?}{Identify faults first so you know which symptoms to detect. Contain the effects before restoring service, or a bad result could spread to other components. Finally, handle the failure by reporting it, stopping safely or masking it with redundancy.}
+\qa{02}{Compare how the old and the new Windows crash screens contain a fault.}{The old screen tries to contain the fault within the current application: the user can terminate that application and keep the others running. The new screen treats the whole machine as the containment unit. It collects error information and restarts the computer. A smaller boundary loses less work, but it is safe only if the fault really cannot spread beyond it, which is doubtful when the faulting code is in the kernel.}
+\medskip\key{A detector tells you that something went wrong. Name the separate action that stops it from spreading.}\credit
+
+\clearpage\head{3}{Availability and downtime}
+{\small\color{note}C02 \quad / \quad Source slides: 7}\par\medskip
+Availability is the long-run fraction of time that a system is up. In the lecture's model of alternating uptime and repair, $A=\mathrm{MTTF}/(\mathrm{MTTF}+\mathrm{MTTR})$, and both times must be expressed in the same unit. Availability can be raised either by making failures rarer (a larger MTTF) or by repairing faster (a smaller MTTR). High availability does not mean that the system never fails, and it says nothing about durability, that is, whether stored data survives a failure.\par\medskip
+\begin{worked}\textbf{From a percentage to a downtime budget}\par \[\begin{aligned}30\text{ days}&=43{,}200\text{ min}\\A&=43{,}200/(43{,}200+10)\approx0.99976857\\(1-A)\cdot525{,}600&\approx121.64\text{ minutes per year.}\end{aligned}\]\end{worked}
+\qa{01}{A system runs for 30 days between failures and takes 10 minutes to recover. What is its availability?}{Thirty days are $30\times24\times60=43{,}200$ minutes, so $A=43{,}200/(43{,}200+10)=43{,}200/43{,}210$, an availability of about 0.99976857, or about 99.977\%. Both times must be in the same unit before dividing.}
+\qa{02}{Why can faster recovery improve availability even if failures are just as frequent?}{Repair time is the unavailable part of each failure-and-repair cycle. Reducing MTTR shrinks that part, so the uptime fraction rises even though MTTF is unchanged. In the example, cutting MTTR from 10 minutes to 1 minute reduces yearly downtime from about 122 minutes to about 12 minutes.}
+\medskip\key{Use the original ratio for the final multiplication. Rounding early can change the downtime estimate.}\credit
+
+\clearpage\head{4}{Disk failures at scale}
+{\small\color{note}C03 \quad / \quad Source slides: 8, 9, 10}\par\medskip
+A disk replacement restores hardware. Reconstructing lost data needs redundancy created in advance. Estimate a fleet failure rate by dividing the observed failures by total device-hours. Its reciprocal estimates hours per failure. An ageing drive may have a different risk from a new drive, so a short observation window has limits.\par\medskip
+\begin{worked}\textbf{Test the sensitivity of an estimate}\par With 3,000,000 device-hours of observation, 3 failures give 1,000,000 hours per failure, 4 give 750,000 and 5 give 600,000. One extra failure materially changes a small sample.\end{worked}
+\qa{01}{Why does an MTBF of 700,000 hours not mean that a disk will last 80 years?}{The figure pools many devices. For example, $1{,}000$ disks running for $3{,}000$ hours each with four failures give $750{,}000$ device-hours per failure. Each disk was observed for just 125 days. The estimate says little about wear after decades.}
+\qa{02}{A data center has 10,000 disks with a quoted MTBF of 700,000 hours. Roughly how often does a disk fail, and what does that imply?}{Assuming, as a simplification, a constant failure rate, some disk fails about every $700{,}000/10{,}000=70$ hours, or about every three days. At this scale disk failure is a routine event rather than a rare accident, so the system must be able to recover lost data automatically, which is the motivation for RAID.}
+\medskip\key{State the population, the observation window and whether you assumed a constant rate.}\credit
+
+\clearpage\head{5}{RAID 1 and mirroring}
+{\small\color{note}C04 \quad / \quad Source slides: 11}\par\medskip
+RAID 1 (mirroring) writes every block to two independent disks. If one disk fails, the surviving mirror serves all requests, masking the failure, and is later copied onto a replacement disk. Reads can be spread across both copies, but every write must go to both. Mirroring $N$ disks' worth of data takes $2N$ disks, so only half of the raw capacity is usable. RAID 1 protects against disk failure, not against deletion or corrupted writes, so it does not replace a backup.\par\medskip
+\begin{worked}\textbf{A mirror during recovery}\par Healthy: $A$ and $A^\prime$ in sync. Degraded: $A$ fails, so read $A^\prime$.\par Rebuilding: copy $A^\prime$ to the replacement. A failure of $A^\prime$ before the copy finishes may lose data.\end{worked}
+\qa{01}{Why can RAID 1 survive a single-disk failure, and what must be true for recovery to work?}{Every block has an identical copy on another disk, so the failed disk holds no unique information. Recovery assumes that the mirror was in sync and is still readable. The system then serves requests from the mirror and copies it onto a new disk.}
+\qa{02}{Is a RAID 1 mirror a substitute for a backup? Explain.}{No. A mirror copies every write immediately, so an accidental deletion or a write of corrupted data reaches both disks. A backup is a separate, earlier copy that such mistakes do not touch. RAID 1 protects against the failure of a disk, not against errors in the data itself.}
+\medskip\key{A current copy helps when hardware fails. Restoring yesterday's file requires version history.}\credit
+
+\clearpage\head{6}{RAID 4 and dedicated parity}
+{\small\color{note}C05 \quad / \quad Source slides: 12}\par\medskip
+RAID 4 stripes data across $N$ data disks and adds one dedicated parity disk: sector $i$ of the parity disk is the XOR of sector $i$ on all the data disks. If one disk fails, each of its blocks can be rebuilt by XORing the parity block with the surviving data blocks of the same stripe. The scheme needs $N+1$ disks instead of $2N$, and striping lets large reads use all the data disks in parallel. The cost is that every write must also update the single parity disk, which becomes the bottleneck for writes.\par\medskip
+\begin{worked}\textbf{Recover the missing block}\par \[\begin{aligned}P&=1011\oplus0110\oplus1100=0001\\D_2&=P\oplus D_1\oplus D_3=0001\oplus1011\oplus1100=0110.\end{aligned}\]If the parity drive itself fails, recompute parity from all surviving data blocks.\end{worked}
+\qa{01}{How does RAID 4 reconstruct a block from a failed data disk?}{It XORs the parity block of that stripe with the corresponding blocks on all surviving data disks. Since $x\oplus x=0$, the surviving blocks cancel out and only the missing block remains. This works only if a single block in the stripe is missing and the system knows which disk failed.}
+\qa{02}{Why does the parity disk limit write performance in RAID 4?}{For a small read-modify-write, read the old block and parity. Compute $P_{\text{new}}=P_{\text{old}}\oplus D_{\text{old}}\oplus D_{\text{new}}$, then write both new blocks. Updates to different data drives compete for the same parity drive, limiting throughput.}
+\medskip\key{Distinguish the cost of a small update from the potential parallelism of a large read.}\credit
+
+\clearpage\head{7}{RAID 5 and distributed parity}
+{\small\color{note}C06 \quad / \quad Source slides: 13}\par\medskip
+RAID 5 computes parity exactly as RAID 4 does, but it rotates the parity block from disk to disk, so the parity for different stripes lives on different disks. With this distributed parity, writes to different stripes can update parity on different disks and can often proceed in parallel, which removes RAID 4's parity-disk bottleneck. Each stripe still has a single parity block, so RAID 5 needs $N+1$ disks and tolerates only one disk failure, and an uncached small read-modify-write typically costs two reads and two writes.\par\medskip
+\begin{worked}\textbf{Trace the disks touched by each update}\par Stripe A uses drive 1 for parity and drive 4 for the updated data. Stripe B uses drive 2 for parity and drive 3 for the updated data. These two writes can overlap because the drive sets are disjoint.\end{worked}
+\qa{01}{What does RAID 5 change compared with RAID 4, and what stays the same?}{Only the placement of parity changes: RAID 5 spreads the parity blocks of different stripes across all the disks instead of keeping them on one dedicated disk. The XOR computation, the $N+1$ disk count, and single-disk fault tolerance stay the same. As a result, parity updates for different stripes can go to different disks in parallel.}
+\qa{02}{Can RAID 5 recover from two simultaneous disk failures?}{No. Each stripe still has only one XOR parity block, which gives one equation per stripe. If two disks fail, every stripe loses two blocks, and two missing blocks cannot be determined from a single equation.}
+\medskip\key{A typical uncached small update still needs two reads and two writes. Full-stripe writes can calculate new parity directly.}\credit
+
+\clearpage\head{8}{Choosing a design}
+{\small\color{note}C07 \quad / \quad Source slides: 1, 14}\par\medskip
+Reliability always comes at a cost, and there are tradeoffs between reliability and money, simplicity, or performance. Redundancy is the main tool, and replication is one form of it. For $N$ disks' worth of data, RAID 1 uses $2N$ disks while RAID 4 and RAID 5 use $N+1$. All three guarantee survival of one disk failure, and RAID 5 avoids RAID 4's parity-disk bottleneck. Multiplying failure probabilities is valid only for independent failures, and none of these schemes replaces an independent backup.\par\medskip
+\begin{worked}\textbf{Independence is an assumption}\par For two drives with failure probability $p$ in the same time window, independence gives $p^2$. More generally, $P(A\cap B)=P(A)P(B\mid A)$. A common cause may raise the second factor.\end{worked}
+\qa{01}{Why might two mirrored disks fail at the same time even if each one fails rarely?}{They may share a cause: the same power supply, the same manufacturing batch, the same software bug, or the same operator mistake. Such common causes make the failures correlated, so the probability that both fail can be much larger than the product $p^2$ that the independence assumption predicts.}
+\qa{02}{For four disks' worth of data, compare RAID 1 and RAID 5. When might RAID 1 still be the better choice?}{For $N=4$, mirroring needs eight drives ($50\%$ usable) and RAID 5 needs five ($80\%$ usable). Both survive any one disk failure. Choose mirrors if frequent small writes or simple rebuilds outweigh the extra capacity cost.}
+\medskip\key{Give a reason for your choice and a workload or fault that would change it.}\credit
+
+\end{document}

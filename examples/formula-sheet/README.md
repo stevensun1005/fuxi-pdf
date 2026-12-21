@@ -1,5 +1,7 @@
 # 考场公式纸两种排法 + 模拟卷与对照详解：线性代数
 
+[English guide](../english/README.md) · [English worked solutions](../english/solutions.pdf)
+
 [按主题版](formula-sheet.pdf) · [按主题版·高亮](formula-sheet_HL.pdf) · [题型版](formula-sheet-bytype.pdf) · [题型版·高亮](formula-sheet-bytype_HL.pdf) · [模拟卷题目卷](mock-exam.pdf) · [对照详解（7 页）](solutions.pdf)
 
 这份示例展示考试只准带“公式”（formulas only）时的一整套做法：同一批内容排成两张公式纸，每张出普通版和高亮版，再配一套模拟卷：不带答案的题目卷和独立详解，详解每一步都写明这条公式在两张纸上的位置。

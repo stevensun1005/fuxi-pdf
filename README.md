@@ -10,7 +10,9 @@
 </p>
 
 <p align="center">
-  <a href="README.en.md">English</a> ·
+  <a href="README.en.md"><strong>English README</strong></a> ·
+  <a href="examples/english/README.md">English examples</a> ·
+  <a href="https://github.com/stevensun1005/fuxi-pdf/raw/refs/heads/main/examples/english/demo.mp4">37s video</a> ·
   <a href="#安装">安装</a> ·
   <a href="#期末复习的三步">复习三步</a> ·
   <a href="#示例">示例</a> ·
@@ -64,6 +66,12 @@
 [查看其他用法](#使用) · [对比四种 PDF](#四种成品) · [了解如何检查漏页和公式](#质量怎么保证)
 
 ## 示例
+
+**想看全英文版？** [37 秒英文视频](https://github.com/stevensun1005/fuxi-pdf/raw/refs/heads/main/examples/english/demo.mp4) · [英文示例与源稿](examples/english/README.md)
+
+| 英文逐页精讲 | 英文考点册 | 英文速查纸 | 英文模拟卷与详解 |
+| --- | --- | --- | --- |
+| [15 页](examples/english/slide-walkthrough.pdf) | [8 页](examples/english/exam-reference.pdf) | [单页](examples/english/cheatsheet.pdf) | [试卷](examples/formula-sheet/mock-exam.pdf) · [详解](examples/english/solutions.pdf) |
 
 下面全部取自 MIT OpenCourseWare 公开课程，是独立编写的学习资料，不是官方答案。
 
@@ -299,6 +307,7 @@ CI 在 Python 3.11 和 3.13 上检查：元数据与链接、单元测试、两�
 | 内容 | 许可 |
 | --- | --- |
 | Skill 指令、模板与代码 | [MIT](LICENSE) |
+| [英文 PDF、源稿、预览和演示视频](examples/english/README.md) | [CC BY-NC-SA 4.0](examples/english/README.md#demo-and-credits) |
 | MIT 6.033 第 14 讲示例：课件公开适配版、讲解、PDF 与预览 | [CC BY-NC-SA 4.0](licenses/MIT-OCW-demo-LICENSE.md) |
 | MIT 18.06SC 示例：单页 cheatsheet、考场公式纸、模拟卷题目卷与详解的源稿、PDF 与预览 | [CC BY-NC-SA 4.0](licenses/MIT-OCW-math-LICENSE.md) |
 

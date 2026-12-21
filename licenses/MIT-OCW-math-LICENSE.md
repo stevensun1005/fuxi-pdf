@@ -17,3 +17,8 @@ The Chinese explanations, English formulations, selection, mathematical typesett
 The adaptation content, `.tex` sources, PDFs and PNG previews in both directories are distributed under **CC BY-NC-SA 4.0**. Give appropriate credit, indicate changes, use noncommercially, and distribute adaptations under the same license. No affiliation with or endorsement by MIT or the instructor is implied. This is not an official exam answer or a claim that a course permits reference sheets during an exam.
 
 The repository's MIT license still applies to skill instructions and build/test code, not to these separately licensed educational materials. Font files are not distributed.
+
+
+## English edition
+
+The English cheat sheet and solution key include translated notes and a revised layout for the worked questions. The relevant TeX sources, PDFs, previews and excerpts in the [English demo and video](../examples/english/README.md#demo-and-credits) are also shared under CC BY-NC-SA 4.0.

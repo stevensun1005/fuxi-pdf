@@ -1,5 +1,7 @@
 # 示例
 
+[English demos and editable sources](english/README.md) · [37 秒英文视频](https://github.com/stevensun1005/fuxi-pdf/raw/refs/heads/main/examples/english/demo.mp4)
+
 全部取自 MIT OpenCourseWare 公开课程，是独立编写的学习资料，不是官方答案。三个示例：
 
 | 示例 | 成品 | 详细说明 |

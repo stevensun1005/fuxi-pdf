@@ -1,0 +1,292 @@
+% Adapted from ../formula-sheet/solutions.tex. See README.md for sources and licence.
+\documentclass[10pt]{article}
+\usepackage[letterpaper,margin=0.74in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,mathtools,booktabs,array}
+\usepackage{xcolor,fancyhdr,enumitem}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+\usepackage{needspace}
+\usepackage{qrcode}
+\newif\ifskillqr \skillqrtrue
+\providecolor{skillqrgray}{HTML}{5A6B70}
+\newcommand{\skillqrurl}{https://github.com/stevensun1005/fuxi-pdf}
+\newcommand{\skillqren}{Made with fuxi-pdf\enspace$\cdot$\enspace scan to get the skill}
+\newcommand{\skillqrlabel}{\skillqren}
+\newcommand{\skillqr}{\ifskillqr\mbox{%
+  $\vcenter{\hbox{\color{black}\qrcode[height=2cm,level=M]{\skillqrurl}}}$\hspace{3mm}%
+  $\vcenter{\hbox{\color{skillqrgray}\footnotesize\renewcommand{\arraystretch}{1.15}%
+    \begin{tabular}{@{}l@{}}\skillqrlabel\\
+    {\scriptsize\fontfamily{lmtt}\selectfont\ifdefined\href\href{\skillqrurl}{github.com/stevensun1005/fuxi-pdf}%
+      \else github.com/stevensun1005/fuxi-pdf\fi}\end{tabular}}}$}\fi}
+\definecolor{teal}{HTML}{146B72}
+\definecolor{ink}{HTML}{20262D}
+\definecolor{notegray}{HTML}{5A6B70}
+\definecolor{warn}{HTML}{B0001E}
+\color{ink}
+\linespread{1.01}
+\setlength{\parindent}{0pt}\setlength{\parskip}{3pt}
+\newcommand{\bm}[1]{\begin{bmatrix}#1\end{bmatrix}}
+\newcommand{\qhead}[2]{\par\needspace{12\baselineskip}\vspace{8pt}{\large\bfseries\color{teal!80!black}#1}\hfill{\small\color{notegray}#2}\par\vspace{-4pt}{\color{teal!40}\rule{\linewidth}{0.6pt}}\par}
+\newcommand{\qpart}[2]{\par\needspace{8\baselineskip}\vspace{6pt}{\bfseries\color{teal!85!black}(#1)\ #2}\par}
+\newcommand{\kd}[1]{{\small\color{notegray}\textbf{Concepts: }#1}\par}
+\newcommand{\how}[1]{{\small\textbf{\color{teal!80!black}Method: }#1}\par}
+\newtcolorbox{qbox}{enhanced,colback=gray!7,colframe=gray!55,boxrule=0.5pt,arc=2pt,left=6pt,right=6pt,top=3pt,bottom=3pt}
+\newtcolorbox{board}[1][Working]{enhanced,breakable,colback=green!3!gray!6,colframe=gray!45,boxrule=0.5pt,arc=2pt,
+  left=6pt,right=6pt,top=1pt,bottom=3pt,fonttitle=\small\bfseries,coltitle=teal!80!black,colbacktitle=green!3!gray!6,
+  title={#1},attach title to upper,after title={\par},
+  before upper app={\setlength{\abovedisplayskip}{2pt}\setlength{\belowdisplayskip}{2pt}\setlength{\abovedisplayshortskip}{1pt}\setlength{\belowdisplayshortskip}{1pt}}}
+\newtcolorbox{eng}{enhanced,colback=teal!7,colframe=teal!55,boxrule=0.5pt,arc=2pt,left=6pt,right=6pt,top=3pt,bottom=3pt,
+  fontupper=\itshape,before upper={\textbf{\upshape Short answer:\ }}}
+\newcommand{\rub}[1]{{\small\color{notegray}\textbf{Suggested marks: }#1}\par}
+\newcommand{\trap}[1]{{\small\color{warn}\textbf{Check: }}{\small #1}\par}
+\usepackage{xparse}
+\newcommand{\sheetone}{Topic sheet}\newcommand{\sheettwo}{By type}
+\NewDocumentCommand{\fstep}{+m +m +g}{\par\smallskip\noindent\colorbox{yellow!28}{\parbox{\dimexpr\linewidth-2\fboxsep}{%
+  {\small\textbf{Rule}}\quad #2\par\vspace{1pt}
+  \IfNoValueTF{#3}{\hfill{\footnotesize\color{teal!75!black}\textbf{Sheet / }#1}}
+    {\hfill{\footnotesize\color{teal!75!black}\textbf{\sheetone{} $\to$ }#1}\par
+     \hfill{\footnotesize\color{teal!75!black}\textbf{\sheettwo{} $\to$ }#3}}}}\par}
+\newcommand{\vals}[1]{\par\noindent{\small\textbf{\color{teal!80!black}Values: }}#1\par}
+\newcommand{\calc}{\par\noindent{\small\textbf{\color{teal!80!black}Calculation: }}}
+\setlist{itemsep=1pt,topsep=2pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{notegray}Linear Algebra / Practice paper}
+\fancyhead[R]{\small\color{notegray}Worked solutions}
+\fancyfoot[C]{\small\color{notegray}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries\color{teal!80!black} Linear Algebra --- Worked Solutions}\\[4pt]
+{\small Original practice questions and suggested marks by fuxi-pdf. Formula sheets adapted from MIT OCW 18.06SC (Gilbert Strang, Fall 2011). CC BY-NC-SA 4.0.}
+\ifskillqr\\[8pt]\skillqr\fi
+\end{center}
+
+\textbf{How to use this key.} Try each problem first. The yellow box quotes the formula, then gives its location on each sheet. Count topic columns from the left, or look up the block code on the question-type sheet. Both sheets are single-sided.
+
+\begin{tcolorbox}[colback=gray!4,colframe=gray!40,boxrule=0.4pt,arc=2pt,title={Formula finder},coltitle=ink,colbacktitle=gray!12,fonttitle=\bfseries]
+\small
+\begin{tabular}{@{}p{0.04\linewidth}p{0.30\linewidth}p{0.40\linewidth}p{0.18\linewidth}@{}}
+\toprule
+Q & Method & Topic sheet (column) & By type \\\midrule
+1 & Elimination, $LU$, $\det A$ & 1. Elimination and LU, 4. Determinant rules & L1, D1 \\
+2 & Consistency and nullity & 2. Rank and complete solution & L2 \\
+3 & Projection and line fitting & 3. Projection, Least squares & P1, P3, below X1 \\
+4 & Gram--Schmidt, $A=QR$ & 3. Orthonormal columns, QR & P4 \\
+5 & Determinants and area & 4. Cofactors, Cramer, 1. Invertibility & D2, D3 \\
+6 & Rank and cycle count & 2. Graphs and networks & V2 \\\bottomrule
+\end{tabular}
+\end{tcolorbox}
+
+\bigskip
+\textbf{Suggested review order}\par
+\begin{tabular}{@{}ll@{}}
+p. 2 & Q1. Factor once, then solve two triangular systems.\\
+p. 3 & Q2. Check consistency before counting free variables.\\
+pp. 4--5 & Q3. Compare projecting onto a line with fitting one.\\
+p. 6 & Q4. Reconstruct the original columns from $QR$.\\
+p. 7 & Q5. Use one determinant three ways.\\
+p. 8 & Q6. Distinguish the two null spaces.
+\end{tabular}
+\clearpage\qhead{Question 1. Elimination, $A=LU$ and determinants}{6 marks}
+\begin{qbox}
+\textbf{1.} Let $A=\bm{2&1&1\\4&3&3\\8&7&9}$ and $b=\bm{4\\10\\24}$. (a) Factor $A=LU$ (no row exchanges). (b) Solve $Ax=b$ with two triangular solves. (c) Find $\det A$.
+\end{qbox}
+\kd{Store elimination multipliers in $L$. Solve two triangular systems and multiply the pivots.}
+\how{Eliminate column by column, recording $\ell_{ij}$. Solve $Lc=b$, then $Ux=c$.}
+\begin{board}[Working]
+\fstep{Side 1 / col. 1 / Elimination and LU (line 1)}{$R_i\leftarrow R_i-\ell_{ij}R_j$,\ $\ell_{ij}=\dfrac{\text{entry}_{ij}}{\text{pivot}_j}$}{Side 1 / L1}
+\vals{Pivot $2$ gives $\ell_{21}=4/2$ and $\ell_{31}=8/2$. The updated second pivot is $1$, with $3$ below it, so $\ell_{32}=3/1$.}
+\calc
+\begin{align*}
+\ell_{21}=2,\ \ell_{31}=4:&\quad \bm{2&1&1\\4&3&3\\8&7&9}\to\bm{2&1&1\\0&1&1\\0&3&5};\qquad
+\ell_{32}=3:\quad \to\bm{2&1&1\\0&1&1\\0&0&2}=U
+\end{align*}
+\fstep{Side 1 / col. 1 / Elimination and LU (line 2)}{$PA=LU$,\ $Lc=Pb$,\ $Ux=c$}{Side 1 / L1}
+\vals{No swaps, so $P=I$. Store the multipliers below the diagonal of $L=\bm{1&0&0\\2&1&0\\4&3&1}$. Use $U$ above and $b=(4,10,24)^T$.}
+\calc
+\begin{align*}
+Lc=b:&\quad c_1=4,\ \ c_2=10-2(4)=2,\ \ c_3=24-4(4)-3(2)=2\\
+Ux=c:&\quad 2x_3=2\Rightarrow x_3=1,\ \ x_2=2-1=1,\ \ x_1=\tfrac{4-1-1}{2}=1\ \Rightarrow\ x=(1,1,1)^T
+\end{align*}
+\fstep{Side 1 / col. 4 / Determinant rules (last two lines)}{$\det A=(-1)^s\prod_{i=1}^nu_{ii}$\ \ ($PA=LU$, $s$ swaps)}{Side 1 / D1}
+\vals{No row swaps ($s=0$). The three pivots are $2,1,2$.}
+\calc
+\begin{align*}
+\det A=(-1)^0(2)(1)(2)=4
+\end{align*}
+\end{board}
+\begin{eng}$A=LU$ with $L=\begin{bsmallmatrix}1&0&0\\2&1&0\\4&3&1\end{bsmallmatrix}$, $U=\begin{bsmallmatrix}2&1&1\\0&1&1\\0&0&2\end{bsmallmatrix}$. Forward substitution gives $c=(4,2,2)$ and back substitution gives $x=(1,1,1)$. Since no rows were exchanged, $\det A=2\cdot1\cdot2=4$.\end{eng}
+\trap{Store $+\ell_{ij}$ in $L$. Use the updated second column to compute $\ell_{32}$.}
+\rub{One each for $L$, $U$ and $c$, two for $x$, one for the determinant.}
+
+\clearpage\qhead{Question 2. Complete solution $x=x_p+x_n$}{6 marks}
+\begin{qbox}
+\textbf{2.} Let $A=\bm{1&2&2&2\\2&4&6&8\\3&6&8&10}$ and $b=\bm{1\\5\\6}$. (a) Show $Ax=b$ is solvable and find $r$. (b) Find the complete solution.
+\end{qbox}
+\kd{Consistency, rank, free variables and the null space.}
+\how{Eliminate on $[\,A\mid b\,]$. Compare ranks. Set the free variables to zero for $x_p$, then switch them on one at a time in the homogeneous system.}
+\begin{board}[Working]
+\fstep{Side 1 / col. 2 / Rank and complete solution (lines 1--2)}{$Ax=b$ solvable $\Leftrightarrow b\in C(A)\Leftrightarrow r(A)=r([\,A\mid b\,])$}{Side 1 / L2}
+\vals{Replace rows 2 and 3 by $R_2-2R_1$ and $R_3-3R_1$. Then subtract the new row 2 from row 3.}
+\calc
+\begin{align*}
+\left[\begin{array}{cccc|c}1&2&2&2&1\\2&4&6&8&5\\3&6&8&10&6\end{array}\right]\to
+\left[\begin{array}{cccc|c}1&2&2&2&1\\0&0&2&4&3\\0&0&0&0&0\end{array}\right]
+\quad\Rightarrow\quad r(A)=r([\,A\mid b\,])=2
+\end{align*}
+\fstep{Side 1 / col. 2 / Rank and complete solution (line 6)}{$\dim N(A)=n-r$}{Side 1 / L2}
+\vals{There are $n=4$ unknowns and $r=2$ pivots.}
+\calc
+\begin{align*}
+\dim N(A)=4-2=2\quad(\text{free: }x_2,\ x_4)
+\end{align*}
+\fstep{Side 1 / col. 2 / Rank and complete solution (line 5)}{$x=x_p+x_n$,\ $Ax_p=b$,\ $Ax_n=0$}{Side 1 / L2}
+\vals{For $x_p$ set $x_2=x_4=0$. For $x_n$ solve $Ax=0$ with $(x_2,x_4)=(1,0)$ and $(0,1)$ in turn.}
+\calc
+\begin{align*}
+x_p:&\ \ 2x_3=3\Rightarrow x_3=\tfrac32,\ \ x_1=1-2\cdot\tfrac32=-2\ \Rightarrow\ x_p=(-2,0,\tfrac32,0)^T\\
+x_n:&\ \ (x_2,x_4)=(1,0)\Rightarrow x_3=0,\ x_1=-2\Rightarrow(-2,1,0,0)^T\\
+&\ \ (x_2,x_4)=(0,1)\Rightarrow x_3=-2,\ x_1=-2x_2-2x_3-2x_4=2\Rightarrow(2,0,-2,1)^T\\
+x&=\bm{-2\\0\\3/2\\0}+c_1\bm{-2\\1\\0\\0}+c_2\bm{2\\0\\-2\\1}
+\end{align*}
+\end{board}
+\begin{eng}Elimination on $[A\mid b]$ leaves a zero row with a zero right-hand side, so $\operatorname{rank}A=\operatorname{rank}[A\mid b]=2$ and the system is solvable. With free variables $x_2,x_4$, the complete solution is $x=(-2,0,\tfrac32,0)+c_1(-2,1,0,0)+c_2(2,0,-2,1)$.\end{eng}
+\trap{The last row reads $0=0$. A nonzero right side there would rule out a solution. Use the column count for $n$.}
+\rub{Two each for rank and consistency, the particular solution, and the pair of special solutions.}
+
+\clearpage\qhead{Question 3. Projection and least squares}{7 marks}
+\begin{qbox}
+\textbf{3.} Data $(t,b)=(0,6),(1,0),(2,0)$. (a) Project $b=(6,0,0)^T$ onto $a=(1,1,1)^T$ and verify $\|b\|^2=\|p\|^2+\|e\|^2$. (b) Fit the least-squares line $b\approx C+Dt$; give the residual vector and $\|e\|^2$, and check $A^Te=0$.
+\end{qbox}
+\kd{Project onto a line, fit a trend and test residuals against the column space.}
+\how{(a) Find $p$, subtract it and check lengths. (b) Centre the data, find the slope and intercept, then test $A^Te=0$.}
+\qpart{a}{Projection onto a line}
+\begin{board}[Working]
+\fstep{Side 1 / col. 3 / Projection (line 1)}{$p=a\dfrac{a^Tb}{a^Ta}$}{Side 1 / P1}
+\vals{$a=(1,1,1)^T$, $b=(6,0,0)^T$, $a^Tb=6$, $a^Ta=3$}
+\calc
+\begin{align*}
+p=(1,1,1)^T\cdot\tfrac63=(2,2,2)^T
+\end{align*}
+\fstep{Side 1 / col. 3 / Projection (line 3)}{$e=b-p$}{Side 1 / P1}
+\vals{$b=(6,0,0)^T$, $p=(2,2,2)^T$}
+\calc
+\begin{align*}
+e=(4,-2,-2)^T,\qquad a^Te=4-2-2=0
+\end{align*}
+\fstep{Side 1 / col. 3 / Least squares (last line)}{$\|b\|^2=\|p\|^2+\|e\|^2$}{Side 1 / X1 (below the rule)}
+\vals{$\|b\|^2=36$, $\|p\|^2=4+4+4$, $\|e\|^2=16+4+4$}
+\calc
+\begin{align*}
+12+24=36\ \checkmark
+\end{align*}
+\end{board}
+\clearpage\qpart{b}{Question 3 continued. Least-squares line (5 marks)}\par Fit $b=C+Dt$ to $(0,6),(1,0),(2,0)$. Find the residual and check orthogonality.
+\begin{board}[Working]
+\fstep{Side 1 / col. 3 / Least squares (line 5)}{$\hat D=\dfrac{\sum_i(t_i-\bar t)(b_i-\bar b)}{\sum_i(t_i-\bar t)^2}$,\ $\hat C=\bar b-\hat D\bar t$}{Side 1 / P3}
+\vals{$\bar t=(0+1+2)/3=1$, $\bar b=(6+0+0)/3=2$, $t_i-\bar t=(-1,0,1)$, $b_i-\bar b=(4,-2,-2)$}
+\calc
+\begin{align*}
+\hat D=\frac{(-1)(4)+(0)(-2)+(1)(-2)}{1+0+1}=\frac{-6}{2}=-3,\qquad \hat C=2-(-3)(1)=5
+\end{align*}
+\fstep{Side 1 / col. 3 / Least squares (line 6)}{$\|e\|^2=\sum_i(b_i-\hat C-\hat Dt_i)^2$}{Side 1 / P3}
+\vals{$\hat C=5$, $\hat D=-3$. Fitted values are $5-3t_i=(5,2,-1)$.}
+\calc
+\begin{align*}
+e=(6-5,\ 0-2,\ 0+1)=(1,-2,1),\qquad \|e\|^2=1+4+1=6
+\end{align*}
+\fstep{Side 1 / col. 3 / Projection (line 4)}{$A^Te=0$}{Side 1 / P3}
+\vals{$A=\bm{1&0\\1&1\\1&2}$ has a constant column and a time column. Use $e=(1,-2,1)^T$.}
+\calc
+\begin{align*}
+A^Te=\bm{1-2+1\\0-2+2}=\bm{0\\0}\ \checkmark
+\end{align*}
+\end{board}
+\begin{eng}(a) $p=a\,(a^Tb)/(a^Ta)=(2,2,2)$ and $e=(4,-2,-2)$; $\|p\|^2+\|e\|^2=12+24=36=\|b\|^2$. (b) $\hat D=-3$, $\hat C=5$, so the best line is $b=5-3t$. The residual $e=(1,-2,1)$ has $\|e\|^2=6$ and is orthogonal to both columns of $A$.\end{eng}
+\trap{Centre both variables in the numerator. The objective sums squared vertical residuals.}
+\rub{One each for $p$, the length check, slope, intercept and $A^Te=0$. Two for the residual and its squared norm.}
+
+\clearpage\qhead{Question 4. Gram--Schmidt and $A=QR$}{5 marks}
+\begin{qbox}
+\textbf{4.} Apply Gram--Schmidt to $a_1=(1,1,1)^T$, $a_2=(1,0,2)^T$ and write $A=[\,a_1\ a_2\,]=QR$.
+\end{qbox}
+\kd{Subtract projections before normalising. Dot products and lengths supply the entries of $R$.}
+\how{Normalise $a_1$, remove the $q_1$ component of $a_2$, normalise what remains and verify $QR$.}
+\begin{board}[Working]
+\fstep{Side 1 / col. 3 / Orthonormal columns, QR (line 3)}{$u_j=a_j-\sum_{i<j}(q_i^Ta_j)q_i$,\ $q_j=\dfrac{u_j}{\|u_j\|}$}{Side 1 / P4}
+\vals{For $j=1$, $u_1=a_1$ and $\|u_1\|=\sqrt3$. For $j=2$, $q_1^Ta_2=(1+0+2)/\sqrt3=\sqrt3$.}
+\calc
+\begin{align*}
+q_1&=\tfrac1{\sqrt3}(1,1,1)^T\\
+u_2&=(1,0,2)^T-\sqrt3\cdot\tfrac1{\sqrt3}(1,1,1)^T=(0,-1,1)^T,\qquad \|u_2\|=\sqrt2,\qquad q_2=\tfrac1{\sqrt2}(0,-1,1)^T
+\end{align*}
+\fstep{Side 1 / col. 3 / Orthonormal columns, QR (lines 4--5)}{$A=QR$,\ $R=Q^TA$,\ $r_{ij}=q_i^Ta_j$,\ $r_{jj}=\|u_j\|$}{Side 1 / P4}
+\vals{$r_{11}=\|u_1\|=\sqrt3$, $r_{12}=q_1^Ta_2=\sqrt3$, $r_{22}=\|u_2\|=\sqrt2$, $r_{21}=0$}
+\calc
+\begin{align*}
+A=\bm{1/\sqrt3&0\\1/\sqrt3&-1/\sqrt2\\1/\sqrt3&1/\sqrt2}\bm{\sqrt3&\sqrt3\\0&\sqrt2},\qquad
+\text{Column 2:}\ \sqrt3\,q_1+\sqrt2\,q_2=(1,1,1)+(0,-1,1)=(1,0,2)\ \checkmark
+\end{align*}
+\end{board}
+\begin{eng}$q_1=(1,1,1)/\sqrt3$. Subtracting the projection $(q_1^Ta_2)q_1=(1,1,1)$ from $a_2$ leaves $u_2=(0,-1,1)$, so $q_2=(0,-1,1)/\sqrt2$. Then $R=\begin{bsmallmatrix}\sqrt3&\sqrt3\\0&\sqrt2\end{bsmallmatrix}$ and $A=QR$.\end{eng}
+\trap{If projecting onto $a_1$ directly, divide by $a_1^Ta_1$. The lower entry $r_{21}$ must be zero.}
+\rub{One each for $q_1$, $q_2$ and $R$, two for $u_2$.}
+
+\clearpage\qhead{Question 5. Cramer's rule, the inverse and area}{5 marks}
+\begin{qbox}
+\textbf{5.} Let $A=\bm{2&1\\1&3}$ and $b=\bm{5\\10}$. (a) Solve $Ax=b$ by Cramer's rule. (b) Find $A^{-1}$ and check $x=A^{-1}b$. (c) Find the area of the parallelogram and of the triangle with edges $u=(2,1)^T$, $v=(1,3)^T$.
+\end{qbox}
+\kd{Column replacement, a $2\times2$ inverse and unsigned area.}
+\how{Compute $\det A$, then both determinant ratios. Verify with $A^{-1}b$. Reuse the determinant for area.}
+\begin{board}[Working]
+\fstep{Side 1 / col. 4 / Cofactors (last line)}{$\det\bm{a&b\\c&d}=ad-bc$}{Side 1 / D2}
+\vals{$a=2,\ b=1,\ c=1,\ d=3$}
+\calc
+\begin{align*}
+\det A=2\cdot3-1\cdot1=5
+\end{align*}
+\fstep{Side 1 / col. 4 / Inverse, Cramer, volume (lines 2--3)}{$\det A\ne0$:\ \ $x_j=\dfrac{\det A_j}{\det A}$\ \ ($A_j$: column $j\to b$)}{Side 1 / D3}
+\vals{Replace column 1 by $b$ for $A_1$, then column 2 of the original matrix for $A_2$. Use $\det A=5$.}
+\calc
+\begin{align*}
+x_1=\frac{\det\bm{5&1\\10&3}}{5}=\frac{15-10}{5}=1,\qquad x_2=\frac{\det\bm{2&5\\1&10}}{5}=\frac{20-5}{5}=3
+\end{align*}
+\fstep{Side 1 / col. 1 / Invertibility, $2\times2$ inverse (last line)}{$\bm{a&b\\c&d}^{-1}=\dfrac1{ad-bc}\bm{d&-b\\-c&a}$}{Side 1 / D3}
+\vals{$a=2,\ b=1,\ c=1,\ d=3$, $ad-bc=5$}
+\calc
+\begin{align*}
+A^{-1}=\frac15\bm{3&-1\\-1&2},\qquad A^{-1}b=\frac15\bm{15-10\\-5+20}=\bm{1\\3}\ \checkmark
+\end{align*}
+\fstep{Side 1 / col. 4 / Inverse, Cramer, volume (lines 4--5)}{volume $=|\det A|$;\ \ triangle $=\tfrac12|\det[\,u\ \ v\,]|$}{Side 1 / D3}
+\vals{$[\,u\ \ v\,]=\bm{2&1\\1&3}=A$, $\det A=5$}
+\calc
+\begin{align*}
+\text{parallelogram}=|5|=5,\qquad \text{triangle}=\tfrac12\cdot5=2.5
+\end{align*}
+\end{board}
+\begin{eng}$\det A=5$, so $x_1=5/5=1$ and $x_2=15/5=3$. $A^{-1}=\frac15\begin{bsmallmatrix}3&-1\\-1&2\end{bsmallmatrix}$, and $A^{-1}b=(1,3)$ agrees. The parallelogram has area $5$ and the triangle $2.5$.\end{eng}
+\trap{Replace a column in Cramer's rule. Take the absolute value for area.}
+\rub{One for the determinant, two for the solution, one for the inverse and one for area.}
+
+\clearpage\qhead{Question 6. Graph incidence matrix}{3 marks}
+\begin{qbox}
+\textbf{6.} A connected graph has $v=4$ nodes and $e=5$ edges $1\to2,\ 2\to3,\ 3\to4,\ 1\to3,\ 2\to4$. For its incidence matrix $B$, find $r(B)$, $N(B)$ and the number of independent loops.
+\end{qbox}
+\kd{One row per edge and one column per vertex. Use connectivity for rank and nullity.}
+\how{Write $B$ with one $-1$ and one $+1$ per row. Find rank and count independent cycles.}
+\begin{board}[Working]
+\fstep{Side 1 / col. 2 / Graphs and networks (lines 2--4)}{connected:\ $r(B)=v-1$\par connected:\ $N(B)=\mathrm{span}\{\mathbf 1\}$\par connected:\ $\dim N(B^T)=e-v+1$}{Side 1 / V2}
+\vals{The graph is connected with $v=4$ vertices and $e=5$ edges. Each row represents one edge.}
+\calc
+\begin{align*}
+B=\bm{-1&1&0&0\\0&-1&1&0\\0&0&-1&1\\-1&0&1&0\\0&-1&0&1}\quad(\text{rows: }1\to2,\ 2\to3,\ 3\to4,\ 1\to3,\ 2\to4)\\
+r(B)=4-1=3,\qquad N(B)=\mathrm{span}\{(1,1,1,1)^T\},\qquad \dim N(B^T)=5-4+1=2
+\end{align*}
+\end{board}
+\begin{eng}Because the graph is connected, $\operatorname{rank}B=v-1=3$ and $N(B)$ is spanned by $(1,1,1,1)$. The number of independent loops is $e-v+1=2$ (for example $1\to2\to3$ back to $1$, and $2\to3\to4$ back to $2$).\end{eng}
+\trap{Count cycles using the left null space $N(B^T)$. The ordinary null space contains vertex potentials.}
+\enlargethispage{2\baselineskip}
+\rub{One each for rank, null space and cycle count.}
+
+\end{document}
